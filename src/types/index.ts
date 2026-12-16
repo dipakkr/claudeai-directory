@@ -255,6 +255,8 @@ export interface ShowcaseProject {
   upvotes: number;
   featured: boolean;
   status?: "pending_badge" | "listed" | "rejected" | string;
+  /** The owner's draft must be paid for before publication. */
+  payment_required?: boolean;
   badge_verified?: boolean;
   /** Admin-reviewed listing with a tick and dofollow link, independent of payment/backlink checks. */
   admin_verified?: boolean;

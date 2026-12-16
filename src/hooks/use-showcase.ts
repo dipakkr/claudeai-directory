@@ -53,6 +53,24 @@ export function useMyShowcaseProjects(options?: { enabled?: boolean }) {
   });
 }
 
+export interface LaunchQuota {
+  free_limit: number;
+  free_used: number;
+  free_remaining: number;
+  amount: number;
+  currency: string;
+  enabled: boolean;
+}
+
+export function useLaunchQuota(userId?: string) {
+  return useQuery({
+    queryKey: ["showcase", "launch-quota", userId],
+    queryFn: () => api.get<LaunchQuota>("/showcase/account/launch-quota"),
+    enabled: !!userId,
+    retry: 1,
+  });
+}
+
 export interface ShowcaseSubmission {
   title: string;
   /** Required: posted as the maker's first comment on the launch page. */

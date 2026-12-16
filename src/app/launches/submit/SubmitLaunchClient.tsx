@@ -27,6 +27,7 @@ import {
   type LaunchAiDraft,
   useUploadConfig,
   useMyShowcaseProjects,
+  useLaunchQuota,
   useSubmitShowcaseProject,
   useVerifyShowcaseBadge,
   type LaunchAutofill,
@@ -34,6 +35,7 @@ import {
 import { MediaUpload } from "@/components/launches/MediaUpload";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FormSection, LaunchReading, LaunchStart } from "./LaunchStart";
+import { LaunchAllowance, LaunchPayment } from "./LaunchPayment";
 import type { ShowcaseProject } from "@/types";
 
 type Media = { logo: string[]; screenshot: string[]; video: string[] };
@@ -45,7 +47,7 @@ import { TopicSelect } from "@/components/launches/TopicSelect";
 import { SignInButton } from "@/components/auth/SignInDialog";
 import { track } from "@/lib/analytics";
 
-const STEPS = ["Details", "Badge", "Share"] as const;
+const STEPS = ["Details", "Publish", "Share"] as const;
 
 type Step = 0 | 1 | 2;
 
@@ -345,7 +347,7 @@ function MyLaunches({
                 disabled={app.id === activeId}
                 className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/50 disabled:opacity-50"
               >
-                {app.id === activeId ? "Open" : "Add badge"}
+                {app.id === activeId ? "Open" : "Complete"}
               </button>
             )}
           </li>
@@ -360,9 +362,11 @@ function MyLaunches({
 function BadgeStep({
   app,
   onVerified,
+  onPaymentRequired,
 }: {
   app: ShowcaseProject;
   onVerified: (app: ShowcaseProject) => void;
+  onPaymentRequired: () => void;
 }) {
   const verify = useVerifyShowcaseBadge();
   const [badgePage, setBadgePage] = useState(app.badge_page_url || app.app_url || "");
@@ -377,7 +381,12 @@ function BadgeStep({
   // Ask before checking: most failed checks are a badge that isn't on the page yet.
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  // Free either way: without the badge it goes live now with a nofollow link.
+  // Another tab can use the last free launch while this draft is open.
+  function handleFailure(error: unknown, fallback: string) {
+    if (!live && error instanceof ApiError && error.status === 402) return onPaymentRequired();
+    toast.error(errorDetail(error, fallback));
+  }
+
   const publishNow = () => {
     setPublishing(true);
     api
@@ -388,7 +397,7 @@ function BadgeStep({
       })
       .catch((error) => {
         setPublishing(false);
-        toast.error(errorDetail(error, "Could not publish. Try again in a minute."));
+        handleFailure(error, "Could not publish. Try again in a minute.");
       });
   };
 
@@ -413,8 +422,7 @@ function BadgeStep({
           toast.success(`${updated.title} is live`);
           onVerified(updated);
         },
-        onError: (error) =>
-          toast.error(errorDetail(error, "Badge not found yet. Check it is on the page, then try again.")),
+        onError: (error) => handleFailure(error, "Badge not found yet. Check it is on the page, then try again."),
       },
     );
   };
@@ -682,6 +690,7 @@ export default function SubmitLaunchClient({
   const aiDraft = useLaunchAiDraft();
   const { data: aiConfig } = useAiDraftConfig();
   const { data: myApps } = useMyShowcaseProjects({ enabled: !isLoading && isAuthenticated });
+  const quota = useLaunchQuota(isAuthenticated ? user?.id : undefined);
   // Opening a saved launch (?finish=): one loader until it is ready, not the intro and then the empty form.
   const openingSaved = Boolean(finishSlug) && (isLoading || (isAuthenticated && myApps === undefined));
 
@@ -894,6 +903,7 @@ export default function SubmitLaunchClient({
   const finishApp =
     !activeApp && finishSlug && !finishDismissed ? apps.find((a) => a.id === finishSlug && a.status !== "rejected" && !hasDofollow(a)) : undefined;
   const shownApp = activeApp ?? finishApp ?? null;
+  const paid = shownApp && !isLaunchLive(shownApp) && (shownApp.payment_required || quota.data?.free_remaining === 0);
   const shownStep: Step = activeApp ? step : finishApp ? 1 : step;
   // The details step is a single quiet column, like DevHunt; badge and share keep the stepper and side panel.
   const focused = isAuthenticated && shownStep === 0;
@@ -911,8 +921,7 @@ export default function SubmitLaunchClient({
             <>
               <h1 className="mt-5 font-sans text-3xl font-semibold tracking-tight text-foreground md:text-[40px] md:leading-[1.1]">Launch your app built with Claude</h1>
               <p className="mt-3 max-w-[62ch] text-[15px] leading-6 text-muted-foreground">
-                Submit your app, MCP server, skill or agent for free. Get a launch page, upvotes and feedback from builders, a post on the
-                community feed and a dofollow backlink. It takes about a minute.
+                Share your app, MCP server, skill or agent with other Claude builders. Get a public launch page, upvotes and feedback.
               </p>
               <div className="mt-6 max-w-[760px]">
                 <DofollowBanner cta={false} />
@@ -944,12 +953,21 @@ export default function SubmitLaunchClient({
 
               <div className={focused || shownStep === 1 ? "mt-10" : "mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start"}>
                 <div className="min-w-0">
-                  {shownStep === 1 && shownApp ? (
+                  {focused && stage !== "reading" && <div className="mb-5"><LaunchAllowance quota={quota.data} /></div>}
+                  {shownStep === 1 && shownApp && paid ? (
+                    <LaunchPayment key={shownApp.id} app={shownApp} quota={quota} />
+                  ) : shownStep === 1 && shownApp ? (
                     <BadgeStep
                       app={shownApp}
+                      onPaymentRequired={() => {
+                        setActiveApp({ ...shownApp, payment_required: true });
+                        setStep(1);
+                        void quota.refetch();
+                      }}
                       onVerified={(updated) => {
                         setActiveApp(updated);
                         setStep(2);
+                        void quota.refetch();
                       }}
                     />
                   ) : step === 2 && activeApp ? (
@@ -1133,9 +1151,9 @@ export default function SubmitLaunchClient({
                           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-primary text-[15px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
                         >
                           {submit.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                          {submit.isPending ? "Submitting..." : anyUploading ? "Uploading..." : "Submit"}
+                          {submit.isPending ? "Saving..." : anyUploading ? "Uploading..." : "Save draft and continue"}
                         </button>
-                        <p className="text-center font-mono text-xs text-muted-foreground">you can edit everything later</p>
+                        <p className="text-center text-xs text-muted-foreground">Your draft stays private until you publish.</p>
                       </div>
                     </form>
                   )}

@@ -6,6 +6,7 @@ import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
+import { openLaunchCheckout } from "@/lib/launch-checkout";
 import { useAuth } from "@/lib/auth";
 import { DOMAIN_RATING } from "@/lib/domain-rating";
 import type { ShowcaseProject } from "@/types";
@@ -31,10 +32,7 @@ export function LinkUpgradeDialog({ app, triggerLabel = "Get a do-follow link", 
     setBusy(true);
     setError("");
     try {
-      const result = await api.post<{ url: string }>(`/sponsors/launch-upgrade/${encodeURIComponent(app.id)}/checkout`);
-      const url = new URL(result.url);
-      if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") throw new Error("Invalid checkout URL");
-      window.location.assign(url.href);
+      await openLaunchCheckout("upgrade", app.id);
     } catch (cause) {
       const detail = cause instanceof ApiError ? (cause.data as { detail?: string })?.detail : null;
       setError(typeof detail === "string" ? detail : "Could not open checkout. Please try again.");

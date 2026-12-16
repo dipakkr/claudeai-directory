@@ -1,3 +1,7 @@
+export const FREE_LAUNCHES = 3;
+export const LAUNCH_PRICE = 40;
+export const LAUNCH_TERMS = `Your first ${FREE_LAUNCHES} launches are free. Each additional launch costs $${LAUNCH_PRICE} once and includes a dofollow link.`;
+
 /** Choices shared by the launch submit and edit forms. */
 export const CATEGORIES = ["Web app", "MCP server", "Skill", "Agent", "Claude Code plugin", "Workflow"];
 /** What a launch is for (CATEGORIES above is what kind of thing it is). Mirrors the backend list. */

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 
 import { fetchApi } from "@/lib/api-server";
 import { rankedLaunches } from "@/lib/home-community";
+import { LAUNCH_TERMS } from "@/lib/launch-options";
 import type { ShowcaseProject } from "@/types";
 import SubmitLaunchClient from "./SubmitLaunchClient";
 import { LaunchGuide } from "./LaunchGuide";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
-const TITLE = "Launch Your AI App or MCP Server for Free";
-const DESCRIPTION =
-  "Submit the app, MCP server, skill or agent you built with Claude. Get a launch page, upvotes, a community feed post and a dofollow backlink. Live in about a minute.";
+const TITLE = "Launch Your App or MCP Server Built with Claude";
+const DESCRIPTION = `Share what you built with Claude. ${LAUNCH_TERMS}`;
 
 export const metadata: Metadata = {
   title: TITLE,

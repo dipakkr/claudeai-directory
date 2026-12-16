@@ -4,6 +4,7 @@ import Link from "next/link";
 import LaunchSponsor from "./LaunchSponsor";
 import { ArrowRight, Rocket } from "lucide-react";
 import { openAdvertiseDialog } from "@/lib/advertise";
+import { FREE_LAUNCHES, LAUNCH_PRICE } from "@/lib/launch-options";
 
 /** Shared sidebar for launch discovery and individual launch pages. */
 export default function LaunchSidebar() {
@@ -27,7 +28,7 @@ export default function LaunchSidebar() {
               <Link href="/launches/submit" className="mt-5 flex items-center justify-between rounded-lg bg-foreground px-4 py-2.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
                 Launch your app <ArrowRight size={15} aria-hidden="true" />
               </Link>
-              <p className="mt-3 text-[11px] text-muted-foreground">Free to submit.</p>
+              <p className="mt-3 text-[11px] text-muted-foreground">First {FREE_LAUNCHES} launches free, then ${LAUNCH_PRICE} per launch.</p>
             </section>
           </div>
         </aside>

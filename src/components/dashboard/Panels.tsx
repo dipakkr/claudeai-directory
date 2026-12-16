@@ -1,6 +1,6 @@
 "use client";
 
-import { hasDofollow, isLaunchLive } from "@/lib/launch-options";
+import { hasDofollow, isLaunchLive, LAUNCH_PRICE } from "@/lib/launch-options";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Package, Pencil, Rocket } from "lucide-react";
 import type { ReactNode } from "react";
@@ -151,6 +151,7 @@ export function LaunchRows({ apps, loading }: { apps: ShowcaseProject[]; loading
       {apps.map((app) => {
         const rejected = app.status === "rejected";
         const live = isLaunchLive(app);
+        const needsPayment = !live && !rejected && app.payment_required;
         return (
           <li key={app.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
             <LaunchLogo app={app} />
@@ -163,23 +164,22 @@ export function LaunchRows({ apps, loading }: { apps: ShowcaseProject[]; loading
                 {rejected ? <StatusPill tone="bad">Not approved</StatusPill> : !live && <StatusPill tone="wait">Draft</StatusPill>}
               </div>
               <p className="mt-1 truncate text-[13px] text-muted-foreground">
-                {live ? `Live · ${timeAgo(app.listed_at || app.created_at)}` : rejected ? "Edit it and resubmit, or contact us" : "Complete the listing to make it public"}
+                {live ? `Live · ${timeAgo(app.listed_at || app.created_at)}` : rejected ? "Edit it and resubmit, or contact us" : needsPayment ? `$${LAUNCH_PRICE} once to publish with a dofollow link` : "Complete the listing to make it public"}
               </p>
             </div>
             <div className="flex w-full items-center gap-4 pl-14 text-sm sm:w-auto sm:pl-0">
-              {(live || rejected) && (
+              {(live || rejected || needsPayment) && (
                 <Link href={`/launches/${app.id}/edit`} className="inline-flex items-center gap-1.5 font-medium text-foreground hover:text-primary">
                   <Pencil className="h-3.5 w-3.5" />
                   Edit
                 </Link>
               )}
               {!live && !rejected && (
-                // Opens the draft; its "Complete listing" button then offers the badge or publishing without it.
                 <Link
-                  href={`/launches/${encodeURIComponent(app.id)}/edit`}
+                  href={needsPayment ? `/launches/submit?finish=${encodeURIComponent(app.id)}` : `/launches/${encodeURIComponent(app.id)}/edit`}
                   className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-primary/40 px-3 text-[13px] font-medium text-primary transition-colors hover:bg-primary/10"
                 >
-                  Complete listing
+                  {needsPayment ? "Review payment" : "Complete listing"}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               )}

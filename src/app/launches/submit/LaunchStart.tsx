@@ -39,7 +39,7 @@ export function LaunchStart({ initialUrl, onContinue, onManual }: { initialUrl: 
           <ArrowRight className="h-4 w-4" />
         </button>
       </form>
-      <p className="mt-3 font-mono text-[11.5px] text-muted-foreground">Takes a few seconds. Nothing is public until you add the badge.</p>
+      <p className="mt-3 font-mono text-[11.5px] text-muted-foreground">Takes a few seconds. Nothing is public until you publish.</p>
       <button type="button" onClick={onManual} className="mt-8 text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground">
         Fill it in manually
       </button>
