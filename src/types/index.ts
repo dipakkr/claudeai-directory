@@ -252,6 +252,7 @@ export interface ShowcaseProject {
   author_name?: string;
   /** Admin-supplied external attribution when the maker has no local account. */
   author_profile_url?: string;
+  show_author_profile?: boolean;
   upvotes: number;
   featured: boolean;
   status?: "pending_badge" | "listed" | "rejected" | string;

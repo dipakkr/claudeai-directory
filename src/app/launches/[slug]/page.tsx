@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { hasDofollow } from "@/lib/launch-options";
+import { externalMakerProfile, hasDofollow } from "@/lib/launch-options";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { launchTheme } from "@/lib/launch-theme";
@@ -191,6 +191,7 @@ export default async function LaunchDetailPage({
   const publisherHost = hostFromUrl(appUrl);
   const builderName = project.author_name || project.author_username || "Claude AI community member";
   const authorHref = project.author_id && project.author_username ? `/u/${project.author_username}` : null;
+  const makerProfile = externalMakerProfile(project);
   const socials = project.creator_socials ?? {};
   const upvotes = project.upvotes ?? 0;
   const aboutBlocks = (project.description || "")
@@ -250,6 +251,23 @@ export default async function LaunchDetailPage({
                   {project.featured && <FeaturedTag />}
                 </div>
                 {project.tagline && <p className="mt-1.5 max-w-[640px] text-[15px] leading-7 text-muted-foreground md:text-base">{project.tagline}</p>}
+                {makerProfile && (
+                  <a
+                    href={makerProfile.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 flex w-fit max-w-full items-center gap-2 text-sm text-muted-foreground hover:text-primary"
+                  >
+                    <MakerPhoto src={project.author_avatar} name={project.author_name} size="sm" />
+                    <span className="min-w-0 break-words">
+                      Made by <strong className="font-semibold text-foreground">{builderName}</strong>
+                      <span className="ml-1.5 inline-flex items-center gap-1 text-primary">
+                        {makerProfile.hostname.replace(/^www\./, "")}
+                        <ExternalLink className="h-3 w-3" aria-hidden />
+                      </span>
+                    </span>
+                  </a>
+                )}
               </div>
             </div>
 
@@ -370,6 +388,11 @@ export default async function LaunchDetailPage({
                     <Link href={authorHref} className="font-semibold text-foreground hover:text-primary">
                       {builderName}
                     </Link>
+                  ) : makerProfile ? (
+                    <a href={makerProfile.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary">
+                      {builderName}
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    </a>
                   ) : (
                     <p className="font-semibold text-foreground">{builderName}</p>
                   )}

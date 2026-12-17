@@ -1,3 +1,5 @@
+import type { ShowcaseProject } from "@/types";
+
 export const FREE_LAUNCHES = 3;
 export const LAUNCH_PRICE = 40;
 export const LAUNCH_TERMS = `Your first ${FREE_LAUNCHES} launches are free. Each additional launch costs $${LAUNCH_PRICE} once and includes a dofollow link.`;
@@ -40,3 +42,14 @@ export const MAX_TOPICS = 3;
 export const topicSlug = (topic: string) => topic.toLowerCase().replace(/&/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export const PLATFORMS = ["Web", "macOS", "Windows", "Linux", "iOS", "Android", "CLI", "Chrome extension", "API"];
+
+/** An external attribution URL is metadata until an editor opts the maker into a public byline. */
+export function externalMakerProfile(project: ShowcaseProject): URL | null {
+  if (project.author_id || !project.admin_verified || !project.show_author_profile || !project.author_profile_url) return null;
+  try {
+    const url = new URL(project.author_profile_url);
+    return url.protocol === "https:" && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
