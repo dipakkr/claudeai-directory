@@ -253,6 +253,8 @@ export interface ShowcaseProject {
   /** Admin-supplied external attribution when the maker has no local account. */
   author_profile_url?: string;
   show_author_profile?: boolean;
+  /** Exact same-site URL reviewed by an editor in built_with_claude. */
+  reviewed_story_url?: string;
   upvotes: number;
   featured: boolean;
   status?: "pending_badge" | "listed" | "rejected" | string;

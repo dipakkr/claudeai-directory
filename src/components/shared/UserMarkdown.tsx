@@ -3,9 +3,13 @@ import remarkGfm from "remark-gfm";
 
 /**
  * Markdown written by members (threads, replies). Raw HTML is not rendered
- * (react-markdown default) and links are marked as user-generated.
+ * (react-markdown default). Only an exact editorial URL may override the UGC default.
  */
-export default function UserMarkdown({ children, compact = false }: { children: string; compact?: boolean }) {
+export default function UserMarkdown({ children, compact = false, reviewedHref }: {
+  children: string;
+  compact?: boolean;
+  reviewedHref?: string;
+}) {
   return (
     <div
       className={`prose max-w-none break-words text-foreground dark:prose-invert prose-headings:font-sans prose-headings:font-semibold prose-headings:text-foreground prose-p:leading-relaxed prose-a:text-primary prose-strong:text-foreground prose-code:rounded prose-code:bg-secondary prose-code:px-1 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-border prose-pre:bg-[var(--cad-code)] prose-pre:text-foreground ${
@@ -16,7 +20,11 @@ export default function UserMarkdown({ children, compact = false }: { children: 
         remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children: linkChildren }) => (
-            <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">
+            <a
+              href={href}
+              target="_blank"
+              rel={reviewedHref && href === reviewedHref ? "noopener noreferrer" : "nofollow ugc noopener noreferrer"}
+            >
               {linkChildren}
             </a>
           ),

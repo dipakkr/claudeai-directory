@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { externalMakerProfile, hasDofollow } from "@/lib/launch-options";
+import { externalMakerProfile, hasDofollow, reviewedStoryUrl } from "@/lib/launch-options";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { launchTheme } from "@/lib/launch-theme";
@@ -368,7 +368,7 @@ export default async function LaunchDetailPage({
           {project.built_with_claude?.trim() && (
             <LaunchSection id="built-with-claude" title="How it was built with Claude">
               <div className="text-[15px] leading-7 text-foreground/85">
-                <UserMarkdown compact>{project.built_with_claude}</UserMarkdown>
+                <UserMarkdown compact reviewedHref={reviewedStoryUrl(project)}>{project.built_with_claude}</UserMarkdown>
               </div>
             </LaunchSection>
           )}

@@ -35,6 +35,20 @@ export const isLaunchLive = (p: { status?: string; badge_verified?: boolean; pai
 export const hasDofollow = (p: { badge_verified?: boolean; paid_listing?: boolean; admin_verified?: boolean }) =>
   Boolean(p.badge_verified) || Boolean(p.paid_listing) || Boolean(p.admin_verified);
 
+/** This field is set by editors only. Verification alone never exempts arbitrary Markdown links. */
+export function reviewedStoryUrl(project: ShowcaseProject): string | undefined {
+  const { app_url, reviewed_story_url } = project;
+  if (!reviewed_story_url || !app_url || project.status !== "listed" || !project.admin_verified || !hasDofollow(project)) return;
+  try {
+    const target = new URL(reviewed_story_url);
+    if (target.protocol === "https:" && !target.username && !target.password && target.origin === new URL(app_url).origin) {
+      return reviewed_story_url;
+    }
+  } catch {
+    return;
+  }
+}
+
 /** A launch can have up to this many topics. */
 export const MAX_TOPICS = 3;
 
