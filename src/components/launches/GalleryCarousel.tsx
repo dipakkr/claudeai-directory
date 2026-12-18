@@ -3,9 +3,10 @@ import { LaunchSection } from "./LaunchSection";
 interface GalleryCarouselProps {
   images: string[];
   title: string;
+  nofollowExternal?: boolean;
 }
 
-export function GalleryCarousel({ images, title }: GalleryCarouselProps) {
+export function GalleryCarousel({ images, title, nofollowExternal }: GalleryCarouselProps) {
   if (!images.length) return null;
 
   return (
@@ -16,7 +17,7 @@ export function GalleryCarousel({ images, title }: GalleryCarouselProps) {
             key={`${image}-${index}`}
             href={image}
             target="_blank"
-            rel="noopener noreferrer"
+            rel={nofollowExternal ? "nofollow noopener noreferrer" : "noopener noreferrer"}
             className="aspect-[16/9] w-full shrink-0 snap-start overflow-hidden rounded-[10px] border border-border bg-card"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}

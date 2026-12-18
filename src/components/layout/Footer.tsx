@@ -59,7 +59,8 @@ const footerLinks = [
 
 const isExternal = (href: string) => /^(https?:|mailto:)/.test(href);
 
-const Footer = () => {
+const Footer = ({ nofollowExternal = false }: { nofollowExternal?: boolean }) => {
+  const externalRel = nofollowExternal ? "nofollow noopener noreferrer" : "noopener noreferrer";
   return (
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-[1180px] px-4 md:px-8">
@@ -84,7 +85,7 @@ const Footer = () => {
                       key={link.label}
                       href={link.href}
                       target={link.href.startsWith("http") ? "_blank" : undefined}
-                      rel="noopener noreferrer"
+                      rel={externalRel}
                       className="text-sm text-muted-foreground hover:text-foreground"
                     >
                       {link.label}
@@ -112,7 +113,7 @@ const Footer = () => {
             <a
               href={SOCIAL_LINKS.discord}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={externalRel}
               aria-label="Join the community on Discord"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -121,7 +122,7 @@ const Footer = () => {
             <a
               href={SOCIAL_LINKS.linkedin}
               target="_blank"
-              rel="noopener noreferrer"
+              rel={externalRel}
               aria-label="LinkedIn"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >

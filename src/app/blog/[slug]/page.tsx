@@ -76,7 +76,11 @@ export default async function BlogPostPage({ params }: Props) {
   const toc = tableOfContents(body);
   const summary = postSummary(post);
   const community = post.source === "community";
-  const sources = sourceLinks(post);
+  const allowed = post.followed_external_urls;
+  const restricted = allowed !== undefined;
+  const secondaryRel = restricted ? "nofollow noopener noreferrer" : "noopener noreferrer";
+  // Keep explicit sources, but avoid repeating a restricted article's inline links.
+  const sources = restricted && !post.sources?.length ? null : sourceLinks(post);
   const profile = authorHref(post);
   const others = (allPosts ?? []).filter((p) => p.id !== post.id);
   const related = [...others.filter((p) => p.category === post.category), ...others.filter((p) => p.category !== post.category)].slice(0, 3);
@@ -152,7 +156,7 @@ export default async function BlogPostPage({ params }: Props) {
                     {originalHost && post.canonical_url ? (
                       <>
                         Originally published on{" "}
-                        <a href={post.canonical_url} rel="noopener noreferrer" target="_blank" className="underline underline-offset-4 hover:text-foreground">
+                        <a href={post.canonical_url} rel={secondaryRel} target="_blank" className="underline underline-offset-4 hover:text-foreground">
                           {originalHost}
                         </a>
                         .
@@ -183,7 +187,7 @@ export default async function BlogPostPage({ params }: Props) {
                   {post.cover_image_caption ? <figcaption className="mt-2 text-xs text-muted-foreground">{post.cover_image_caption}</figcaption> : null}
                 </figure>
               ) : null}
-              <BlogMarkdown content={body} community={community} />
+              <BlogMarkdown content={body} community={community} followedUrls={allowed} />
 
               {post.tags.length > 0 ? (
                 <ul className="mt-12 flex flex-wrap gap-2" aria-label="Tags">
@@ -195,7 +199,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </ul>
               ) : null}
 
-              {sources.links.length > 0 ? (
+              {sources && sources.links.length > 0 ? (
                 <section aria-labelledby="sources" className="mt-12 border-t border-border pt-8">
                   <h2 id="sources" className="text-lg font-medium text-foreground">
                     {sources.label}
@@ -206,7 +210,7 @@ export default async function BlogPostPage({ params }: Props) {
                         <a
                           href={link.url}
                           target="_blank"
-                          rel={community ? "nofollow ugc noopener noreferrer" : "noopener noreferrer"}
+                          rel={community ? "nofollow ugc noopener noreferrer" : secondaryRel}
                           className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
                         >
                           {link.text}
@@ -324,7 +328,7 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         </div>
       </main>
-      <Footer />
+      <Footer nofollowExternal={restricted} />
     </div>
   );
 }

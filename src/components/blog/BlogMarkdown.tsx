@@ -6,7 +6,13 @@ import { headingIds } from "@/lib/blog";
 // Server-rendered article body. Raw HTML in markdown is not rendered.
 // Heading ids come from headingIds() in document order, so they always match
 // the table of contents built from the same content.
-export default function BlogMarkdown({ content, community = false }: { content: string; community?: boolean }) {
+export default function BlogMarkdown({ content, community = false, followedUrls }: {
+  content: string;
+  community?: boolean;
+  followedUrls?: string[];
+}) {
+  // Per-render set so only the first occurrence of an approved URL can be followed.
+  const remaining = followedUrls ? new Set(followedUrls) : null;
   const ids = headingIds(content).map((h) => h.id);
   let next = 0;
   const heading = (Tag: "h2" | "h3") =>
@@ -29,9 +35,13 @@ export default function BlogMarkdown({ content, community = false }: { content: 
           h2: heading("h2"),
           h3: heading("h3"),
           a: ({ href, children }) => {
-            const external = Boolean(href && /^https?:\/\//.test(href));
-            // Community posts link out as user-generated content.
-            const rel = external ? (community ? "nofollow ugc noopener noreferrer" : "noopener noreferrer") : undefined;
+            const external = href && /^(?:https?:)?\/\//i.test(href);
+            let rel: string | undefined;
+            if (external) {
+              if (community) rel = "nofollow ugc noopener noreferrer";
+              else if (remaining && !remaining.delete(href)) rel = "nofollow noopener noreferrer";
+              else rel = "noopener noreferrer";
+            }
             return (
               <a href={href} target={external ? "_blank" : undefined} rel={rel}>
                 {children}

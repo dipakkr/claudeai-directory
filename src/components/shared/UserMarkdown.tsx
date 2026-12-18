@@ -10,6 +10,8 @@ export default function UserMarkdown({ children, compact = false, reviewedHref }
   compact?: boolean;
   reviewedHref?: string;
 }) {
+  // The reviewed destination can occur more than once in a Markdown story.
+  const remaining = new Set(reviewedHref ? [reviewedHref] : []);
   return (
     <div
       className={`prose max-w-none break-words text-foreground dark:prose-invert prose-headings:font-sans prose-headings:font-semibold prose-headings:text-foreground prose-p:leading-relaxed prose-a:text-primary prose-strong:text-foreground prose-code:rounded prose-code:bg-secondary prose-code:px-1 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-border prose-pre:bg-[var(--cad-code)] prose-pre:text-foreground ${
@@ -23,7 +25,7 @@ export default function UserMarkdown({ children, compact = false, reviewedHref }
             <a
               href={href}
               target="_blank"
-              rel={reviewedHref && href === reviewedHref ? "noopener noreferrer" : "nofollow ugc noopener noreferrer"}
+              rel={href && remaining.delete(href) ? "noopener noreferrer" : "nofollow ugc noopener noreferrer"}
             >
               {linkChildren}
             </a>

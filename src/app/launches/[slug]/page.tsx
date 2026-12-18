@@ -185,7 +185,14 @@ export default async function LaunchDetailPage({
 
   const appUrl = project.app_url || project.demo_url;
   // Use the same entitlement for the website link and page-level robots directives.
-  const websiteRel = hasDofollow(project) ? "noopener noreferrer" : "nofollow noopener noreferrer";
+  const allowed = project.followed_external_urls;
+  const restricted = allowed !== undefined;
+  const secondaryRel = restricted ? "nofollow noopener noreferrer" : "noopener noreferrer";
+  const websiteRel = hasDofollow(project) && (!allowed || (appUrl && allowed.includes(appUrl)))
+    ? "noopener noreferrer" : "nofollow noopener noreferrer";
+  const repeatedWebsiteRel = restricted ? secondaryRel : websiteRel;
+  const storyUrl = reviewedStoryUrl(project);
+  const storyHref = storyUrl && storyUrl !== appUrl && (!allowed || allowed.includes(storyUrl)) ? storyUrl : undefined;
   const listedDate = formatDate(project.listed_at || project.created_at);
   const useCases = splitUseCases(project.use_cases);
   const publisherHost = hostFromUrl(appUrl);
@@ -255,7 +262,7 @@ export default async function LaunchDetailPage({
                   <a
                     href={makerProfile.href}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel={secondaryRel}
                     className="mt-3 flex w-fit max-w-full items-center gap-2 text-sm text-muted-foreground hover:text-primary"
                   >
                     <MakerPhoto src={project.author_avatar} name={project.author_name} size="sm" />
@@ -285,7 +292,7 @@ export default async function LaunchDetailPage({
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               )}
-              <UpvoteBox slug={project.id} title={project.title} initialCount={upvotes} websiteUrl={appUrl} websiteRel={websiteRel} compact />
+              <UpvoteBox slug={project.id} title={project.title} initialCount={upvotes} websiteUrl={appUrl} websiteRel={repeatedWebsiteRel} compact />
               {project.github_url && (
                 <a href={project.github_url} target="_blank" rel="nofollow noopener noreferrer" className={secondaryButton}>
                   <Github className="h-4 w-4" />
@@ -368,12 +375,12 @@ export default async function LaunchDetailPage({
           {project.built_with_claude?.trim() && (
             <LaunchSection id="built-with-claude" title="How it was built with Claude">
               <div className="text-[15px] leading-7 text-foreground/85">
-                <UserMarkdown compact reviewedHref={reviewedStoryUrl(project)}>{project.built_with_claude}</UserMarkdown>
+                <UserMarkdown compact reviewedHref={storyHref}>{project.built_with_claude}</UserMarkdown>
               </div>
             </LaunchSection>
           )}
 
-          <GalleryCarousel images={galleryImages} title={project.title} />
+          <GalleryCarousel images={galleryImages} title={project.title} nofollowExternal={restricted} />
 
           <DemoVideoSection project={project} />
 
@@ -389,7 +396,7 @@ export default async function LaunchDetailPage({
                       {builderName}
                     </Link>
                   ) : makerProfile ? (
-                    <a href={makerProfile.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary">
+                    <a href={makerProfile.href} target="_blank" rel={secondaryRel} className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-primary">
                       {builderName}
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                     </a>
@@ -404,17 +411,17 @@ export default async function LaunchDetailPage({
               {(socials.twitter || socials.github || socials.linkedin) && (
                 <div className="flex gap-2">
                   {socials.twitter && (
-                    <a href={socials.twitter} target="_blank" rel="noopener noreferrer" aria-label="X" className={`${secondaryButton} w-10 justify-center px-0`}>
+                    <a href={socials.twitter} target="_blank" rel={secondaryRel} aria-label="X" className={`${secondaryButton} w-10 justify-center px-0`}>
                       <XIcon className="h-3.5 w-3.5" />
                     </a>
                   )}
                   {socials.github && (
-                    <a href={socials.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={`${secondaryButton} w-10 justify-center px-0`}>
+                    <a href={socials.github} target="_blank" rel={secondaryRel} aria-label="GitHub" className={`${secondaryButton} w-10 justify-center px-0`}>
                       <Github className="h-4 w-4" />
                     </a>
                   )}
                   {socials.linkedin && (
-                    <a href={socials.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className={`${secondaryButton} w-10 justify-center px-0`}>
+                    <a href={socials.linkedin} target="_blank" rel={secondaryRel} aria-label="LinkedIn" className={`${secondaryButton} w-10 justify-center px-0`}>
                       <Linkedin className="h-4 w-4" />
                     </a>
                   )}
@@ -432,7 +439,7 @@ export default async function LaunchDetailPage({
                   <a
                     href={appUrl}
                     target="_blank"
-                    rel={websiteRel}
+                    rel={repeatedWebsiteRel}
                     data-launch-click={project.id}
                     className="inline-flex items-center gap-1.5 text-foreground hover:text-primary"
                   >
@@ -478,10 +485,10 @@ export default async function LaunchDetailPage({
 
             <div className="flex items-center gap-3 text-sm text-muted-foreground">
               <span>Share this launch</span>
-              <a href={shareOnX} target="_blank" rel="noopener noreferrer" aria-label="Share on X" className="transition-colors hover:text-foreground">
+              <a href={shareOnX} target="_blank" rel={secondaryRel} aria-label="Share on X" className="transition-colors hover:text-foreground">
                 <XIcon className="h-4 w-4" />
               </a>
-              <a href={shareOnLinkedIn} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" className="transition-colors hover:text-foreground">
+              <a href={shareOnLinkedIn} target="_blank" rel={secondaryRel} aria-label="Share on LinkedIn" className="transition-colors hover:text-foreground">
                 <Linkedin className="h-4 w-4" />
               </a>
             </div>
@@ -494,7 +501,7 @@ export default async function LaunchDetailPage({
         </div>
         <LaunchSidebar />
       </main>
-      <Footer />
+      <Footer nofollowExternal={restricted} />
     </div>
   );
 }

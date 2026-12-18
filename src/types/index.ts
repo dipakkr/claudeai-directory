@@ -224,6 +224,8 @@ export interface Job {
 }
 
 export interface ShowcaseProject {
+  /** Optional editorial restriction. Each listed URL may be followed once on this page. */
+  followed_external_urls?: string[];
   id: string;
   title: string;
   /** Page views, one per visitor per day. */
@@ -295,6 +297,8 @@ export interface ShowcaseProject {
 }
 
 export interface BlogPost {
+  /** Optional editorial restriction. Each listed URL may be followed once on this page. */
+  followed_external_urls?: string[];
   id: string;
   title: string;
   category: string;
