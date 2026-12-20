@@ -74,8 +74,8 @@ export function plainText(value: string): string {
  * social networks cache previews by URL.
  */
 export const DEFAULT_OG_IMAGE = {
-  url: "/og/default-2026-10.jpg",
+  url: "/og/directory-2026-12.jpg",
   width: 1200,
   height: 630,
-  alt: "claudeai.directory: discover the best resources for Claude",
+  alt: "Claude AI Directory surrounded by skill examples and the Figma and Notion logos",
 };
