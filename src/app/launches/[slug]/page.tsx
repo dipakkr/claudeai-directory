@@ -165,6 +165,7 @@ export async function generateMetadata({
       type: "website",
     },
     twitter: {
+      images: [`/launches/${slug}/opengraph-image`],
       card: "summary_large_image",
       title: title.absolute,
       description,

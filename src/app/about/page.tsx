@@ -2,7 +2,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 import { BreadcrumbSchema } from "@/components/seo/JsonLd";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/about" },
-  openGraph: { title, description, url: "/about", images: [DEFAULT_OG_IMAGE] },
-  twitter: { title, description, card: "summary_large_image", images: [DEFAULT_OG_IMAGE.url] },
+  openGraph: { title, description, url: "/about", images: [shareImage("/about", title)] },
+  twitter: { title, description, card: "summary_large_image", images: [shareImage("/about", title).url] },
 };
 
 export default function AboutPage() {

@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { loadSkills } from "@/lib/server/skills";
 import { loadOrders } from "@/lib/server/rankings";
@@ -10,7 +11,7 @@ type ListingParams = Promise<{ category?: string; search?: string }>;
 
 export async function generateMetadata({ searchParams }: { searchParams: ListingParams }): Promise<Metadata> {
   const params = await searchParams;
-  return { title: "Community skills | Claude Directory", description: "Browse community-built skills for coding, research, testing and more.", alternates: { canonical: "/skills/community" }, openGraph: { title: "Community skills | Claude Directory", url: "/skills/community" }, robots: listingRobots(params) };
+  return { title: "Community skills | Claude Directory", description: "Browse community-built skills for coding, research, testing and more.", alternates: { canonical: "/skills/community" }, ...shareMetadata("/skills/community", "Community skills | Claude Directory"), robots: listingRobots(params) };
 }
 
 export default async function SkillsPage({

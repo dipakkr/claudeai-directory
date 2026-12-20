@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       tags: post.tags,
       ...(post.cover_image ? { images: [{ url: post.cover_image, alt: post.cover_image_alt || post.title }] } : {}),
     },
-    twitter: { card: "summary_large_image", title: post.title, description, ...(post.cover_image ? { images: [post.cover_image] } : {}) },
+    twitter: { card: "summary_large_image", title: post.title, description, images: [post.cover_image || `/blog/${slug}/opengraph-image`] },
   };
 }
 

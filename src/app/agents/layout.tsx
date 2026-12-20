@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 const TITLE = "Claude Agents Directory: Browse Claude Code Agents";
 const DESCRIPTION =
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/agents" },
-  openGraph: { images: [DEFAULT_OG_IMAGE], title: TITLE, description: DESCRIPTION, url: "/agents" },
+  twitter: { card: "summary_large_image", title: TITLE, images: [shareImage("/agents", TITLE).url] },
+  openGraph: { images: [shareImage("/agents", TITLE)], title: TITLE, description: DESCRIPTION, url: "/agents" },
 };
 
 export default function AgentsLayout({ children }: { children: React.ReactNode }) {

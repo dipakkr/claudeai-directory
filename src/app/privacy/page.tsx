@@ -1,9 +1,11 @@
+import { shareMetadata } from "@/lib/seo";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  ...shareMetadata("/privacy", "Privacy policy"),
   title: "Privacy Policy",
   description: "How Claude AI Directory (claudeai.directory) collects, uses and protects your data, and the choices you have about it.",
   alternates: { canonical: "/privacy" },

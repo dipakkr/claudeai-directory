@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, PenLine, Rss } from "lucide-react";
@@ -27,8 +28,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     },
     // Filtered views are for browsing, not for the index (CLAUDE.md technical SEO).
     robots: category ? { index: false, follow: true } : undefined,
-    openGraph: { title: TITLE, description: BLOG_DESCRIPTION, url: "/blog", type: "website", images: ["/opengraph-image"] },
-    twitter: { card: "summary_large_image", title: TITLE, description: BLOG_DESCRIPTION, images: ["/opengraph-image"] },
+    ...shareMetadata("/blog", TITLE, BLOG_DESCRIPTION),
   };
 }
 

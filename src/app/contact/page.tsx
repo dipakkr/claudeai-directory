@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ChevronDown, Linkedin, Mail, ShieldCheck } from "lucide-react";
@@ -6,6 +7,7 @@ import { SOCIAL_LINKS } from "@/lib/social";
 import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
+  ...shareMetadata("/contact", "Contact us"),
   title: "Contact us",
   description: "Contact Claude AI Directory for support, corrections, privacy questions and personal data requests.",
   alternates: { canonical: "/contact" },

@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: PAGE_PATH },
   openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_PATH, type: "article" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [`${PAGE_PATH}/opengraph-image`] },
 };
 
 // Newest first, grouped by year.

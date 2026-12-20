@@ -1,6 +1,6 @@
 import ResourceFrame from "@/components/directory/ResourceFrame";
 import type { Metadata } from "next";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 const TITLE = "Submit to Claude Directory";
 const DESCRIPTION =
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/submit" },
-  openGraph: { images: [DEFAULT_OG_IMAGE], title: TITLE, description: DESCRIPTION, url: "/submit" },
+  twitter: { card: "summary_large_image", title: TITLE, images: [shareImage("/submit", TITLE).url] },
+  openGraph: { images: [shareImage("/submit", TITLE)], title: TITLE, description: DESCRIPTION, url: "/submit" },
 };
 
 export default function SubmitLayout({ children }: { children: React.ReactNode }) {

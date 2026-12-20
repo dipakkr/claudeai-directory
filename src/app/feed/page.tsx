@@ -14,7 +14,7 @@ import { FeedSidebar } from "@/components/feed/FeedSidebar";
 import { rankedLaunches } from "@/lib/home-community";
 import { FromX, type FromXParams } from "./FromX";
 import FeedHero from "./FeedHero";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareMetadata } from "@/lib/seo";
 import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import indexStyles from "@/components/directory/directory-index.module.css";
 import styles from "./feed-preview.module.css";
@@ -54,7 +54,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     alternates: { canonical: "/feed" },
     // Only the default view is indexable. Tab, filter and page URLs are not.
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: { images: [DEFAULT_OG_IMAGE], title: TITLE, description: DESCRIPTION, url: "/feed" },
+    ...shareMetadata("/feed", TITLE, DESCRIPTION),
   };
 }
 

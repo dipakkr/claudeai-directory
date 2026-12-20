@@ -27,7 +27,7 @@ export async function generateMetadata({
   const title = guide?.title || resourceTitle(server.name, server.one_liner || server.description);
   const description =
     guide?.metaDescription || server.one_liner || server.description?.slice(0, 160) || `${server.name} MCP server for Claude AI`;
-  const ogImageUrl = `${SITE_URL}/mcp/${slug}/opengraph-image`;
+  const ogImageUrl = `${SITE_URL}/share/v1/mcp/${encodeURIComponent(slug)}`;
 
   return {
     title: { absolute: title },

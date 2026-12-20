@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import DirectoryShell from "@/components/directory/DirectoryShell";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 import styles from "./websites.module.css";
 
 const title = "Web Design Systems";
@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical },
-  openGraph: { title, description, url: canonical, images: [DEFAULT_OG_IMAGE] },
-  twitter: { card: "summary_large_image", title, description, images: [DEFAULT_OG_IMAGE.url] },
+  openGraph: { title, description, url: canonical, images: [shareImage("/web-design-systems", title)] },
+  twitter: { card: "summary_large_image", title, description, images: [shareImage("/web-design-systems", title).url] },
   robots: { index: false, follow: false },
 };
 

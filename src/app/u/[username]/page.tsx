@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/lib/seo";
 import ResourceFrame from "@/components/directory/ResourceFrame";
 import { Metadata } from 'next';
 import { cache } from 'react';
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const name = profile.name || profile.username;
 
     return {
+      ...shareMetadata(`/u/${encodeURIComponent(username)}`, name),
       title: `${name}'s Profile`,
       description:
         profile.bio && profile.bio.length >= 70

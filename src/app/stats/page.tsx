@@ -11,7 +11,7 @@ import indexStyles from "@/components/directory/directory-index.module.css";
 import PageBreadcrumb from "@/components/layout/PageBreadcrumb";
 import { fetchApi } from "@/lib/api-server";
 import { COMMUNITY_LABEL } from "@/lib/community-count";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareMetadata } from "@/lib/seo";
 
 const TITLE = "Open Stats: Claude AI Directory in Numbers";
 const DESCRIPTION =
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/stats" },
-  openGraph: { images: [DEFAULT_OG_IMAGE], title: TITLE, description: DESCRIPTION, url: "/stats" },
+  ...shareMetadata("/stats", TITLE, DESCRIPTION),
 };
 
 interface Row {

@@ -22,7 +22,7 @@ import { TagList } from "@/components/directory/detail";
 import { faviconFor } from "@/lib/directory";
 import { fetchApi } from "@/lib/api-server";
 import type { ShowcaseProject } from "@/types";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 
@@ -206,14 +206,14 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      images: [DEFAULT_OG_IMAGE],
+      images: [shareImage(`/showcase/${encodeURIComponent(slug)}`, title)],
       title,
       description,
       url: `${SITE_URL}/showcase/${slug}`,
       type: "website",
     },
     twitter: {
-      images: [DEFAULT_OG_IMAGE.url],
+      images: [shareImage(`/showcase/${encodeURIComponent(slug)}`, title).url],
       card: "summary_large_image",
       title,
       description,

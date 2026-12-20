@@ -30,6 +30,12 @@ function apiRewrites() {
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // The runner already copies public/ and mounts large examples separately.
+  // Dynamic image reads must not duplicate the entire media library.
+  outputFileTracingExcludes: {
+    "/share/**": ["./public/**/*"],
+    "/mcp/*/opengraph-image": ["./public/**/*"],
+  },
   async redirects() {
     return [
       ...courseLessonRedirects,

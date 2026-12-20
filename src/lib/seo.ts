@@ -79,3 +79,22 @@ export const DEFAULT_OG_IMAGE = {
   height: 630,
   alt: "Claude AI Directory surrounded by skill examples and the Figma and Notion logos",
 };
+
+// Use canonical public paths only. Search strings, sessions and draft data
+// never become image content. Bump the version for a new visual treatment.
+export function shareImage(path: string, title: string) {
+  return {
+    url: `/share/v1${path}`,
+    width: 1200,
+    height: 630,
+    alt: title,
+  };
+}
+
+export function shareMetadata(path: string, title: string, description?: string) {
+  const image = shareImage(path, title);
+  return {
+    openGraph: { title, description, url: path, images: [image] },
+    twitter: { card: "summary_large_image" as const, title, description, images: [image.url] },
+  };
+}

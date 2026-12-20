@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Claude App Showcase: MCP Apps, Agents & Workflows",
   description:
     "Explore apps launched by Claude community builders. Meet the makers, read their product descriptions and share feedback, or submit your own app.",
   alternates: { canonical: "/showcase" },
+  twitter: { card: "summary_large_image", title: "Claude App Showcase: MCP Apps, Agents & Workflows", images: [shareImage("/showcase", "Claude App Showcase: MCP Apps, Agents & Workflows").url] },
   openGraph: {
-    images: [DEFAULT_OG_IMAGE],
+    images: [shareImage("/showcase", "Claude App Showcase: MCP Apps, Agents & Workflows")],
     title: "Claude App Showcase: MCP Apps, Agents & Workflows",
     description:
       "Explore apps launched by Claude community builders. Meet the makers and share feedback on their products.",

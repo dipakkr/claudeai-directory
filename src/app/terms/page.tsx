@@ -1,9 +1,11 @@
+import { shareMetadata } from "@/lib/seo";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  ...shareMetadata("/terms", "Terms of service"),
   title: "Terms of Service",
   description: "The terms for using Claude AI Directory (claudeai.directory), including listings, submissions, community posts and accounts.",
   alternates: { canonical: "/terms" },

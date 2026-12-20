@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 const title = "LLM API Pricing: Compare Claude, GPT, Gemini and More";
 const description =
@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: "/llm-api-pricing" },
-  openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: "/llm-api-pricing" },
-  twitter: { images: [DEFAULT_OG_IMAGE.url], card: "summary_large_image", title, description },
+  openGraph: { images: [shareImage("/llm-api-pricing", title)], title, description, url: "/llm-api-pricing" },
+  twitter: { images: [shareImage("/llm-api-pricing", title).url], card: "summary_large_image", title, description },
 };
 
 export default function PricingLayout({ children }: { children: React.ReactNode }) {

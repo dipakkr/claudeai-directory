@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 const TITLE = "Claude Plugins Marketplace: Browse and Install Plugins";
 const DESCRIPTION =
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/plugins" },
-  openGraph: { images: [DEFAULT_OG_IMAGE], title: TITLE, description: DESCRIPTION, url: "/plugins" },
+  twitter: { card: "summary_large_image", title: TITLE, images: [shareImage("/plugins", TITLE).url] },
+  openGraph: { images: [shareImage("/plugins", TITLE)], title: TITLE, description: DESCRIPTION, url: "/plugins" },
 };
 
 export default function PluginsLayout({ children }: { children: React.ReactNode }) {

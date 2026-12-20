@@ -20,7 +20,7 @@ import {
   type GuideReport,
   type Method,
 } from "@/lib/connector-guides";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 import { fetchApi } from "@/lib/api-server";
 import GuideDiscussion from "./GuideDiscussion";
 
@@ -45,8 +45,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: g.description,
     alternates: { canonical: url },
     robots: isLive(g) ? undefined : { index: false, follow: false },
-    openGraph: { images: [DEFAULT_OG_IMAGE], title, description: g.description, url, type: "article" },
-    twitter: { images: [DEFAULT_OG_IMAGE.url], card: "summary_large_image", title, description: g.description },
+    openGraph: { images: [shareImage(`/connectors/${encodeURIComponent(slug)}`, title)], title, description: g.description, url, type: "article" },
+    twitter: { images: [shareImage(`/connectors/${encodeURIComponent(slug)}`, title).url], card: "summary_large_image", title, description: g.description },
   };
 }
 

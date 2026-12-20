@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { BreadcrumbSchema } from "@/components/seo/JsonLd";
 import { serverFetch } from "@/lib/server/api";
 import type { Resource } from "@/types";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 
@@ -60,11 +60,12 @@ export async function generateMetadata({
         // Point search engines at the author's original. This is a mirror with
         // permission, not the canonical home of the piece.
         alternates: { canonical: resource.url },
+        twitter: { card: "summary_large_image", title: resource.title, images: resource.cover_image ? [resource.cover_image] : [shareImage(`/resources/${encodeURIComponent(slug)}`, resource.title).url] },
         openGraph: {
             title: resource.title,
             description: resource.description,
             type: "article",
-            images: resource.cover_image ? [resource.cover_image] : [DEFAULT_OG_IMAGE],
+            images: resource.cover_image ? [resource.cover_image] : [shareImage(`/resources/${encodeURIComponent(slug)}`, resource.title)],
         },
     };
 }

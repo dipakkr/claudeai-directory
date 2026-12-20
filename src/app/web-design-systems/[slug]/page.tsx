@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findDesign } from "@/data/website-designs";
@@ -14,13 +15,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${design.brand} Design System`;
   const description = design.summary;
   const canonical = `/web-design-systems/${design.slug}`;
-  const images = [`/design-previews/${design.slug}.webp`];
   return {
     title,
     description,
     alternates: { canonical },
-    openGraph: { title, description, url: canonical, images },
-    twitter: { card: "summary_large_image", title, description, images },
+    ...shareMetadata(canonical, title, description),
   };
 }
 

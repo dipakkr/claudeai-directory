@@ -1,9 +1,12 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { evaluatedSkills, mediaAsset } from "@/data/studio/catalog";
 import { ecommerceStages } from "@/data/studio/profiles/ecommerce";
 import FounderCollection, { type FounderCollectionCard } from "./FounderCollection";
 
-export const metadata: Metadata = { title: "Skills for ecommerce founders | Claude Directory", description: "Browse ecommerce skills for your store, brand, ad campaigns and business updates. Preview the work and purchase individual skills.", alternates: { canonical: "/skills/for/ecommerce-founders" } };
+export const metadata: Metadata = {
+  ...shareMetadata("/skills/for/ecommerce-founders", "Skills for ecommerce founders"),
+  title: "Skills for ecommerce founders | Claude Directory", description: "Browse ecommerce skills for your store, brand, ad campaigns and business updates. Preview the work and purchase individual skills.", alternates: { canonical: "/skills/for/ecommerce-founders" } };
 
 const groups = [
   { id: "store", title: "Store & listings", description: "Bring your store and product catalogue to life.", skills: ["shopify-product-hero", "editorial-storefront"] },

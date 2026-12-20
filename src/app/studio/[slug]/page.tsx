@@ -1,3 +1,4 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,12 +33,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const skill = evaluatedSkills.find(item => item.slug === slug);
   if (!skill) return {};
   const title = `${skill.name} skill | Claude Directory`;
-  const hero = mediaAsset(skill.assets[0]);
-  const { url, width, height } = mediaImage(hero);
   return {
     title: { absolute: title }, description: skill.description, alternates: { canonical: `/skills/${slug}` },
-    openGraph: { title, description: skill.description, url: `/skills/${slug}`, images: [{ url, width, height, alt: hero.alt }] },
-    twitter: { card: "summary_large_image", title, description: skill.description, images: [url] },
+    ...shareMetadata(`/skills/${slug}`, title, skill.description),
   };
 }
 

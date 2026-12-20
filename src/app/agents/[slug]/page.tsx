@@ -8,7 +8,7 @@ import { fetchApi } from "@/lib/api-server";
 import { resolvePluginInstall } from "@/lib/install";
 import { agentSource } from "@/lib/resource-source";
 import { loadRegistryIndex } from "@/lib/server/registry";
-import { resourceTitle, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { resourceTitle, shareImage } from "@/lib/seo";
 import type { Agent } from "@/types";
 import AgentDetail from "./AgentDetail";
 import PartPage, { partMetadata } from "@/components/directory/PartPage";
@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: { absolute: title },
     description,
     alternates: { canonical: `${SITE_URL}/agents/${slug}` },
-    openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: `${SITE_URL}/agents/${slug}`, type: "website" },
-    twitter: { images: [DEFAULT_OG_IMAGE.url], card: "summary_large_image", title, description },
+    openGraph: { images: [shareImage(`/agents/${encodeURIComponent(slug)}`, title)], title, description, url: `${SITE_URL}/agents/${slug}`, type: "website" },
+    twitter: { images: [shareImage(`/agents/${encodeURIComponent(slug)}`, title).url], card: "summary_large_image", title, description },
   };
 }
 

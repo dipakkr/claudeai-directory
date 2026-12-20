@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- CommonJS test harness. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,7 +26,7 @@ function visibility({ hidden = false, fail = false, viewOnly = false } = {}) {
   const state = []; let index = 0; const updates = []; const successes = []; const invalidations = [];
   let refreshes = 0;
   const user = { username: 'member', profile_hidden: hidden };
-  const module = load('src/components/dashboard/ProfileVisibilityControl.tsx', {
+  const control = load('src/components/dashboard/ProfileVisibilityControl.tsx', {
     react: { useState(initial) { const slot = index++; if (!(slot in state)) state[slot] = initial; return [state[slot], value => { state[slot] = value; }]; } },
     '@/lib/auth': { useAuth: () => ({ viewOnly, updateProfile: async data => {
       updates.push(data); if (fail) throw new Error('Network failed'); Object.assign(user, data);
@@ -35,7 +36,7 @@ function visibility({ hidden = false, fail = false, viewOnly = false } = {}) {
     sonner: { toast: { success: value => successes.push(value) } },
     'lucide-react': { Loader2: 'loader' },
   });
-  const render = () => { index = 0; return module.ProfileVisibilityControl({ user }); };
+  const render = () => { index = 0; return control.ProfileVisibilityControl({ user }); };
   return { render, updates, successes, invalidations, refreshes: () => refreshes };
 }
 
@@ -89,6 +90,7 @@ test('hidden profiles render not found, but an API outage remains an error', asy
   class ServerApiError extends Error { constructor(status) { super(); this.status = status; } }
   let status = 404;
   const page = load('src/app/u/[username]/page.tsx', {
+    '@/lib/seo': load('src/lib/seo.ts'),
     react: { cache: fn => fn },
     'next/navigation': { notFound: () => { throw new Error('NOT_FOUND'); } },
     '@/lib/server/api': { ServerApiError, serverFetch: async (_url, options) => {

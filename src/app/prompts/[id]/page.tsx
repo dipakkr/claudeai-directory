@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { fetchApi } from "@/lib/api-server";
 import type { Prompt } from "@/types";
 import PromptDetailClient from "./PromptDetailClient";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareImage } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -25,14 +25,14 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `/prompts/${id}` },
     openGraph: {
-      images: [DEFAULT_OG_IMAGE],
+      images: [shareImage(`/prompts/${encodeURIComponent(id)}`, title)],
       title,
       description,
       url: `/prompts/${id}`,
       type: "article",
     },
     twitter: {
-      images: [DEFAULT_OG_IMAGE.url],
+      images: [shareImage(`/prompts/${encodeURIComponent(id)}`, title).url],
       card: "summary_large_image",
       title,
       description,

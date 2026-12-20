@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import SubmitLaunchClient from "./SubmitLaunchClient";
 import { LaunchGuide } from "./LaunchGuide";
 import { BreadcrumbSchema } from "@/components/seo/JsonLd";
-import { DEFAULT_OG_IMAGE, listingRobots } from "@/lib/seo";
+import { shareImage, listingRobots } from "@/lib/seo";
 
 const TITLE = "Launch Your AI App or MCP Server for Free";
 const DESCRIPTION =
@@ -18,8 +18,8 @@ const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/launches/submit" },
-  openGraph: { images: [DEFAULT_OG_IMAGE], title: TITLE, description: DESCRIPTION, url: "/launches/submit" },
-  twitter: { images: [DEFAULT_OG_IMAGE.url], title: TITLE, description: DESCRIPTION },
+  openGraph: { images: [shareImage("/launches/submit", TITLE)], title: TITLE, description: DESCRIPTION, url: "/launches/submit" },
+  twitter: { card: "summary_large_image", images: [shareImage("/launches/submit", TITLE).url], title: TITLE, description: DESCRIPTION },
 };
 
 type Props = { searchParams: Promise<{ finish?: string; payment?: string }> };

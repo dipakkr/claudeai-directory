@@ -1,9 +1,12 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./profiles.module.css";
 import StudioBreadcrumb from "../StudioBreadcrumb";
 
-export const metadata: Metadata = { title: "Skills by profile | Claude Directory", description: "Find skills for your role and the work you need to finish.", alternates: { canonical: "/skills/for" } };
+export const metadata: Metadata = {
+  ...shareMetadata("/skills/for", "Skills by role"),
+  title: "Skills by profile | Claude Directory", description: "Find skills for your role and the work you need to finish.", alternates: { canonical: "/skills/for" } };
 
 export default function ProfilesPage() {
   return <main className={styles.page}>

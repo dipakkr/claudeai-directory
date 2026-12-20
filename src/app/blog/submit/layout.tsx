@@ -1,6 +1,8 @@
+import { shareMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  ...shareMetadata("/blog/submit", "Write for the blog"),
   title: "Write for the blog",
   description: "Submit an article about Claude, Claude Code, MCP servers, Skills or Agents to the Claude Directory blog.",
   alternates: { canonical: "/blog/submit" },

@@ -7,7 +7,7 @@ import { loadSkill, loadSkills } from "@/lib/server/skills";
 import { loadRegistryIndex } from "@/lib/server/registry";
 import { resolvePluginInstall } from "@/lib/install";
 import { skillSource } from "@/lib/resource-source";
-import { resourceTitle, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { resourceTitle, shareMetadata, shareImage } from "@/lib/seo";
 import SkillDetailClient from "./SkillDetailClient";
 import PartPage, { partMetadata } from "@/components/directory/PartPage";
 import { loadPluginPart } from "@/lib/server/plugin-parts";
@@ -44,7 +44,7 @@ export async function generateMetadata({
   const { id } = await params;
   if (hiddenSkillSlugs.has(id)) return {};
   const pack = findSkillPack(id);
-  if (pack) return { title: { absolute: `${pack.name} | Claude Directory` }, description: pack.description, alternates: { canonical: `/skills/${id}` }, openGraph: { title: pack.name, description: pack.description, url: `/skills/${id}`, images: [DEFAULT_OG_IMAGE] } };
+  if (pack) return { title: { absolute: `${pack.name} | Claude Directory` }, description: pack.description, alternates: { canonical: `/skills/${id}` }, ...shareMetadata(`/skills/${id}`, pack.name, pack.description) };
   if (evaluatedSlugs.has(id)) return evaluatedMetadata({ params: Promise.resolve({ slug: id }) });
   const skill = await loadSkill(id);
 
@@ -64,14 +64,14 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `${SITE_URL}/skills/${id}` },
     openGraph: {
-      images: [DEFAULT_OG_IMAGE],
+      images: [shareImage(`/skills/${encodeURIComponent(id)}`, title)],
       title,
       description,
       url: `${SITE_URL}/skills/${id}`,
       type: "website",
     },
     twitter: {
-      images: [DEFAULT_OG_IMAGE.url],
+      images: [shareImage(`/skills/${encodeURIComponent(id)}`, title).url],
       card: "summary_large_image",
       title,
       description,

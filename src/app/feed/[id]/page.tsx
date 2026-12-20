@@ -4,7 +4,7 @@ import type { PublicProfile, Thread, Reply } from "@/types";
 import ThreadDetail from "./ThreadDetailClient";
 import OwnPostGate from "./OwnPostGate";
 import { BreadcrumbSchema, DiscussionForumPostingSchema } from "@/components/seo/JsonLd";
-import { pageTitle, plainText, DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { pageTitle, plainText, shareImage } from "@/lib/seo";
 import { isIndexable, postTitle as titleOf } from "@/lib/feed";
 import { ViewTracker } from "@/components/tracking/ViewTracker";
 import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     description,
     alternates: { canonical: `/feed/${id}` },
     robots: isIndexable(thread) ? undefined : { index: false, follow: true },
-    openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: `/feed/${id}`, type: "article" },
+    twitter: { card: "summary_large_image", title: title, images: [shareImage(`/feed/${encodeURIComponent(id)}`, title).url] },
+    openGraph: { images: [shareImage(`/feed/${encodeURIComponent(id)}`, title)], title, description, url: `/feed/${id}`, type: "article" },
   };
 }
 

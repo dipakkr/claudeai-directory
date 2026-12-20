@@ -3,13 +3,13 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import { PackCards } from "@/components/skills/SkillPacks";
 import styles from "@/components/skills/packs.module.css";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { shareMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Skill packs for product visuals, presentations and motion",
   description: "Explore focused Claude Directory skill packs. See real examples, exact contents, setup requirements and one-time purchase options.",
   alternates: { canonical: "/skills/packs" },
-  openGraph: { url: "/skills/packs", images: [DEFAULT_OG_IMAGE] },
+  ...shareMetadata("/skills/packs", "Skill packs", "Explore Claude skill packs for product visuals, presentations and motion."),
 };
 
 export default function PacksPage() {
