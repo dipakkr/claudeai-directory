@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Recall · Four practice sheets</title>
+<style>
+:root{--ink:#153333;--green:#12674f;--paper:#fffef9;--soft:#e1efe6;--line:#c8d5cb}
+*{box-sizing:border-box}body{margin:0;background:#f1f0e9;color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{width:min(860px,100%);padding:24px;margin:auto}header,.tools,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:22px}header b,.eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+header span,.small,footer{font-size:.86rem;color:#425f57}article{background:var(--paper);border:1px solid var(--line);padding:clamp(16px,4vw,38px);border-radius:14px}
+h1{margin:4px 0 12px;font:500 clamp(2rem,5vw,3.1rem)/1.08 Georgia,serif;letter-spacing:-.045em}
+h2{font-size:1.15rem;margin:22px 0 8px}p{margin:6px 0 16px}ol{padding-left:1.55em}li{padding:2px 0 9px}li::marker{color:var(--green);font-weight:700}
+button{border:1px solid #9bada4;background:var(--paper);padding:11px 15px;border-radius:8px;cursor:pointer;font:600 .9rem/1.35 system-ui;color:var(--ink);min-height:44px}
+button[aria-pressed=true],button:hover{background:var(--ink);color:white}nav button{flex:1}nav{margin-bottom:14px;gap:6px}
+button:focus-visible,[role=textbox]:focus-visible,input:focus-visible{outline:3px solid #df6a24;outline-offset:3px}
+.tools{padding:0 0 18px}.tools button:first-child{background:var(--green);color:white;border-color:var(--green)}
+[role=textbox]{display:block;min-height:42px;background:repeating-linear-gradient(transparent 0 29px,#9bb2aa 29px 30px);line-height:30px;overflow-wrap:anywhere;color:#113b69;font-family:Georgia,serif;font-size:1.17rem}
+[role=textbox].long{min-height:66px}.entries{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.entries div{min-width:0}
+.diagram{display:block;max-width:100%;height:auto;margin:2px auto}.key{border-top:4px solid var(--green);margin-top:18px;padding-top:4px}
+aside,.sample{background:var(--soft);padding:12px 16px;border-radius:8px;margin:14px 0}footer{margin-top:16px}
+.rubric{list-style:none;margin:0;padding:0}.rubric li{padding:10px 0;border-bottom:1px solid var(--line)}.rubric input{margin:0 10px 0 0;vertical-align:middle;width:20px;height:20px;accent-color:var(--green)}
+.bars{display:flex;gap:0;padding:0;border:1.5px solid var(--ink);margin:10px 0;border-radius:5px;overflow:hidden}
+.bars input,.bars span{appearance:none;display:block;margin:0;flex:1 1 0;border:0;border-radius:0;height:45px;background:var(--paper);min-width:0}
+.bars input{cursor:pointer}.bars input:checked,.bars .on{background:var(--green)}.bars input:focus-visible{outline-offset:-5px}
+.bars input+input,.bars span+span{border-left:2px solid #163f37}.bars input:checked+input:checked,.bars .on+.on{border-left:2px solid #ddf6e3}.quiet{font-size:.92rem}a{color:var(--green)}[hidden]{display:none!important}
+@media(max-width:600px){main{padding:13px}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:8px}.entries{grid-template-columns:1fr;gap:6px}.entries [role=textbox]{min-height:37px}header{gap:4px;margin-bottom:12px}button{font-size:.85rem;padding:9px 11px}.tools{gap:6px}.small{font-size:.81rem}}
+@media print{@page{size:A4;margin:13mm}body{background:white;font-size:11pt;color:#112c27;print-color-adjust:exact;-webkit-print-color-adjust:exact}main,article{width:100%;margin:0;padding:0;border:0}nav,.tools,footer,header span,article[hidden]{display:none}header{margin-bottom:4mm}h1{font-size:26pt}h2{font-size:14pt;margin:4mm 0 2mm}.diagram{max-height:54mm}li{break-inside:avoid}.key{border-color:#234f48}[role=textbox]{font-size:11pt}.bars,.sample{break-inside:avoid}.bars .on,.bars input:checked{background:#12674f!important}.bars input+input,.bars span+span{border-left:2px solid #183c33}.bars input:checked+input:checked,.bars .on+.on{border-color:#fff}[role=textbox]{margin-top:5px;min-height:54px;background:none;border-bottom:1px solid #97afa8}.entries [role=textbox]{min-height:39px}[role=textbox].long{min-height:74px}.key{font-size:12pt}body{font-size:12pt}h2{font-size:15pt}li{margin-bottom:5px}}
+</style>
+<main>
+<header><b>Active Recall &nbsp; / &nbsp; Practice book</b><span>Works offline · Four lessons</span></header>
+<nav aria-label="Choose a lesson">
+<button aria-pressed="true">Water cycle</button><button aria-pressed="false">Fractions</button><button aria-pressed="false">AI evals</button><button aria-pressed="false">Paragraphs</button>
+</nav>
+<div class="tools"><button id="reveal" aria-expanded="false">Show answer key</button><button id="print">Print practice</button></div>
+<noscript>Enable JavaScript in this local file to switch lessons and reveal the key.</noscript>
+<article>
+<div class="eyebrow">01 &nbsp; / &nbsp; Earth science</div>
+<h1>The water cycle</h1>
+<div class="practice">
+<p>Try all three from memory. If you use the handwritten page, cover its lower answer strip.</p>
+<ol>
+<li>What process changes liquid water into water vapor?<div contenteditable="plaintext-only" role="textbox" aria-label="Question 1"></div></li>
+<li>What process forms liquid droplets from water vapor?<div contenteditable="plaintext-only" role="textbox" aria-label="Question 2"></div></li>
+<li>Name two paths rainwater can take when it reaches land.<div contenteditable="plaintext-only" role="textbox" aria-label="Question 3"></div></li>
+</ol>
+<h2>Label three things you can see</h2>
+<p>Follow each arrow. Name the feature it points to. Write A in the left box, B in the upper-right box and C in the lower-right box of the handwritten page, then add your labels.</p>
+</div>
+<div class="key" hidden>
+<h2>Answer key · Three processes and paths</h2>
+<ol>
+<li><strong>Evaporation.</strong> Liquid water changes into vapor.</li>
+<li><strong>Condensation.</strong> Water vapor cools and forms liquid droplets.</li>
+<li><strong>Runoff</strong> flows over land. <strong>Infiltration</strong> is water entering the ground. Accept either order and accurate descriptions in the learner’s own words.</li>
+</ol>
+<h2>Diagram key · Features</h2>
+<p>The arrows identify objects or places. They do not represent the direction that water flows.</p>
+</div>
+<svg class="diagram" viewBox="0 0 650 244" width="650" role="img" aria-label="A points to blue water below the rain, B to the white shape in the sky and C to the raised green land.">
+<defs>
+<marker id="end" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M1 1l6 3.5L1 8" fill="none" stroke="#123f37" stroke-width="1.5"/></marker>
+</defs>
+<rect width="650" height="244" rx="16" fill="#e7f5fa"/>
+<path d="M0 193 Q132 176 258 199 Q322 200 372 144 Q429 87 516 182 Q557 205 650 188 V244H0Z" fill="#91c989" stroke="#487759" stroke-width="2"/>
+<path d="M52 208 Q130 179 268 196 Q349 207 267 226 Q102 237 52 208Z" fill="#60b7dc" stroke="#2678a2" stroke-width="2"/>
+<path d="M128 210h76m25-1h35m-129 10h110" stroke="#fff" stroke-width="3"/>
+<path d="M239 96 Q200 94 221 65Q231 53 249 56 C246 20 295 9 315 42 C336 17 380 41 375 69 Q403 96 353 96Z" fill="#fff" stroke="#568198" stroke-width="3"/>
+<path d="M248 115l-6 14m37-16-6 14m38-12-6 14m33-14-6 14m-76 14-6 14m46-15-6 14" stroke="#3893c3" stroke-linecap="round" stroke-width="5"/>
+<g stroke="#123f37" stroke-width="3" fill="none" marker-end="url(#end)"><path d="M112 132Q148 151 166 203"/><path d="M492 48Q431 38 369 62"/><path d="M534 138Q500 113 440 157"/></g>
+<g fill="#143f36"><circle cx="90" cy="126" r="24"/><circle cx="517" cy="48" r="24"/><circle cx="558" cy="138" r="24"/></g>
+<g text-anchor="middle" font-family="system-ui" font-size="27" fill="#fff" font-weight="700"><text x="90" y="135">A</text><text x="517" y="57">B</text><text x="558" y="147">C</text></g>
+</svg>
+<div class="practice entries">
+<div>A · Left<div contenteditable="plaintext-only" role="textbox" aria-label="Feature A"></div></div>
+<div>B · Upper right<div contenteditable="plaintext-only" role="textbox" aria-label="Feature B"></div></div>
+<div>C · Lower right<div contenteditable="plaintext-only" role="textbox" aria-label="Feature C"></div></div>
+</div>
+<div class="key" hidden>
+<p><strong>A · Lake</strong> on the left. Accept “pond” or “body of water.”<br><strong>B · Cloud</strong> at upper right. The arrow points above the raindrops.<br><strong>C · Hill</strong> at lower right. Accept “hillside” or “slope.”</p>
+<p class="small">Reference for the processes · <a href="https://www.usgs.gov/special-topics/water-science-school/water-cycle">USGS Water Science School</a>. The labels describe this practice diagram.</p>
+</div>
+</article>
+<article hidden>
+<div class="eyebrow">02 &nbsp; / &nbsp; Mathematics</div>
+<h1>Equivalent fractions</h1>
+<div class="practice">
+<p>Write the missing number for each fraction. Keep the whole the same size throughout.</p>
+<ol>
+<li>1/2 = ___ / 6<div contenteditable="plaintext-only" role="textbox" aria-label="First numerator"></div></li>
+<li>2/3 = ___ / 9<div contenteditable="plaintext-only" role="textbox" aria-label="Second numerator"></div></li>
+<li>Why are 1/2 and 1/4 different amounts?<div contenteditable="plaintext-only" role="textbox" class="long" aria-label="Explain the difference"></div></li>
+</ol>
+<h2>Show one half in two ways</h2>
+<p>Tap a part to shade it or use a pencil on paper. Shade exactly half of each bar.</p>
+<div class="bars"><input type="checkbox" aria-label="Half 1"><input type="checkbox" aria-label="Half 2"></div>
+<div class="bars"><input type="checkbox" aria-label="Sixth 1"><input type="checkbox" aria-label="Sixth 2"><input type="checkbox" aria-label="Sixth 3"><input type="checkbox" aria-label="Sixth 4"><input type="checkbox" aria-label="Sixth 5"><input type="checkbox" aria-label="Sixth 6"></div>
+</div>
+<div class="key" hidden>
+<h2>Answer key</h2>
+<ol><li><strong>3.</strong> Multiply both parts of 1/2 by 3 to get 3/6.</li>
+<li><strong>6.</strong> Multiply both parts of 2/3 by 3 to get 6/9.</li>
+<li>Dividing the same whole into four equal parts makes each one smaller than when it is divided in two. Two quarters equal one half.</li></ol>
+<h2>Shading key</h2>
+<p>Shade one of two equal parts above and three of six below. Any positions are correct if the amounts match.</p>
+<div class="bars" aria-hidden="true"><span class="on"></span><span></span></div>
+<div class="bars" aria-hidden="true"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span><span></span></div>
+</div>
+</article>
+<article hidden>
+<div class="eyebrow">03 &nbsp; / &nbsp; AI evaluation</div>
+<h1>What are AI evals?</h1>
+<div class="practice">
+<p>Think of a system that sorts incoming requests. Explain each choice in your own words.</p>
+<ol>
+<li>What should a test case represent?<div contenteditable="plaintext-only" role="textbox" aria-label="Test case"></div></li>
+<li>What must be defined before scoring?<div contenteditable="plaintext-only" role="textbox" aria-label="Scoring"></div></li>
+<li>What should happen after a system change?<div contenteditable="plaintext-only" role="textbox" aria-label="Testing after a change"></div></li>
+</ol>
+<h2>Design a test</h2>
+<p>Choose a small task. Write one input, the expected output and how to check it. Use the three numbered boxes on your paper in that order.</p>
+<div>1 · Input<div contenteditable="plaintext-only" role="textbox" aria-label="Your input"></div></div>
+<div>2 · Expected output<div contenteditable="plaintext-only" role="textbox" aria-label="Your expected output"></div></div>
+<div>3 · Check<div contenteditable="plaintext-only" role="textbox" aria-label="Your check"></div></div>
+</div>
+<div class="key" hidden>
+<h2>Answer key</h2>
+<ol><li>A realistic task or an important edge case.</li><li>Clear success criteria, including how to handle acceptable variations.</li><li>Run the evaluation again, compare results and inspect failures.</li></ol>
+<h2>One possible test</h2>
+<aside><b>1 · Input</b> &nbsp; “I need a copy of last week’s invoice.”<br><b>2 · Expected output</b> &nbsp; The single category Billing.<br><b>3 · Check</b> &nbsp; Remove outer whitespace, ignore capitalization and accept only the word billing.</aside>
+<p><b>Self-check.</b> A different task is fine. Could someone else run the same input and apply your rule without guessing? One example alone cannot establish overall reliability.</p>
+<p class="small">Reference · <a href="https://developers.openai.com/api/docs/guides/evaluation-best-practices">OpenAI evaluation best practices</a>. The invoice exercise is fictional.</p>
+</div>
+</article>
+<article hidden>
+<div class="eyebrow">04 &nbsp; / &nbsp; Writing</div>
+<h1>Build a clear paragraph</h1>
+<p class="sample"><b>Practice scenario.</b> The art room has three jars marked Small, Medium and Large. Dara found a thin brush in the Small jar and began painting a tiny leaf.</p>
+<div class="practice">
+<p>Write a short paragraph about why the labels might help. Choose your own words. The printed strip offers three reminders. The full rubric also checks the final link.</p>
+<ol><li>What is your main point?</li><li>Which detail from the scenario supports it?</li><li>Why does that detail support your point?</li></ol>
+<h2>Draft one sentence per row</h2>
+<div>Point <div class="long" contenteditable="plaintext-only" role="textbox" aria-label="Main point"></div></div>
+<div>Support <div class="long" contenteditable="plaintext-only" role="textbox" aria-label="Supporting detail"></div></div>
+<div>Explain <div class="long" contenteditable="plaintext-only" role="textbox" aria-label="Explanation"></div></div>
+<div>Link · Return to the point or lead into the next idea.<div class="long" contenteditable="plaintext-only" role="textbox" aria-label="Closing link"></div></div>
+</div>
+<div class="key" hidden>
+<h2>Self-check rubric</h2>
+<p>Different paragraphs can succeed. Check each item you can point to in your draft. Revise any unchecked part.</p>
+<ul class="rubric">
+<li><label><input type="checkbox"><strong>Point · Q1</strong> My first sentence gives one reason the labels help.</label></li>
+<li><label><input type="checkbox"><strong>Support · Q2</strong> I included an accurate detail about Dara or the jars.</label></li>
+<li><label><input type="checkbox"><strong>Explain · Q3</strong> I say how that detail helps, beyond repeating the example.</label></li>
+<li><label><input type="checkbox"><strong>Link</strong> I return to my point or connect it to the next idea.</label></li>
+</ul>
+<h2>One possible paragraph</h2>
+<p><b>Point.</b> Labels help artists choose the right tool. <b>Support.</b> Dara found a thin brush in the jar marked Small. <b>Explain.</b> The label told her where to look for a brush fine enough to paint a tiny leaf. <b>Link.</b> The same idea could help the class sort its other supplies.</p>
+<p class="small">The scenario and example are fictional. This is one writing scaffold. Other clear, supported responses are welcome.</p>
+</div>
+</article>
+<footer>Type on the lines or print the current view. Your work stays in this tab. Print or save before closing.</footer>
+</main>
+<script>
+const panels=[...document.querySelectorAll('article')]
+const topics=[...document.querySelectorAll('nav button')]
+const reveal=document.getElementById('reveal'), print=document.getElementById('print')
+let current=0
+function show(index,answers){
+  current=index
+  topics.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
+  panels.forEach((item,i)=>item.hidden=i!==index)
+  panels[index].querySelectorAll('.practice').forEach(section=>section.hidden=answers)
+  panels[index].querySelectorAll('.key').forEach(section=>section.hidden=!answers)
+  const title=index===3?'rubric':'answer key'
+  reveal.textContent=answers?'Back to practice':'Show '+title
+  reveal.setAttribute('aria-expanded',String(answers))
+  print.textContent='Print '+(answers?title:'practice')
+}
+topics.forEach((button,i)=>button.addEventListener('click',()=>show(i,false)))
+reveal.addEventListener('click',()=>show(current,reveal.getAttribute('aria-expanded')!=='true'))
+print.addEventListener('click',()=>window.print())
+show(0,false)
+</script>
+</html>

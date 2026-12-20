@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caption placement · Short film proof</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#131416;color:#faf8ef;max-width:1230px;padding:3vw;font:16px/1.45 Arial,sans-serif}header,section,article,.pair,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:18px}header{border-bottom:1px solid #45474b;padding-bottom:18px}small,b,label,i{font:600 13px/1.4 monospace;letter-spacing:.04em}small{color:#bef85a}header b{font:900 italic 24px Arial;letter-spacing:-.05em}h1{font-size:clamp(31px,4.2vw,66px);letter-spacing:-.059em;line-height:1;margin:.5em 0}p{color:#c2c3c6;margin:.6em 0}.controls{flex:1;display:block;max-width:440px}.pair{flex:1.52;align-items:flex-start}figure{flex:1;margin:0;min-width:0}canvas{width:100%;border-radius:15px;display:block}figcaption{margin:10px auto;font-size:14px}i{color:#ff947b;font-style:normal}label{display:block;margin-top:16px}input,button{font:inherit;width:100%;accent-color:#bef85a;cursor:pointer}input[type=text]{cursor:text;background:#27282c;border:1px solid #626568;padding:10px;border-radius:9px;color:white}button{width:auto;color:#171817;background:#bef85a;border:0;border-radius:25px;padding:12px 20px;font-weight:700}button:disabled{opacity:.35}button.alt{background:#303238;color:white}footer{margin-top:25px}section{gap:5vw;margin:22px 0}output{color:#bef85a}#note{font-size:13px} @media(max-width:780px){section{display:block}.pair{gap:10px}.controls{max-width:none}footer{flex-wrap:wrap}figcaption,header small{font-size:11px}header b{font-size:19px}}
+</style>
+<header><b>Track / 09</b><small>SHORT VIDEO &nbsp; • &nbsp; FRAME PROOF</small></header>
+<section><div class="pair"><figure><canvas width="720" height="1280" aria-label="Original caption position"></canvas><figcaption>01 &nbsp; Original &nbsp; <i id="before"></i></figcaption></figure><figure><canvas width="720" height="1280" aria-label="Proposed caption position"></canvas><figcaption>02 &nbsp; Revised &nbsp; <output id="after"></output></figcaption></figure></div>
+<div class="controls"><small id="clip">VINYL LESSON &nbsp; / &nbsp; DEMO FRAME</small><h1>Keep the cue<br>in view.</h1>
+<p>Compare one line against the shaded area reserved for player controls. Set margins from a current device capture.</p>
+<label for="caption">Caption · up to 32 characters</label><input type="text" id="caption" maxlength="32" value="Drop the needle" autocomplete="off">
+<div id="sliders"></div>
+<article style="margin-top:25px;flex-wrap:wrap"><button id="save">Save proof PNG ↓</button><button class="alt" id="layer">Caption layer ↓</button></article>
+<p id="note" aria-live="polite"></p></div></section>
+<footer><div><label for="asset" style="margin:0 0 6px">Choose a cleared 9:16 still · PNG or JPEG</label><input id="asset" type="file" accept="image/jpeg,image/png"></div><button class="alt" id="reset">Reset demo</button></footer>
+<p>Illustrative margins only. Check the real app, player text, faces and action before export. Coordinates are measured down from the top. Your still stays in this tab.</p>
+<script>
+const $=id=>document.getElementById(id),cs=[...document.querySelectorAll('canvas')],lime='#bef85a',fmt=['Original centre','Revised centre','Bottom reserve','Right reserve','Top reserve']
+let img=null,coords=[85,65,23,14,10]
+function controls(){
+ $('sliders').replaceChildren()
+ fmt.forEach((t,i)=>{
+ const l=document.createElement('label');l.htmlFor='r'+i;l.textContent=t+'  ·  ';const n=document.createElement('output');n.textContent=coords[i]+'%';l.append(n)
+ const r=document.createElement('input');r.id=l.htmlFor;r.type='range';r.min=i<2?6:0;r.max=i<2?94:36;r.value=coords[i];r.autocomplete='off'
+ r.oninput=()=>{coords[i]=+r.value;n.textContent=r.value+'%';draw()}
+ $('sliders').append(l,r)
+ })
+}
+function art(c){
+ if(img)return c.drawImage(img,0,0,720,1280)
+ const g=c.createLinearGradient(0,0,500,1340);g.addColorStop(0,'#ffda94');g.addColorStop(.55,'#fa5a27');g.addColorStop(1,'#79253c');c.fillStyle=g;c.fillRect(0,0,720,1280)
+ c.save();c.translate(210,558);c.rotate(-.24)
+ c.shadowColor='#5b1e28';c.shadowBlur=55;c.shadowOffsetY=38;c.fillStyle='#fb8853';c.beginPath();c.roundRect(-512,-411,1004,954,48);c.fill();c.shadowColor='transparent'
+ function disk(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+ const disc=c.createConicGradient(0,0,0)
+ ;['#111122','#3e343f','#080e1e','#827384','#121424','#32213a','#111122'].forEach((v,i)=>disc.addColorStop(i/6,v))
+ disk(0,0,397,disc)
+ for(let r=161;r<397;r+=4){c.strokeStyle=r%17<3?'#fff5':'#0006';c.lineWidth=1.65;c.beginPath();c.arc(0,0,r,0,7);c.stroke()}
+ disk(0,0,155,'#ffde7b');disk(0,0,143,'#f35429')
+ for(let i=0;i<9;i++){c.fillStyle='#ffdb88';c.fillRect(-78,-66+i*16,156,6)}
+ disk(0,0,14,'#100f1e');disk(411,-300,53,'#14131c');disk(411,-300,32,'#ffe9c8')
+ for(const [w,color] of [[27,'#211927'],[16,'#d2bbae'],[5,'#fff']]){c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(411,-305);c.lineTo(415,104);c.lineTo(315,176);c.stroke()}
+ c.translate(320,169);c.rotate(-.57);c.fillStyle='#181522';c.fillRect(-44,-30,93,60);c.fillStyle=lime;c.fillRect(-54,-20,35,40);c.restore()
+ c.fillStyle='#281b28';c.font='900 33px Arial';c.fillText('NEEDLE CLUB    /    01',46,189)
+}
+function paint(c,i,alpha=false){
+ const y=Math.round(coords[i]*12.8),bt=1280-coords[2]*12.8,right=720-coords[3]*7.2,top=coords[4]*12.8
+ if(!alpha){art(c);c.fillStyle='#11132399';c.fillRect(0,bt,720,1280-bt);c.fillRect(right,0,720-right,bt);c.fillRect(0,0,right,top)
+ c.strokeStyle='#ffffffb0';c.lineWidth=3;c.setLineDash([10,10]);c.strokeRect(-3,top,right+3,bt-top);c.setLineDash([])
+ c.fillStyle='#fff9';for(let j=0;j<4;j++){c.beginPath();c.arc(672,541+j*106,24,0,7);c.fill()}
+ for(let j=0;j<3;j++)c.fillRect(38,1150+j*35,415-j*45,13)}
+ const text=$('caption').value.trim();c.font='bold 52px Arial';const w=Math.ceil(c.measureText(text).width)+58,x=Math.round((i?right:720)/2-w/2),safe=x>=8&&x+w<=right-8&&y-54>=top&&y+54<=bt&&!!text
+ c.fillStyle=safe?lime:'#ffece0';c.beginPath();c.roundRect(x,y-50,w,100,16);c.fill()
+ c.fillStyle='#111323';c.textAlign='center';c.textBaseline='middle';c.fillText(text,x+w/2,y+3);c.textAlign='left';c.textBaseline='alphabetic';return safe
+}
+function draw(){
+ const ok=cs.map((el,i)=>paint(el.getContext('2d'),i))
+ ok.forEach((v,i)=>{const label=$(i?'after':'before');label.textContent=v?'Inside':'Check';label.style.color=v?lime:'#ff9277'})
+ $('note').textContent=ok[1]?'Inside the chosen margins. Check against the subject.':'Shorten the line or adjust the centre and reserved area.'
+ $('layer').disabled=$('save').disabled=!ok[1]
+}
+let version=0
+$('asset').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ const id=++version
+ try{if(!['image/png','image/jpeg'].includes(file.type)||file.size>12000000)throw Error()
+ const next=await createImageBitmap(file)
+ if(id!==version)return
+ if(next.width*16!==next.height*9||next.height>4096)throw Error()
+ img=next;$('clip').textContent='LOCAL FRAME • '+img.width+' × '+img.height;draw()
+ }catch{if(id===version){$('note').textContent='Unchanged. Choose a 9:16 JPEG or PNG up to 12 MB and 4096 px tall.';e.target.value=''}}
+}
+$('reset').onclick=()=>{version++;img=null;$('asset').value='';$('clip').textContent='VINYL LESSON / DEMO FRAME';coords=[85,65,23,14,10];$('caption').value='Drop the needle';controls();draw()}
+function download(layer){
+ draw();if($('save').disabled)return
+ const c=document.createElement('canvas');c.width=layer?720:1480;c.height=layer?1280:1410
+ const pen=c.getContext('2d')
+ if(layer)paint(pen,1,true)
+ else{pen.fillStyle='#131416';pen.fillRect(0,0,c.width,c.height);pen.fillStyle='white';pen.font='bold 29px Arial';pen.fillText('01   Original '+coords[0]+'%   /   '+$('before').textContent,24,53);pen.fillText('02   Revised '+coords[1]+'%   /   Inside',756,53);cs.forEach((f,i)=>pen.drawImage(f,i*732+14,75));pen.font='25px Arial';pen.fillText('Review only    •    Top '+coords[4]+'%    /    Right '+coords[3]+'%    /    Bottom '+coords[2]+'%    •    Check final player and subject',24,1391)}
+ const a=document.createElement('a');a.download=layer?'caption.png':'comparison.png';a.href=c.toDataURL();a.click()
+}
+$('save').onclick=()=>download(false);$('layer').onclick=()=>download(true);$('caption').oninput=draw;controls();draw();addEventListener('pageshow',()=>{controls();draw()})
+</script></html>

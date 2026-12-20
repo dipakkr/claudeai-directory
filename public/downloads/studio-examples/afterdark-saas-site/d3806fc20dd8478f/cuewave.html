@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuewave • Set planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e13;color:#fff3e6;font:16px/1.55 system-ui,sans-serif;--peach:#ff9866}
+header,main,footer{margin:auto;width:min(91%,1230px)}header,nav,.row,.logo{display:flex;align-items:center;gap:22px;flex-wrap:wrap}header,.row{justify-content:space-between}
+header{border-bottom:1px solid #ffffff21;padding:24px 0}.logo{font-weight:700;font-size:24px;gap:10px;letter-spacing:-1px}svg{width:32px;fill:var(--peach)}
+a{color:inherit;text-decoration:none}nav a{font-size:14px;color:#c4b9c0}nav a[aria-current],a:hover{color:var(--peach)}
+main{min-height:74vh;display:grid;align-items:center;padding-block:60px}article{display:grid;grid-template-columns:0.9fr 1.1fr;gap:5vw;align-items:center}
+article[hidden]{display:none}h1,h2{font-size:clamp(44px,6vw,88px);letter-spacing:-.068em;line-height:1;margin:25px 0;font-weight:650}h2{font-size:44px}em{font:italic 1.08em Georgia;color:var(--peach);letter-spacing:-.065em}p{font-size:18px;max-width:40ch;color:#cac2c5}
+small{font:600 12px monospace;letter-spacing:.12em;color:var(--peach)}
+button,.cta{font:inherit;font-weight:600;border:0;background:var(--peach);color:#200f0c;border-radius:30px;cursor:pointer;padding:12px 19px;display:inline-block}
+.cta{margin-top:18px}.cta:hover,button:hover{background:#ffd4b9;color:#211a21}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+#desk{border:1px solid #ffffff26;border-radius:24px;padding:clamp(18px,3vw,36px);background:#211c24;box-shadow:0 0 115px #ff611521}
+canvas{width:100%;display:block;border-radius:16px;background:#1a0f17;aspect-ratio:5/2}
+.row{margin:22px 0;gap:12px}strong{font-size:23px;letter-spacing:-1px}
+#mix{font-size:14px;border:1px solid #ffffff40;padding:8px 14px;color:inherit;background:transparent}
+#mix[aria-pressed=true]{color:var(--peach);border-color:var(--peach)}
+ol{list-style:none;padding:0;margin-bottom:24px}li{padding:12px 0;border-top:1px solid #ffffff22;display:flex;align-items:center;gap:15px}li span{font:14px monospace;color:var(--peach)}time{margin-left:auto;color:#d7cbd2;font-variant-numeric:tabular-nums}
+#save{width:100%;border-radius:12px}footer{border-top:1px solid #ffffff21;padding:24px 0;color:#a298a1;font-size:13px}
+@media(max-width:900px){article{grid-template-columns:1fr}header,nav{gap:14px}nav{width:100%}main{padding-block:38px}.row{margin-block:16px}h1{margin-block:14px}p{font-size:16px}}
+</style>
+<header><a class="logo" href="#product"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12h4v8H2zM10 3h4v26h-4zM18 7h4v18h-4zM26 11h4v10h-4z"/></svg>Cuewave</a>
+<nav aria-label="Site"><a href="#product">Studio</a><a href="#pricing">Pricing</a><a href="#guides">Guide</a><a href="#events">Shows</a><a href="#changes">Updates</a></nav></header>
+<main>
+<article id="product">
+<section><small>01 &nbsp; / &nbsp; SET PLANNER</small><h1>Soundcheck<br>in <em>five.</em></h1><p>The venue just cut your slot. Switch to the short arrangements and send the band a revised set list.</p><a class="cta" href="#guides">How it works ↗</a></section>
+<section id="desk" aria-label="Set list editor">
+<canvas width="1500" height="600" aria-label="Illustrated vinyl record"></canvas>
+<div class="row"><strong id="total" aria-live="polite"></strong><button id="mix" aria-pressed="false">Short set</button></div>
+<ol></ol>
+<button id="save">Save set list ↓</button>
+</section></article>
+<article hidden id="pricing"><h2>Studio demo</h2><p>This local example has no account or billing. <a href="#product">Try the planner ↗</a></p></article>
+<article hidden id="guides"><h2>Trim the set.</h2><section><p>Choose Short set to use the shorter arrangement of each song. Toggle again to restore the full versions. Compare the total before saving.</p><p>Save set list downloads a plain text file with the songs and their lengths. Reloading resets the selection.</p><a class="cta" href="#product">Open the studio ↗</a></section></article>
+<article hidden id="events"><h2>Shows</h2><p>No shows scheduled. Try the <a href="#product">sample set ↗</a> while you wait.</p></article>
+<article hidden id="changes"><h2>First release</h2><p>Three sample songs, two arrangements and a text export you can open offline. <a href="#product">Open the planner ↗</a></p></article>
+</main>
+<footer>Cuewave is a fictional music tool. All changes stay in this tab.</footer>
+<script>
+const $=s=>document.querySelector(s);
+function route(){
+ const views=[...document.querySelectorAll('article')],id=views.find(el=>'#'+el.id===location.hash)?.id||'product';
+ views.forEach(el=>el.hidden=el.id!==id);
+ document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route);route();
+const songs=[['Daybreak',250,195],['Sun Room',265,215],['Last Train',325,250]];
+const clock=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+let short=false,lines;
+function update(){
+ const version=short?2:1;
+ $('#mix').setAttribute('aria-pressed',String(short));
+ $('#total').textContent=clock(songs.reduce((n,song)=>n+song[version],0))+' set';
+ $('ol').replaceChildren();
+ lines=songs.map((song,i)=>{
+ const li=document.createElement('li'),num=document.createElement('span'),length=document.createElement('time');
+ num.textContent='0'+(i+1);length.textContent=clock(song[version]);li.append(num,song[0],length);$('ol').append(li);
+ return length.textContent+'    '+song[0]})
+}
+$('#mix').onclick=()=>{short=!short;update()};update();
+$('#save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[$('#total').textContent,...lines].join('\n')],{type:'text/plain'}));
+ a.download='cuewave.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+function vinyl(c,w,h){
+ const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#551e32');g.addColorStop(.56,'#f37b4c');g.addColorStop(1,'#ffa95a');c.fillStyle=g;c.fillRect(0,0,w,h);
+ c.save();c.translate(w*.735,h*.54);const radius=w*.354;
+ function disc(r,fill){c.fillStyle=fill;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill()}
+ const gloss=c.createConicGradient(.4,0,0);
+ ['#130b18','#472833','#161322','#181120','#733f40','#100f1b','#181423','#583342','#130b18'].forEach((color,i)=>gloss.addColorStop(i/8,color));
+ disc(radius,gloss);
+ for(let r=radius;r>radius*.32;r-=4){c.strokeStyle=r%32<4?'#090919d0':'#f9d5ab31';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.stroke()}
+ disc(radius*.32,'#ff9b57');disc(radius*.27,'#e7522a');disc(radius*.024,'#200d18');
+ c.restore()
+}
+vinyl($('canvas').getContext('2d'),1500,600)
+</script></html>

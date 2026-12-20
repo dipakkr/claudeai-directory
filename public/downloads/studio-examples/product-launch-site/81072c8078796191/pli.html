@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Étagère 01 · Atelier Pli</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:0 4.5vw;background:#f7f6ed;color:#202c20;font:16px Arial,sans-serif}header,footer,.line,fieldset{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header,footer{padding:24px 0;border-bottom:1px solid #48504055}
+strong{font:italic 36px Georgia;letter-spacing:-.08em}small,footer,.line{font:12px monospace;letter-spacing:.04em;text-transform:uppercase}
+main{display:grid;grid-template-columns:58fr 42fr;align-items:stretch;padding:3vw 0;gap:5vw}
+figure{margin:0;background:#e6e9d3;position:relative;display:grid;place-items:center;min-width:0;padding:34px 0}svg{width:99%;max-height:68vh}figcaption{position:absolute;bottom:18px;left:18px;font:13px monospace}
+h1{font:normal clamp(45px,5.6vw,96px)/1 Georgia;letter-spacing:-.075em;margin:12px 0 26px}
+p{line-height:1.45;max-width:42ch}fieldset{margin:0;border:none;border-top:1px solid #49524455;padding:14px 0}
+label span{display:block;margin-bottom:9px}select,input,button{font:inherit;color:inherit;background:none;padding:8px;border:1px solid #394230;border-radius:4px}
+input[type=number]{width:100px}
+input[type=radio]{appearance:none;vertical-align:middle;border:none;background:var(--c);width:27px;height:27px;margin:5px 9px 5px 3px;border-radius:50%;cursor:pointer}
+input:checked{outline:1px solid #222;outline-offset:3px}
+button{display:block;width:100%;padding:17px;background:#213a2b;color:white;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #bf6a0d;outline-offset:4px}
+#fit{min-height:24px}#fit[data-warn=true]{color:#9c311c}a{color:inherit}
+details{margin:20px 0}summary{cursor:pointer}footer{border-top:1px solid #48504055;border-bottom:none}
+@media(max-width:800px){main{display:flex;flex-direction:column;padding:18px 0}figure{height:340px}svg{max-height:278px}strong{font-size:30px}header{padding:15px 0}figcaption{font-size:11px}select{min-width:66px}}
+</style></head>
+<body><header><strong>atelier pli</strong><small>Storage / Collection 01</small><a href="#plan">Plan a shelf ↓</a></header>
+<main><figure><svg viewBox="0 0 620 530" role="img" aria-label="Axonometric drawing of your shelf configuration"></svg><figcaption id="dimensions"></figcaption></figure>
+<section id="plan"><small>Modular shelving &nbsp; / &nbsp; Design study</small><h1>Étagère 01</h1><p>A narrow bookcase for a quiet corner, or a whole wall of books. Sketch the size that suits your room.</p>
+<form>
+<fieldset><label><span>Bays</span><select id="bays"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+<label><span>Tiers</span><select id="tiers"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label>
+<label><span>Wall width (cm)</span><input id="wall" min="1" max="999" required type="number" value="140"></label></fieldset>
+<fieldset><label><input type="radio" name="tone" value="Cobalt" style="--c:#334cb1" checked>Cobalt</label>
+<label><input type="radio" name="tone" value="Brick" style="--c:#bb5338">Brick</label>
+<label><input type="radio" name="tone" value="Pine" style="--c:#dbab75">Pine</label></fieldset>
+<p role="status" id="fit"></p>
+<button type="submit">Save design notes ↓</button>
+</form>
+<details><summary>How we calculate the size</summary><p>Each bay adds 42 cm and each tier adds 34 cm. Depth stays at 28 cm. This concept checks width only. Confirm height, clearances and mounting with the supplier before ordering.</p></details>
+</section></main>
+<footer>Fictional collection <span>Planning sketch · No purchase or installation service</span></footer>
+<script>
+const form=document.querySelector('form'),svg=document.querySelector('svg'),fit=document.querySelector('#fit'),label=document.querySelector('#dimensions');
+let notes;
+function draw(){
+ const b=Number(form.elements.bays.value),t=Number(form.elements.tiers.value),room=form.elements.wall.valueAsNumber;
+ const finish=form.elements.tone.value;
+ const [face,top,side]=({Cobalt:['#334cb1','#6986ee','#1d317e'],Brick:['#bb5338','#e6794d','#8d311f'],Pine:['#dbab75','#ebc590','#966438']})[finish];
+ const w=b*42,h=t*34,ok=form.checkValidity()&&room>=w;
+ const scale=Math.min(435/(h+w*.13+13),505/(w+28));
+ const pt=(x,y,z)=>[310+scale*(x-w/2+.78*(z-14)),265+scale*(y-h/2-.13*(x-w/2)-.46*(z-14))].join(',');
+ let plot='';
+ function poly(fill,...p){plot+='<polygon fill="'+fill+'" stroke="#162723" stroke-width=".45" points="'+p.join(' ')+'"/>'}
+ function plank(x,y,a,l){
+  const c=x+a,d=y+l;
+  poly(side,pt(c,y,0),pt(c,y,28),pt(c,d,28),pt(c,d,0));
+  poly(top,pt(x,y,0),pt(c,y,0),pt(c,y,28),pt(x,y,28));
+  poly(face,pt(x,y,0),pt(c,y,0),pt(c,d,0),pt(x,d,0))
+ }
+ for(let i=t;i>=0;i--){
+  const y=i*(h-2)/t;
+  plank(0,y,w,2);
+  if(i>0)for(let j=b;j>=0;j--)plank(j*(w-2)/b,y-(h-2)/t+2,2,(h-2)/t-2)
+ }
+ svg.innerHTML=plot;
+ label.textContent=w+' W × '+h+' H × 28 D cm / '+finish;
+ const message=!form.checkValidity()?'Enter a wall width of 1–999 cm.':ok?(room-w)+' cm left across the width. Check height and depth separately.':'Too wide by '+(w-room)+' cm. Choose fewer bays or a wider space.';
+ fit.textContent=message;fit.dataset.warn=String(!ok);form.querySelector('button').disabled=!ok;
+ notes=['Atelier Pli · Étagère 01 / design study',b+' bays · '+t+' tiers',label.textContent,'Wall width '+room+' cm',message,'Fictional dimensions. Confirm with supplier before ordering.'].join('\n')
+}
+form.oninput=draw;form.onsubmit=e=>{e.preventDefault();if(!form.checkValidity())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([notes],{type:'text/plain'}));a.download='pli-design.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};draw()
+</script></body></html>

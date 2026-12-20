@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decision studio</title>
+<style>
+*{box-sizing:border-box}body{color:#152231;margin:0;background:#e9e9e5;font:16px Arial,sans-serif}button,textarea,input{color:inherit;font:inherit;border:1px solid #879797;background:white;border-radius:8px;padding:11px;max-width:100%}button{cursor:pointer}button:hover,button:focus-visible,button[aria-pressed=true]{background:#122433;color:white}header,nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header,main,#tools{margin:18px auto;width:min(95%,1280px)}header strong{margin-right:auto}#tools{background:white;border-radius:14px;padding:20px}#tools p{max-width:72ch;line-height:1.45}textarea{width:100%;min-height:8em}#copy{font:14px monospace;min-height:320px}#error{color:#97190d}section{container-type:inline-size;position:relative;aspect-ratio:16/9;margin:0 auto 24px}article{position:absolute;inset:0;overflow:hidden;display:grid;grid-template-columns:54% 46%;padding:4.2cqw 5.2cqw 4.2cqw;align-items:center}article>aside{position:absolute;top:4cqw;font-size:1.38cqw;letter-spacing:.1em;font-weight:bold;left:5.2cqw;right:5.2cqw;display:flex;justify-content:space-between}aside:last-child{top:auto;bottom:3.8cqw;letter-spacing:0;font-size:1.42cqw}h1{font-size:5.6cqw;letter-spacing:-.055em;line-height:1.01;margin:0 0 2cqw;text-wrap:balance}article p{font:2.18cqw/1.27 Arial;margin:0}article h2{line-height:1;font-size:1.58cqw;letter-spacing:.06em;margin:0 0 1.6cqw;text-transform:uppercase}article>div{padding-right:3cqw}figure{margin:0;width:100%;position:relative}svg,img{display:block;width:100%}figure img{object-fit:contain;height:18cqw}figure>b{display:block;max-width:100%;font-size:1.65cqw;padding:1.26cqw 1.5cqw;border-radius:1cqw;margin:.75cqw 0;line-height:1.2}figure>b span{margin-right:1cqw;font-size:1.32cqw}article.glass{color:#f3fbff;background:radial-gradient(ellipse at 85% 48%,#195a82 0,#0a294d 33%,transparent 57%),#06142c}article.glass figure{padding:1cqw 1.5cqw;background:linear-gradient(130deg,#ffffff25,transparent 67%);border:1px solid #8db6d4;border-radius:2.5cqw}article.glass figure svg{height:21cqw}article.glass h2,article.glass aside{color:#a5f5ff}article.glass figure>b{background:#051b32;color:#f2fcff}figure>b span{opacity:.94}
+article.work{background:#fff7dd;color:#2e233a}article.work h1{font: bold 5.5cqw/.99 Georgia;letter-spacing:-.05em}article.work h2{color:#8b2c13}article.work figure>b{background:#ffcc5e;color:#2c1735;border-radius:0;box-shadow:.35cqw .35cqw #2e233a;border:.15cqw solid #2e233a}article.work figure>b:nth-child(3){background:#b8e9c3}article.work figure>b:last-child{background:#ffbeaa}
+@media(max-width:700px){header strong{width:100%}section{aspect-ratio:auto}article{grid-template-columns:100%;position:relative;padding:15cqw 7cqw 16cqw;gap:6cqw}article h1,article.work h1{font-size:9.4cqw}article h2,article>aside,article>aside:last-child,figure>b span{font-size:3.2cqw}article>aside{letter-spacing:0;gap:3cqw}article p{font-size:5cqw}article figure>b{font-size:4.1cqw;padding:2.7cqw;margin:2cqw 0}article.glass figure svg,figure svg,figure img{height:42cqw}}
+@media print{@page{size:13.333in 7.5in;margin:0}header,#tools{display:none!important}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}section,section[hidden]{display:block;margin:0;break-after:page}main{width:100%;margin:0}}
+/* Vary emphasis by the decision made on each page. Mobile keeps a single reading order. */
+article.glass figure{box-shadow:inset 0 .3cqw .6cqw #bdfaff14,0 1.2cqw 3cqw #0002}
+section:nth-child(2) article.glass{background:linear-gradient(102deg,#103f61,#05162c)}
+section:nth-child(4) article.glass{background:radial-gradient(ellipse at 26% 50%,#105474 0,#051a3a 64%)}
+section:nth-child(4) article.work{background:#ddf5e8}
+section:nth-child(5) article.work{background:#30213d;color:#fffbe9}
+section:nth-child(5) article.work h2{color:#ffc779}
+section:nth-child(2) article.work figure{background:#fffef9;border:.12cqw solid #483551;padding:1.8cqw;box-shadow:1cqw 1cqw #ffaf84}
+section:nth-child(2) article.work figure>b{background:none;box-shadow:none;border:0;border-top:.12cqw dashed #634f79}
+section:nth-child(2) article.work figure svg{height:13cqw}
+section:nth-child(3) article.work figure>b{background:#fffdf5}
+@media(min-width:701px){
+section:first-child article.glass{background:radial-gradient(ellipse at 77% 48%,#205d96,#071b3d 42%,#040e26 84%)}
+section:first-child article figure,section:nth-child(5) article figure{border:0;background:none;box-shadow:none;padding:0}
+section:first-child article.glass figure svg{height:27cqw}
+section:first-child article.work figure svg{height:22cqw}
+section:first-child article h1{font-size:6.1cqw;max-width:8em}
+section:first-child article.glass figure>b{border-radius:0;background:none;padding:.61cqw .2cqw;border-top:1px solid #6095be}
+section:nth-child(2) article,section:nth-child(4) article{grid-template-columns:46% 54%}
+section:nth-child(2) article figure,section:nth-child(4) article figure{grid-area:1 / 1}
+section:nth-child(2) article>div,section:nth-child(4) article>div{padding:0 0 0 4cqw}
+section:nth-child(2) article.glass figure{background:#041c32}
+section:nth-child(2) article.glass figure b{padding:.95cqw;border-top:.12cqw solid #47769a;border-radius:0}
+section:nth-child(3) article{grid-template-columns:48% 52%}
+section:nth-child(3) article.glass figure{padding-top:0}
+section:nth-child(3) article.glass figure svg{height:22cqw}
+section:nth-child(3) article.glass figure>b{display:inline-block;width:48%;margin:.25cqw;padding:1.2cqw}
+section:nth-child(3) article.glass figure>b:last-child{width:98%;background:#a8faff;color:#062545}
+section:nth-child(4) article.glass figure{background:transparent;border:0;box-shadow:none}
+section:nth-child(4) article.work figure>b{border-radius:4cqw;background:#fff9e8}
+section:nth-child(5) article{grid-template-columns:59% 41%}
+section:nth-child(5) article.glass figure svg{height:20cqw}
+section:nth-child(5) article.glass figure b{background:#c9f8ff;color:#072037;border-radius:.15cqw;margin:.42cqw 0}
+section:nth-child(5) article h1{font-size:5.8cqw}
+}
+@media(max-width:700px){
+section:nth-child(2) article.work figure svg{height:34cqw}
+section:nth-child(2) article.work figure{margin-top:1.5cqw}
+section:nth-child(2) article.work figure>b{border-top:1px dashed #644366}
+}
+</style>
+<header><strong id="brand"></strong><button id="present">Present</button><nav id="controls" hidden><button id="prev">Back</button><span id="position"></span><button id="next">Next</button></nav><button id="edit">Edit brief</button><button onclick="window.print()">Print</button></header>
+<main></main>
+<div id="tools">
+<nav><button id="start">Start round</button><output id="timer"></output><button id="tip">Show notes</button></nav>
+<p id="cue" hidden></p><p id="task"></p><nav id="choices"></nav><p id="reply" role="status"></p>
+<label for="draft">Private working note · use only non-sensitive details</label><textarea id="draft" placeholder="Record a decision, its owner and a follow-up date."></textarea>
+<button id="save">Save decision log</button> <button id="clear">Clear response</button><p>Local only. A reload clears responses. Export the log before leaving.</p>
+<details id="settings"><summary>Adapt or export the presentation</summary>
+<p>Replace the entire fictional brief with your reviewed material. Use five pages and three short labels per page. Confirm all sources, dates and permissions before sharing. Export a new offline copy after applying your changes. Working notes and choices stay out of the deck.</p>
+<p>Replace one illustration with an approved PNG or JPEG (up to 1 MB). Select a page number and supply a description. The image will travel inside the HTML.</p><label>Page <input id="slot" type="number" min="1" max="5" value="1"></label> <label>Description <input id="altText"></label> <input aria-label="Replacement image" type="file" id="asset" accept="image/png,image/jpeg"><button id="remove">Use sample art</button><textarea aria-label="Brief JSON" id="copy" spellcheck="false"></textarea>
+<nav><button id="apply">Apply brief</button><button id="saveDeck">Save edited HTML</button></nav><p id="error" role="alert"></p></details></div>
+<script id="data" type="application/json">{"name": "Mica / 01", "source": "Design study • Fictional brief M-07", "credit": "Concept illustration", "seconds": 60, "question": "Which next step fits the evidence in the design brief?", "choices": [["Approve production", "There is no measured light output, glare or stability evidence. This drawing cannot authorize manufacturing."], ["Build a bench mock-up", "Use the same desk and paper for both angles. Record the panel position and ask the operator about glare."], ["Claim lower glare", "The pivot is a hypothesis. Test reflections before making a comparative claim."]], "pages": [["Product review", "A pool of light for late proofs.", "A printmaker needs a task light for the proof sheet without a bright reflection on the adjacent monitor.", ["Mica • adjustable lamp study", "User • print-room operator", "Ask • approve a bench test"], "Ask the operator to describe the proofing task. This is a fictional design brief. There is no manufactured device or measured beam."], ["Design constraint", "Two surfaces share one desk.", "The brief allows a 40 cm strip for the proof and stand. A 30 cm sheet leaves 10 cm for the foot of the lamp.", ["Available width     40 cm", "Proof sheet           30 cm", "Maximum foot       10 cm"], "Subtract 30 from 40. This simplified side-by-side layout assumes no clearance. Check for cables and a margin before choosing a stand."], ["Mechanism", "Move the shade, keep the base.", "The concept puts the pivot above the page. Adjusting the angle could keep light on the proof while the stand stays put.", ["A • fixed shade", "B • rotating shade", "Both • same footprint"], "The pivot is conceptual. Do not infer light distribution, mechanical balance or efficacy from these illustrations."], ["Test plan", "Compare two angles.", "Use the same page, screen and desk. For each position, ask the operator to mark dark areas and visible reflections.", ["Keep the setup fixed", "Trace the illuminated area", "Record any reflected hotspots"], "Make an empty observation table for A and B before the session. Ask which areas were hard to read. Collect counterexamples as well as successes."], ["Prototype gate", "What earns a second build?", "Advance only if the foot fits, the whole proof is readable and the operator sees no glare on the screen. Otherwise revise.", ["Design lead • document fit", "Operator • mark glare", "Next review • bring both traces"], "Vote on the immediate next step. This proposed gate supports a second mock-up only. Nothing has passed yet. Save the rationale and a review date."]]}</script>
+<script>
+const $=id=>document.getElementById(id), initial=document.documentElement.outerHTML;
+let spec=JSON.parse($('data').textContent),idx=0,mode=false,remaining,clock,pick=-1;
+const kind='glass',main=document.querySelector('main');
+const art=i=>{// The diagram set illustrates the Mica study only. Swap all five when changing product.
+const font='font-family="Arial" font-size="17" font-weight="bold" fill="#a5f5ff"';
+const metal='url(#m'+i+')', face='url(#f'+i+')', light='url(#l'+i+')';
+const pivot=(a,s=1,x=0,y=0)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="210" cy="246" rx="180" ry="29" fill="#071730"/><ellipse cx="152" cy="244" rx="102" ry="21" fill="#69e5f0" opacity=".37"/>
+<path d="M269 232V124L207 83" fill="none" stroke="#041232" stroke-width="18"/><path d="M266 232V127L203 86" fill="none" stroke="${metal}" stroke-width="10" stroke-linejoin="round"/>
+<ellipse cx="266" cy="230" rx="57" ry="12" fill="#030d20"/><path d="M209 229v-14h114v14c0 16-114 16-114 0" fill="${metal}"/><ellipse cx="266" cy="215" rx="57" ry="12" fill="${face}"/>
+<g transform="rotate(${a} 206 87)"><path d="M83 103L49 242Q139 271 222 242L220 103Z" fill="${light}"/><path d="M71 103Q74 34 148 33Q221 34 226 103Z" fill="${face}"/><path d="M77 78Q148 90 222 78M73 89Q148 101 225 89" fill="none" stroke="#111a5c" opacity=".5" stroke-width="2"/><ellipse cx="148" cy="103" rx="77" ry="11" fill="#0c3a72"/><ellipse cx="148" cy="105" rx="70" ry="7" fill="#d2fffd"/><circle cx="206" cy="87" r="10" fill="#052556" stroke="#a9f7ff"/><circle cx="206" cy="87" r="4" fill="#fff"/></g></g>`
+const grid='<rect width="420" height="290" fill="url(#grid'+i+')" opacity=".23"/>';
+const panels=[
+ pivot(0),
+ grid+'<path d="M30 62V31H390V62M30 47H390M300 62V254" stroke="#acfbff" stroke-width="2" fill="none"/><rect x="162" y="33" width="92" height="28" rx="14" fill="#06142c"/><text x="208" y="53" '+font+' text-anchor="middle">40 cm</text><rect x="30" y="77" width="270" height="155" rx="6" fill="#c2f6ff"/><path d="M50 94h130v74H50zM196 94h82v9h-82zm0 20h67v7h-67zM50 190h78v12H50z" fill="#598ab8"/><circle cx="90" cy="131" r="26" fill="#051b32"/><circle cx="126" cy="134" r="22" fill="#3cd1bb"/><rect x="301" y="77" width="89" height="155" fill="#5284c4" opacity=".45"/><circle cx="345" cy="154" r="44" fill="'+metal+'"/><circle cx="345" cy="154" r="9" fill="#112c62"/><text x="153" y="265" '+font+'>30 cm</text><text x="320" y="265" '+font+'>10 cm</text>',
+ grid+pivot(0,.57,-4,45)+pivot(-23,.57,189,45)+'<path d="M210 47V216" stroke="#73c8e8" stroke-dasharray="4 6"/><path d="M237 90Q255 35 312 48l-12-12m12 12-13 10" stroke="#96f8ee" stroke-width="3" fill="none"/><text x="92" y="241" '+font+'>A</text><text x="289" y="241" '+font+'>B</text>',
+ '<g transform="translate(8 15)"><rect x="36" y="43" width="204" height="175" rx="5" fill="#eafaff"/><rect x="53" y="61" width="92" height="69" fill="#144791"/><circle cx="98" cy="95" r="26" fill="#96fff6"/><path d="M56 156h144m-144 15h132m-132 15h79" stroke="#84a8bc" stroke-width="6"/><g transform="rotate(-9 286 112)"><rect x="159" y="35" width="222" height="160" rx="12" fill="#06142c" stroke="#90cdf3" stroke-width="6"/><path d="M178 127l55-56 42 51 50-25 39 76H178z" fill="#194774"/><path d="M292 50h37l-97 132h-37z" fill="#c8fbff" opacity=".6"/></g><circle cx="268" cy="111" r="68" fill="none" stroke="#45fff9" stroke-width="4"/><path d="M318 158l62 73" stroke="#45fff9" stroke-width="16" stroke-linecap="round"/></g>',
+ '<circle cx="210" cy="144" r="133" fill="none" stroke="#8ac2dc" stroke-dasharray="2 8"/><circle cx="210" cy="144" r="110" fill="none" stroke="#7fd4ff" opacity=".5"/>'+pivot(-10,.69,79,38)
+];
+return '<svg aria-hidden="true" viewBox="0 0 420 290"><defs><pattern width="21" height="21" id="grid'+i+'" patternUnits="userSpaceOnUse"><path d="M0 21V0H21" fill="none" stroke="#73d6ff"/></pattern><linearGradient id="m'+i+'"><stop stop-color="#2857a8"/><stop offset=".39" stop-color="#d8faff"/><stop offset=".62" stop-color="#6882c9"/><stop offset="1" stop-color="#061d54"/></linearGradient><radialGradient id="f'+i+'" cx=".28" cy=".05" r=".88"><stop stop-color="white"/><stop offset=".22" stop-color="#91fcfd"/><stop offset=".74" stop-color="#487ee6"/><stop offset="1" stop-color="#072469"/></radialGradient><linearGradient id="l'+i+'" x2="0" y2="1"><stop stop-color="#a4fffb" stop-opacity=".96"/><stop offset="1" stop-color="#2bfff9" stop-opacity=".09"/></linearGradient></defs>'+panels[i]+'</svg>'
+};
+const el=(name,text='')=>{let n=document.createElement(name);n.textContent=text;return n};
+function render(){
+ main.replaceChildren();document.title=$('brand').textContent=spec.name;
+ spec.pages.forEach(([tag,title,body,labels],i)=>{
+ let section=el('section'),page=el('article'),copy=el('div'),figure=el('figure'),head=el('aside',spec.name),foot=el('aside',spec.source);
+ page.className=kind;head.append(el('span','0'+(i+1)+' / 05'));foot.append(el('span',spec.credit));
+ copy.append(el('h2',tag),el('h1',title),el('p',body));if(spec.art?.[i]){let img=el('img');img.src=spec.art[i].src;img.alt=spec.art[i].alt;figure.append(img)}else figure.innerHTML=art(i);
+ labels.forEach((line,k)=>{let b=el('b',line);b.prepend(el('span','0'+(k+1)));figure.append(b)});
+ page.append(head,copy,figure,foot);section.append(page);main.append(section);
+ });
+ $('task').textContent=spec.question;$('choices').replaceChildren();
+ spec.choices.forEach(([label,reply],i)=>{let b=el('button',label);b.onclick=()=>{for(let a of $('choices').children)a.setAttribute('aria-pressed',String(a===b));pick=i;$('reply').textContent=reply};$('choices').append(b)});
+ $('copy').value=JSON.stringify(spec,null,2);reset();show(0);
+}
+function reset(){clearInterval(clock);remaining=spec.seconds;$('timer').textContent=remaining+' s';$('start').textContent='Start round';clock=null}
+$('start').onclick=()=>{if(clock){clearInterval(clock);clock=null;$('start').textContent='Resume';return}
+ if(!remaining)reset();const end=Date.now()+remaining*1000;$('start').textContent='Pause';
+ clock=setInterval(()=>{remaining=Math.max(0,Math.ceil((end-Date.now())/1000));$('timer').textContent=remaining?remaining+' s':'Time to regroup';if(!remaining){clearInterval(clock);clock=null;$('start').textContent='Restart'}},250)};
+function show(i){idx=Math.min(4,Math.max(0,i));Array.from(main.children).forEach((p,j)=>p.hidden=mode&&j!==idx);$('present').textContent=mode?'Show all':'Present';$('controls').style.display=mode?'flex':'none';$('position').textContent=(idx+1)+' / 5';$('prev').disabled=!idx;$('next').disabled=idx===4;
+ $('cue').textContent=mode?spec.pages[idx][4]:spec.pages.map((p,j)=>(j+1)+'. '+p[4]).join('  ')}
+$('prev').onclick=()=>show(idx-1);$('next').onclick=()=>show(idx+1);
+$('present').onclick=()=>{mode=!mode;show(0);window.scrollTo(0,0)};
+document.onkeydown=e=>{if(!mode||e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')show(idx+1);if(e.key==='ArrowLeft')show(idx-1);if(e.key==='Escape')$('present').click()};
+$('tip').onclick=()=>{$('cue').hidden=!$('cue').hidden;$('tip').textContent=$('cue').hidden?'Show notes':'Hide notes'};
+$('edit').onclick=()=>{$('settings').open=true;$('copy').focus();$('settings').scrollIntoView()};
+function substitute(value){try{let n=JSON.parse($('copy').value),j=Number($('slot').value)-1;if(!Number.isInteger(j)||j<0||j>4)throw Error('Select page 1 to 5');n.art??=[null,null,null,null,null];n.art[j]=value;$('copy').value=JSON.stringify(n,null,2);$('error').textContent='Apply brief to review the image.'}catch(e){$('error').textContent=e.message}}
+$('remove').onclick=()=>substitute(null);
+$('asset').onchange=()=>{const f=$('asset').files[0];if(!f)return;if(f.size>1000000||!$('altText').value.trim()){$('error').textContent='Add a description and choose a file smaller than 1 MB.';$('asset').value='';return}
+ const reader=new FileReader();reader.onload=()=>substitute({src:reader.result,alt:$('altText').value});reader.readAsDataURL(f)};
+function validate(d){
+ if(d.art&&(!Array.isArray(d.art)||d.art.length!==5||d.art.some(v=>v&&(!/^data:image\/(png|jpeg);base64,[a-z0-9+/=]+$/i.test(v.src)||!v.alt?.trim()))))throw Error('Use five optional PNG or JPEG images with descriptions.');
+ const text=(s,n)=>typeof s==='string'&&s.trim()&&s.length<=n;
+ if(!text(d.name,25)||!text(d.credit,23)||!text(d.source,43)||!text(d.question,160)||!Number.isInteger(d.seconds)||d.seconds<1||d.seconds>1800)throw Error('Check name (25), source (43), credit (23), question (160) and seconds (1–1800).');
+ if(!Array.isArray(d.choices)||d.choices.length!==3||d.choices.some(r=>!Array.isArray(r)||r.length!==2||!text(r[0],45)||!text(r[1],240)))throw Error('Provide three choices with responses.');
+ if(!Array.isArray(d.pages)||d.pages.length!==5||d.pages.some(p=>!Array.isArray(p)||p.length!==5||!text(p[0],26)||!text(p[1],41)||!text(p[2],145)||!Array.isArray(p[3])||p[3].length!==3||!p[3].every(v=>text(v,35))||!text(p[4],350)))throw Error('Use five pages. Each needs a tag (26), title (41), body (145), three labels (35) and cue (350).');
+}
+function log(){return [spec.name,spec.source,spec.credit,spec.question,...(spec.choices[pick]||['No selection']),$('draft').value].join('\n')}
+function save(name,body,mime){let a=el('a');a.href=URL.createObjectURL(new Blob([body],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('clear').onclick=()=>{pick=-1;$('draft').value='';$('reply').textContent='';for(let b of $('choices').children)b.removeAttribute('aria-pressed')};
+$('save').onclick=()=>save('decision.txt',log(),'text/plain');
+$('apply').onclick=()=>{try{let n=JSON.parse($('copy').value);validate(n);let old=spec;spec=n;render();
+ if(Array.from(main.querySelectorAll('section')).some(s=>{s.hidden=false;return Array.from(s.querySelectorAll('article>div,figure')).some(d=>d.scrollWidth>d.clientWidth+2||(innerWidth>700&&d.clientHeight>s.clientHeight*.69))})){spec=old;let failed=$('copy').value;render();$('copy').value=failed;throw Error('Content is too long at this size. Shorten the text and retry.')}
+ show(0);$('clear').click();$('error').textContent='Changes applied. Check the five pages before saving.'}catch(e){$('error').textContent=e.message}};
+$('saveDeck').onclick=()=>{if(JSON.stringify(spec,null,2)!==$('copy').value){$('error').textContent='Apply the changes before saving.';return}
+ let clean=JSON.stringify(spec).replaceAll('<','\\u003c');let html=initial.replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+clean+b);
+ save('review.html','<!doctype html>'+html,'text/html')};
+validate(spec);render();
+</script></html>

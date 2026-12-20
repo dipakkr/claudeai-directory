@@ -1,0 +1,12 @@
+{
+  "name": "Scalloped desk pot",
+  "height": 60,
+  "diameter": 90,
+  "wall": 3.6,
+  "base": 3.2,
+  "flutes": 8,
+  "amplitude": 3,
+  "twist": 0,
+  "taper": -0.06,
+  "color": "#7c9e87"
+}

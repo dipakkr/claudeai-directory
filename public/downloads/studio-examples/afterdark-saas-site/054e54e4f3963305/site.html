@@ -1,0 +1,113 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wayline — Day planner</title>
+<style>
+:root{color-scheme:dark;--accent:#b9efa4;--muted:#abb4af;--line:#ffffff20;--surface:#161d1b;background:#090e0d;color:#f5f9f5;font:16px/1.55 Arial,sans-serif}
+*{box-sizing:border-box}body{margin:auto;background:radial-gradient(ellipse at 50% 64%,#2f583d55,transparent 59%);min-height:100vh}
+a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit}button{border:0;background:none}a:hover,button:hover{color:var(--accent)}:focus-visible{outline:3px solid #fff;outline-offset:5px}
+nav,footer,.top,.stop,.actions,.head{display:flex;align-items:center;gap:18px;justify-content:space-between}
+nav,footer,main{width:min(92%,1120px);margin:auto}
+nav{min-height:76px;border-bottom:1px solid var(--line)}nav div{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+.brand{display:flex;gap:9px;align-items:center;font-weight:700;font-size:21px;letter-spacing:-.9px}.mark{width:29px;fill:var(--accent)}
+.button{display:inline-block;border-radius:30px;background:var(--accent);padding:12px 23px;color:#102019;font-weight:bold;font-size:14px}
+.button:hover{color:#061006;background:#dcffcc}.hollow{background:transparent;color:white;border:1px solid #ffffff45}
+nav .button{padding:8px 18px}.active{color:var(--accent)}
+.intro{text-align:center;padding:clamp(40px,5vw,88px) 0 44px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(43px,6.4vw,94px);line-height:1;letter-spacing:-.074em;font-weight:550;text-wrap:balance}
+em{color:var(--accent);font-family:Georgia,serif;font-weight:400;letter-spacing:-.056em}
+.intro p{max-width:505px;margin:21px auto 26px;font-size:clamp(16px,1.3vw,20px);text-wrap:balance;color:#c0c9c4}
+.actions{justify-content:center;gap:12px;flex-wrap:wrap}
+.frame{border-radius:25px;padding:9px;border:1px solid #bcf9ae40;background:#95efac0d;box-shadow:0 22px 90px #4ece670f;scroll-margin:12px}
+.app{border:1px solid var(--line);background:#101615;border-radius:17px;overflow:hidden}
+.top{padding:15px 24px;border-bottom:1px solid var(--line);font-size:14px}.top span{color:var(--muted)}
+.lights{letter-spacing:3px;color:#78857d}.grid{display:grid;grid-template-columns:38% 62%}.panel{padding:30px}
+.head{margin-bottom:18px}.head button{font-size:14px;color:var(--accent)}h2{letter-spacing:-.04em;font-size:clamp(24px,2.1vw,34px);font-weight:550}
+.stop{padding:17px 0;border-top:1px solid var(--line);justify-content:flex-start;gap:15px}
+.number{display:grid;place-items:center;width:31px;aspect-ratio:1;border-radius:50%;background:#b9efa417;color:var(--accent);font-weight:bold}
+.stop small{color:var(--muted);display:block}.stop strong{font-size:17px}.stop button{margin-left:auto;font-size:23px;border:1px solid #ffffff30;width:39px;height:39px;border-radius:12px}
+.map{background:#192d24;position:relative;overflow:hidden;display:grid;align-items:center}
+.map svg{width:100%;display:block}.export{width:100%;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px 0 52px}
+.card{background:linear-gradient(135deg,#1a211e,#101513);padding:30px;border:1px solid var(--line);border-radius:19px}
+.card:first-child{grid-column:span 2}.card p,details p{margin-top:12px;color:var(--muted)}
+.tag{color:var(--accent);font-size:13px;font-weight:bold;display:block;margin-bottom:22px}details{padding:18px 0;border-top:1px solid var(--line)}summary{cursor:pointer;font-size:19px}
+footer{padding:26px 0;color:var(--muted);border-top:1px solid var(--line);font-size:14px}
+footer a{color:var(--accent)}[hidden]{display:none!important}#status{min-height:22px;font-size:14px;color:var(--accent)}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.panel{padding:18px}.cards{grid-template-columns:1fr}.card:first-child{grid-column:auto}nav{flex-wrap:wrap;padding:16px 0;gap:13px}nav div{order:3;flex-basis:100%;gap:8px;justify-content:space-between;font-size:13px}nav .button{font-size:13px}.map svg{min-width:0}.top{padding:14px;gap:6px;font-size:12px}.lights{display:none}footer{align-items:flex-start}.intro{padding-bottom:32px}.actions{gap:8px}.actions a{padding:11px 17px}.frame{padding:4px}}
+</style></head>
+<body><nav aria-label="Site"><a class="brand" href="#product"><svg viewBox="0 0 32 28" class="mark" aria-hidden="true"><path d="M1 25 12 2h7L8 25zm11 0L23 2h7L19 25zm11 0 5-10 4 10Z"/></svg>Wayline</a><div>
+<a href="#product">Product</a><a href="#pricing">Pricing</a><a href="#guides">Guides</a><a href="#events">Events</a><a href="#changes">Updates</a>
+</div><a href="#planner" class="button">Plan a day ↗</a></nav>
+<main>
+<section id="product">
+<div class="intro"><h1>One day away.<br>Make it <em>your own.</em></h1>
+<p>Put your favorite stops in order, trace the route and take a pocket itinerary with you.</p>
+<div class="actions"><a class="button" href="#planner">Try the planner ↓</a><a class="button hollow" href="#guides">Read the guide</a></div></div>
+<div class="frame" id="planner" tabindex="-1">
+<div class="app">
+<div class="top"><b class="lights" aria-hidden="true">● ● ●</b><b>Wayline &nbsp; / &nbsp; Lake Bruma</b><span>Sample itinerary</span></div>
+<div class="grid"><div class="panel"><div class="head"><h2>Saturday loop</h2><button id="reset">Reset</button></div>
+<div id="stops"></div><button class="button export" id="export">Save itinerary ↓</button><div role="status" id="status"></div></div>
+<div class="map"><svg viewBox="0 0 680 424" role="img" aria-label="Illustrative route on a fictional lakeside map">
+<defs><linearGradient id="water" x2=".4" y2="1"><stop stop-color="#39767b"/><stop offset="1" stop-color="#133841"/></linearGradient><pattern id="contour" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 0v24M0 12h24" stroke="#c7fac3" stroke-opacity=".045"/></pattern></defs>
+<rect width="680" height="424" fill="#1d362d"/><g id="lines" fill="none" stroke="#9fe7b1" stroke-opacity=".14"></g>
+<path fill="url(#water)" stroke="#80ced0" stroke-opacity=".5" d="M-10 420Q120 365 155 271T258 175Q368 177 396 98T560 -10H700V19Q578 55 539 125T405 225T271 334T218 450H0Z"/>
+<rect width="680" height="424" fill="url(#contour)"/>
+<text font-family="Georgia" font-style="italic" font-size="21" x="278" y="278" fill="#ccedeb" transform="rotate(-32 278 278)">Lake Bruma</text>
+<path id="route" fill="none" stroke="#c4ffa6" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 9"/>
+<g id="pins"></g></svg></div></div></div></div>
+<div class="cards"><article class="card"><span class="tag">01 / ARRANGE</span><h2>Give the morning to the mountains.</h2><p>Move a stop up and see the whole loop change. Each time slot keeps its place as you reorder the day.</p></article><article class="card"><span class="tag">02 / TAKE ALONG</span><h2>Off the grid.</h2><p>Save a plain text plan to read without a signal.</p></article></div>
+</section>
+<section id="pricing" hidden><div class="intro"><h1>Travel <em>light.</em></h1><p>The sample planner runs in this tab. No account or payment is needed to try it.</p><a class="button" href="#planner">Try the sample</a></div>
+<div class="cards"><article class="card"><h2>Included in the demo</h2><p>One fictional route, three stops, unlimited changes and a text export.</p></article><article class="card"><h2>Team plans</h2><p>No team plan is on sale. Cloud sync and shared accounts are outside this demo.</p></article></div></section>
+<section id="guides" hidden><div class="intro"><h1>First <em>outing.</em></h1><p>Three steps from the sample to a saved plan.</p></div>
+<details open><summary>Reorder a stop</summary><p>Use an up arrow to move a stop one slot earlier. The map numbers follow the new order.</p></details>
+<details><summary>Save a copy</summary><p>Save itinerary downloads the current plan as text. Your changes stay in this tab until reset or reload.</p></details>
+<details><summary>Read the map</summary><p>Lake Bruma is fictional. The dotted route illustrates stop order and cannot provide directions.</p></details>
+<p class="intro"><a href="#planner" class="button">Open the planner</a></p></section>
+<section id="events" hidden><div class="intro"><h1>Field <em>sessions.</em></h1><p>No live sessions are scheduled. Try the self-guided workshop whenever you like.</p></div><article class="card"><h2>Plan around a sunrise</h2><p>Move Ridge Lookout to the first slot and save your itinerary. Reset, choose a different first stop and compare your two files.</p><p><a class="button" href="#planner">Start workshop ↗</a></p></article></section>
+<section id="changes" hidden><div class="intro"><h1>What <em>changed.</em></h1></div><article class="card"><span class="tag">FIRST EDITION</span><h2>Lake Bruma planner</h2><p>Stop reordering, live map numbering and portable text exports are available in the demo.</p></article></section></main>
+<footer>Wayline is a fictional product demo. <a href="#product">Back to product ↑</a></footer>
+<script>
+const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
+const data=[['Harbor Pier',121,264],['Ridge Lookout',286,102],['Pine Lodge',529,246]],slots=['08:00','12:30','17:00'];
+let stops=[...data];
+function shape(tag,atts,parent,text){
+ const el=document.createElementNS(svgNS,tag);for(const key in atts)el.setAttribute(key,atts[key]);el.textContent=text||'';parent.append(el)
+}
+for(let i=0;i<49;i++)shape('path',{d:'M'+(-120+i*20)+' -80 q -180 100 -72 220 t-38 176 t66 230',transform:'rotate(26 340 212)'},$('lines'));
+function render(){
+ $('pins').replaceChildren();$('stops').replaceChildren();
+ const points=stops.map(([,x,y])=>[x,y]);let d='M'+points[0].join(' ');
+ stops.forEach(([name,x,y],i)=>{
+  const row=document.createElement('div');row.className='stop';
+  const index=document.createElement('span');index.className='number';index.textContent=i+1;
+  const title=document.createElement('strong');title.textContent=name;
+  const sub=document.createElement('small');sub.textContent=slots[i];
+  const label=document.createElement('div');label.append(title,sub);row.append(index,label);
+  if(i){
+    const up=document.createElement('button');up.textContent='↑';up.setAttribute('aria-label','Move '+name+' earlier');
+    up.onclick=()=>{[stops[i-1],stops[i]]=[stops[i],stops[i-1]];render();$('status').textContent=name+' moved to '+slots[i-1]+'.';($('stops').querySelectorAll('button')[Math.max(0,i-2)]||$('reset')).focus({preventScroll:true})};
+    row.append(up);
+    const [a,b]=points[i-1];d+=' C'+(a+(x-a)*.42)+' '+b+' '+(x-(x-a)*.42)+' '+y+' '+x+' '+y;
+  }
+  $('stops').append(row);
+  shape('circle',{cx:x,cy:y,r:20,fill:'#bbf7a6',stroke:'#172e21','stroke-width':4},$('pins'));
+  shape('text',{x,y:y+7,'text-anchor':'middle',fill:'#111','font-size':20,'font-weight':'bold'},$('pins'),i+1);
+  shape('text',{x,y:y-35,'text-anchor':'middle',fill:'white','font-weight':'bold','font-size':20},$('pins'),name)
+ });$('route').setAttribute('d',d)
+}
+$('export').onclick=()=>{
+ const text=['Wayline / Lake Bruma','Fictional sample itinerary','',...stops.map(([n],i)=>slots[i]+'  '+n)].join('\n');
+ const a=document.createElement('a');a.download='lake-bruma.txt';a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('status').textContent='Text export requested.'
+};
+$('reset').onclick=()=>{stops=[...data];render();$('status').textContent='Original plan restored.'};
+function navigate(){
+ const key=location.hash.slice(1),view=['pricing','changes','guides','events'].includes(key)?key:'product';
+ for(const section of document.querySelectorAll('main>section'))section.hidden=section.id!==view;
+ for(const link of document.querySelectorAll('nav div a')){const on=link.hash==='#'+view;link.classList.toggle('active',on);if(on)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
+ document.title='Wayline — '+document.querySelector('nav .active').textContent;
+ if(key==='planner'){$('planner').focus();$('planner').scrollIntoView({block:'center'})}else window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',navigate);render();navigate();
+</script></body></html>

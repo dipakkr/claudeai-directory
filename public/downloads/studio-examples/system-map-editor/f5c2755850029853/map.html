@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>System Map Editor</title>
+<style>
+:root{--ink:#20232a;--quiet:#696f78;--rule:#dce1e5;--accent:#4d42c5;--wash:#efedff}*{box-sizing:border-box}html,body{margin:0;background:#f9fafb;color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{padding:0 4.4vw 34px}button,input,textarea{font:inherit;color:var(--ink)}button{cursor:pointer;background:white;padding:10px 15px;border-radius:9px;font-weight:570;border:1px solid var(--rule);transition:background .15s ease}button:hover{background:#f2f2fa}button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #aea6f8;outline-offset:2px}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button.primary:hover{background:#444951}button.accent{color:white;background:var(--accent);border-color:var(--accent)}button.text{border:0;background:transparent;padding:7px;color:var(--quiet)}button:disabled{opacity:.35;cursor:default}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid var(--rule)}header b{font-size:18px;letter-spacing:-.5px}.mark{display:grid;place-items:center;background:var(--accent);border-radius:10px;width:36px;height:36px;margin-right:4px}.spacer{flex:1}.small{font-size:12px;color:var(--quiet)}.mono{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:1px}.page-head{padding:30px 0 24px;align-items:end;gap:18px}h1{font-size:36px;letter-spacing:-1.6px;margin:0 0 7px;font-weight:650}h2{font-size:19px;margin:0;letter-spacing:-.45px}p{line-height:1.5;color:var(--quiet);margin:9px 0}.chips{display:flex;background:#edebf2;padding:4px;border-radius:11px}.chips button{background:none;color:#68667a;border:0;font-size:13px;padding:9px 14px}.chips button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #2013321a}.work{display:grid;grid-template-columns:minmax(0,1fr) 325px;border:1px solid var(--rule);overflow:hidden;border-radius:17px;background:white;box-shadow:0 3px 5px #24344305}.canvas{min-width:0;display:flex;flex-direction:column}.tools{padding:13px 17px;border-bottom:1px solid var(--rule);background:white;gap:7px}.tools button{font-size:13px;padding:8px 11px}.tools .sep{width:1px;height:22px;background:var(--rule);margin:0 5px}.plane{background:radial-gradient(#cbd1df 0.8px,transparent 1px) 0 0/18px 18px,#f6f7fb;overflow:auto;display:grid;align-items:center;flex:1;position:relative;min-height:410px}#map{display:block;width:100%;height:100%;min-height:395px;touch-action:pan-x pan-y}#map [data-node]{cursor:grab;touch-action:none}#map [data-node]:active{cursor:grabbing}#map [data-line]{cursor:pointer}aside{border-left:1px solid var(--rule);height:clamp(550px,68vh,775px);overflow:auto;padding:22px}.legend{padding:15px 20px;border-top:1px solid var(--rule);display:flex;gap:19px;flex-wrap:wrap;align-items:center}.legend span{display:inline-flex;gap:6px;align-items:center;color:#626775;font-size:12px}.legend i,.pin{display:inline-block;width:10px;height:10px;border-radius:4px}#issues{background:#fff6de;color:#80550a;border:1px solid #f4e4b9}#issues.active{background:#ffebb9}#inspect h2{font-size:22px;margin:13px 0 4px;overflow-wrap:anywhere}#inspect .path{font-size:13px;color:#555e6a;margin-top:7px}#inspect .quote{font:14px/1.55 ui-monospace,Menlo,monospace;padding:13px 15px;border-radius:10px;background:#f1f0fb;color:#453e83;overflow-wrap:anywhere;margin:18px 0 8px}#inspect .quote b{display:block;font-size:11px;margin-bottom:7px;color:#6e66af}#inspect .key{color:#736ec3}#inspect .edit-line{font-size:12px;padding-left:0;color:var(--accent)}aside h3{margin:20px 0 10px;padding-top:19px;border-top:1px solid var(--rule);color:var(--quiet)}#relations{display:grid;gap:3px}.link{display:flex;text-align:left;align-items:center;gap:11px;border:0;width:100%;padding:10px 7px;font-size:13px;overflow-wrap:anywhere}.link.current{background:var(--wash);color:var(--accent)}.link em{font:12px Menlo,monospace;color:#6a6f88}.link span{flex:1;min-width:0}#rename{display:flex;gap:4px;margin-top:10px}#rename input{min-width:0;width:100%;border:1px solid var(--rule);border-radius:8px;padding:10px 9px}#rename button{padding:9px 11px}footer{padding-top:16px;color:#686e7a;font-size:12px}dialog{width:min(790px,94vw);border:0;padding:26px;border-radius:16px;box-shadow:0 10px 40px #14254344;color:inherit}dialog::backdrop{background:#1c254b66}textarea{width:100%;resize:vertical;border:1px solid #cbd2d9;background:#fafafa;border-radius:10px;padding:14px;line-height:1.55;font:14px/1.6 ui-monospace,Menlo,monospace;min-height:250px;max-height:54vh;white-space:pre;overflow:auto}#error,#status{overflow-wrap:anywhere}#error{color:#a03d2b}.warn{color:#a0431d}#status{min-height:17px;font-weight:550}.badge{padding:7px 10px;font-size:11px;font-weight:bold;background:var(--wash);color:var(--accent);border-radius:6px}.empty{font-size:13px;color:var(--quiet)}@media(max-width:1070px){body{padding:0 18px 20px}.work{grid-template-columns:minmax(0,1fr) 265px}.legend{gap:11px}.tools{gap:4px}.tools button{padding:8px}.work aside{padding:17px}}
+@media(max-width:800px){.work{display:block}aside{border-left:none;border-top:1px solid var(--rule);height:auto!important}.plane,#map{min-height:270px}.page-head{align-items:start;flex-direction:column;padding:21px 0 18px;gap:8px}.tools{padding:9px}.tools .sep{display:none}body{padding:0 10px 16px}header{gap:7px!important;padding:12px 2px}header b{font-size:16px}header .spacer{flex-basis:100%;height:0}button{font-size:13px;padding:8px 10px}h1{font-size:29px}.chips button{font-size:12px;padding:7px 10px}.legend{padding:10px}.legend span{font-size:11px}#name{overflow-wrap:anywhere}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="row"><span class="mark"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M6 12H10Q12 12 12 10V7Q12 5 14 5H18M10 12Q12 12 12 14V17Q12 19 14 19H18"/><circle cx="4" cy="12" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="20" cy="19" r="2"/></svg></span>
+<b>System Map Editor</b><span class="spacer"></span>
+<button id="open" class="text">Open file</button><input type="file" accept=".txt,.md,.json" hidden id="upload">
+<button id="edit">Edit notes</button><button id="save" class="primary">Save project</button>
+</header>
+<section class="row page-head"><div><h1 id="name"></h1><div id="summary" class="small"></div></div><span class="spacer"></span><div class="chips" id="samples"></div></section>
+<main class="work"><div class="canvas">
+<div class="tools row"><button id="arrange">Auto arrange</button><button id="undo">Undo</button><span class="sep"></span><button id="minus" aria-label="Zoom out">−</button><button id="fit" class="text">Fit</button><button id="plus" aria-label="Zoom in">+</button><span class="spacer"></span><button id="svg">SVG ↓</button><button id="png">PNG ↓</button></div>
+<div class="plane"><svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive source map"></svg></div>
+<div class="legend" id="legend"></div></div>
+<aside><div class="row"><b>Inspector</b><span class="spacer"></span><button id="issues"></button></div><section id="inspect"></section><h3 id="listhead" class="mono">CONNECTIONS</h3><div id="relations"></div></aside></main>
+<footer class="row"><span id="status" role="status">Select a connection to see its source. Drag a service to move it.</span><span class="spacer"></span><span>Local only · Save before leaving</span></footer>
+<dialog id="dialog">
+<div class="row"><h2>Service notes</h2><span class="spacer"></span><button id="cancel">Cancel</button></div>
+<p>Declare a service with <code>[desk] Front desk | client</code>. Types are client, service, queue or store. Connect declared IDs with <code>desk -&gt; inbox | requests</code> using <code>-&gt;</code> or <code>desk sends requests to inbox.</code></p>
+<p>Use a question mark for uncertain statements. They stay in review until you confirm them. Editing these notes changes the evidence used for the map.</p>
+<textarea id="source" rows="14" spellcheck="false" aria-label="Service notes"></textarea><p id="error" role="alert"></p>
+<div class="row"><button id="blank">Start new notes</button><span class="spacer"></span><button id="apply" class="accent">Build from notes</button></div>
+</dialog>
+<script>
+// Original note parser and orthogonal grid router. All coordinates use SVG units.
+'use strict';
+const TILE=12, W=216, H=96, PAD=24;
+function parseNotes(source){
+ if(typeof source!=='string'||source.length>30000)throw Error('Use a text file under 30,000 characters.');
+ const lines=source.split(/\r?\n/),nodes=new Map(),edges=[],issues=[],blocked=new Set(),facts=[];
+ let title='',heading=0;
+ function flag(n,reason){issues.push({line:n,raw:lines[n-1],reason})}
+ lines.forEach((raw,i)=>{
+   const n=i+1,s=raw.trim();
+   if(!s||s.startsWith('//'))return;
+   if(s.startsWith('# ')){
+     if(title||s.length>65)flag(n,'Use one short title.');
+     else {title=s.slice(2).trim();heading=n}return;
+   }
+   if(/[?]/.test(s)||/\b(?:unclear|optional|tbd|maybe|possible|possibly|might|probably|unknown|unconfirmed|could|pending|planned|proposed|perhaps|uncertain|assume|assumed|unsure|may|allegedly|unverified)\b/i.test(s)){flag(n,'Needs confirmation. Omitted from the map.');return}
+   const node=s.match(/^\[([a-z][a-z0-9_-]{0,19})\]\s+([^|]+?)\s*\|\s*(client|service|queue|store)$/);
+   if(node){
+     const [,id,label,kind]=node;
+     if(['constructor','prototype'].includes(id)){flag(n,'Use another ID.');return}
+     if(blocked.has(id)||nodes.has(id)){
+       if(nodes.has(id))flag(nodes.get(id).line,'Repeated ID. Both definitions withheld.');
+       nodes.delete(id);blocked.add(id);flag(n,'Choose a unique service ID.');return;
+     }
+     if(label.length>18||!label.trim()){flag(n,'Use a display name of 1–18 characters.');return}
+     nodes.set(id,{id,label,kind,line:n,raw});return;
+   }
+   const route=s.match(/^([a-z][a-z0-9_-]*)\s*->\s*([a-z][a-z0-9_-]*)\s*\|\s*([^|]+)$/);
+   const sent=s.match(/^([a-z][a-z0-9_-]*) sends (.+?) to ([a-z][a-z0-9_-]*)\.?$/);
+   if(!route&&!sent){flag(n,'Unrecognized note. Write a direction and a short label.');return}
+   const [from,to,action]=route?route.slice(1):[sent[1],sent[3],sent[2]];
+   if(!action.trim()||action.length>70||/\bsends\b|[;|]/i.test(action)||/->|\b(?:no|not|never|or|unless|if|without)\b/i.test(action)){
+       flag(n,'Ambiguous payload. Use one positive, confirmed relationship.');return
+   }
+   facts.push({from,to,action,line:n,raw});
+ });
+ for(const f of facts){
+   const missing=[f.from,f.to].filter(id=>!nodes.has(id));
+   if(missing.length)flag(f.line,'Missing service definition for '+missing.join(' and ')+'.');
+   else if(f.from===f.to)flag(f.line,'Self-links need a separate process note.');
+   else if(edges.some(e=>e.from===f.from&&e.to===f.to&&e.action===f.action))flag(f.line,'Duplicate statement. First line kept.');
+   else edges.push(f);
+ }
+ if(!nodes.size)throw Error('Declare a service first, for example [desk] Returns | client');
+ if(nodes.size>16||edges.length>24)throw Error('Split the map into at most 16 services and 24 connections.');
+ return {title:title||'Untitled map',heading,nodes:[...nodes.values()],edges,issues:issues.sort((a,b)=>a.line-b.line)};
+}
+function arrange(graph){
+ const {nodes,edges}=graph,rank=new Map(),levels=[];
+ const unassigned=new Set(nodes.map(n=>n.id));
+ // Use incoming neighbours to form layers. Break a feedback cycle at its first
+ // declared service and render the return path like any other evidenced link.
+ while(unassigned.size){
+  const available=[...unassigned].filter(id=>!edges.some(e=>e.to===id&&unassigned.has(e.from)));
+  const group=available.length?available:[[...unassigned][0]];
+  for(const id of group){
+   const prev=edges.filter(e=>e.to===id&&rank.has(e.from)).map(e=>rank.get(e.from));
+   const layer=prev.length?Math.max(...prev)+1:0;
+   rank.set(id,layer);(levels[layer]??=[]).push(id);unassigned.delete(id);
+  }
+ }
+ const positions={},step=180;
+ for(const [column,list] of levels.entries()){
+   list.forEach((id,i)=>{
+     const row=(i-(list.length-1)/2);
+     positions[id]={x:column*336,y:Math.round(row*step/TILE)*TILE};
+   });
+ }
+ return positions;
+}
+function intersects(a,b){
+ return Math.abs(a.x-b.x)<W+PAD*2+TILE&&Math.abs(a.y-b.y)<H+PAD*2+TILE;
+}
+function validateLayout(g,pos){
+ for(let i=0;i<g.nodes.length;i++){
+  const a=pos[g.nodes[i].id];
+  if(!a||[a.x,a.y].some(v=>!Number.isInteger(v)||v%TILE||Math.abs(v)>7500))return false;
+  if(g.nodes.slice(0,i).some(n=>intersects(a,pos[n.id])))return false;
+ }
+ return true;
+}
+function limits(pos){
+ const list=Object.values(pos);
+ const x=Math.min(...list.map(p=>p.x))-96,y=Math.min(...list.map(p=>p.y))-96;
+ const w=Math.max(...list.map(p=>p.x))+W+96-x,h=Math.max(...list.map(p=>p.y))+H+96-y;
+ if(w>6300||h>4200||w*h>11200000)throw Error('Keep the services closer together or use Auto arrange.');
+ return {x,y,w,h};
+}
+const key=p=>p.x+','+p.y;
+function routes(graph,pos){
+ if(!validateLayout(graph,pos))throw Error('Keep a clear gap between services.');
+ const occupied=new Map(),badges=[];
+ const {x,y,w,h}=limits(pos),all=Object.values(pos);
+ const inBox=(p,box,margin)=>p.x>box.x-margin&&p.x<box.x+W+margin&&p.y>box.y-margin&&p.y<box.y+H+margin;
+ function trace(edge){
+  const start=pos[edge.from],end=pos[edge.to];
+  const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+  function ports(a){
+   const cx=a.x+W/2,cy=a.y+H/2;
+   return dirs.flatMap(([dx,dy],d)=>[0,-24,24].map(gap=>{
+    const base={x:cx+dx*W/2+gap*Math.abs(dy),y:cy+dy*H/2+gap*Math.abs(dx)};
+    return {x:base.x+dx*PAD,y:base.y+dy*PAD,base,d,gap};
+   }));
+  }
+  const goals=ports(end),pending=[],best=new Map();
+  function push(v){
+   const k=key(v);
+   if(best.has(k)&&best.get(k)<=v.cost)return;
+   best.set(k,v.cost);
+   const deltaX=Math.max(0,Math.abs(v.x-end.x-W/2)-W/2-PAD);
+   const deltaY=Math.max(0,Math.abs(v.y-end.y-H/2)-H/2-PAD);
+   v.score=v.cost+(deltaX+deltaY)/TILE;
+   pending.push(v);
+  }
+  ports(start).forEach(p=>push({...p,prev:p.base,cost:(p.gap?3:0)+(occupied.get(key(p))||0)}));
+  let result;
+  while(pending.length){
+   let min=0;for(let i=1;i<pending.length;i++)if(pending[i].score<pending[min].score)min=i;
+   const [node]=pending.splice(min,1);
+   if(node.cost>best.get(key(node)))continue;
+   const goal=goals.find(p=>p.x===node.x&&p.y===node.y);
+   if(goal){result={...goal.base,prev:node};break}
+   for(const [d,[dx,dy]] of dirs.entries()){
+    const next={x:node.x+dx*TILE,y:node.y+dy*TILE};
+    if(next.x<x||next.x>x+w||next.y<y||next.y>y+h||all.some(p=>inBox(next,p,PAD)))continue;
+    push({...next,d,prev:node,cost:node.cost+1+(node.d===d?0:5)+(occupied.get(key(next))||0)});
+   }
+  }
+  if(!result)throw Error('No clear route. Try Auto arrange.');
+  const points=[];for(let p=result;p;p=p.prev){points.push({x:p.x,y:p.y});occupied.set(key(p),18)}
+  points.reverse();
+  const candidates=points.slice(2,-2).sort((a,b)=>Math.abs(points.indexOf(a)-points.length/2)-Math.abs(points.indexOf(b)-points.length/2));
+  const badge=candidates.find(p=>all.every(box=>!inBox(p,box,29))&&badges.every(b=>Math.abs(b.x-p.x)>50||Math.abs(b.y-p.y)>30));
+  if(badge)badges.push(badge);
+  return {...edge,points,badge};
+ }
+ return graph.edges.map(trace);
+}
+
+const samples=["# Film delivery\n[upload] Upload desk | client\n[files] Media vault | store\n[queue] Render queue | queue\n[worker] Transcoder | service\n[portal] Review link | client\n[notify] Mailer | service\nupload sends source files to files.\nupload sends job identifiers to queue.\nqueue sends render jobs to worker.\nfiles sends original footage to worker.\nworker sends preview video to portal.\nworker sends completion events to notify.\n? Mailer might send a second reminder to reviewers.\n", "# Library returns\n[desk] Return slot | client\n[scan] Check-in | service\n[ledger] Loan ledger | store\n[hold] Holds | queue\n[shelf] Shelf team | client\n[reader] Pickup desk | client\n[review] Exceptions | queue\ndesk -> scan | book identifier\nscan -> ledger | return entry\nscan -> hold | title lookup\nhold -> reader | pickup slips\nhold -> shelf | available items\nledger -> review | disputed loan\nreview -> scan | corrected identifier\nscan -> sorter | routing code\n? A late fee might trigger an alert.\n"];
+const id=x=>document.getElementById(x),map=id('map');
+let model,graph,paths,selected,drag,zoom=1,historyLog=[];
+const colors={client:['#D9F2E8','#207A61','#48A78A'],service:['#E4E2FF','#534BB5','#8880DC'],store:['#FCE4D1','#A85529','#EA964E'],queue:['#D8E9FF','#235E9F','#609ADD']};
+const icons={
+ client:'M4 5h24v21H4ZM4 11h24M9 8h1m3 0h1',
+ service:'M16 3 28 10 16 17 4 10ZM4 16l12 7 12-7M4 22l12 7 12-7',
+ store:'M5 8C5 1 27 1 27 8S5 15 5 8ZM5 8v16c0 7 22 7 22 0V8M5 16c0 7 22 7 22 0',
+ queue:'M5 7h21M5 16h21M5 25h21M10 4v6M22 13v6M14 22v6'
+};
+function short(n){return 'L'+String(n).padStart(2,'0')}
+function elem(tag,attributes,parent,copy){
+ const child=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attributes))child.setAttribute(k,v);
+ if(copy!==undefined)child.textContent=copy;
+ parent.append(child);return child;
+}
+function ui(parent,tag,cl,copy){
+ const el=document.createElement(tag);el.className=cl;if(copy!==undefined)el.textContent=copy;parent.append(el);return el;
+}
+function status(text,bad=false){id('status').textContent=text;id('status').classList.toggle('warn',bad)}
+const labelOf=n=>model.aliases[n]||graph.nodes.find(a=>a.id===n).label;
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+function storeState(){
+ historyLog.push({source:model.source,aliases:{...model.aliases},positions:structuredClone(model.positions)});
+ if(historyLog.length>30)historyLog.shift();id('undo').disabled=false;
+}
+function loadProject(next,remember=true){
+ const fresh=parseNotes(next.source),positions=next.positions||arrange(fresh),aliases=Object.create(null);
+ if(Object.keys(positions).length!==fresh.nodes.length||!validateLayout(fresh,positions))throw Error('Invalid positions. Open the original service notes to rebuild.');
+ for(const n of fresh.nodes){
+  const alias=next.aliases?.[n.id];
+  if(alias!==undefined){
+   if(typeof alias!=='string'||!alias.trim()||alias.length>18)throw Error('Invalid display label.');
+   aliases[n.id]=alias.trim();
+  }
+ }
+ const wires=routes(fresh,positions);
+ if(remember&&model)storeState();
+ graph=fresh;paths=wires;model={source:next.source,positions,aliases};
+ selected=graph.edges.length?graph.edges[0].line:graph.nodes[0].line;
+ zoom=1;paint();status('Select a connection to see its source. Drag a service to move it.');
+}
+function svgMap(root,exporting=false,box=limits(model.positions)){
+ root.replaceChildren();
+ const {x,y,w,h}=box,top=exporting?70:0,bottom=exporting?118+paths.length*30:0;
+ root.setAttribute('viewBox',[x,y-top,w,h+top+bottom].join(' '));root.setAttribute('font-family','Arial, sans-serif');
+ if(exporting){
+  root.setAttribute('width',w);root.setAttribute('height',h+top+bottom);
+  elem('rect',{x,y:y-top,width:w,height:h+top+bottom,fill:'#F6F7FB'},root);
+  const mapTitle=elem('text',{x:x+48,y:y-8,'font-size':32,'font-weight':700,fill:'#20232a'},root,graph.title);
+  if(graph.title.length*21>w-96){mapTitle.setAttribute('textLength',w-96);mapTitle.setAttribute('lengthAdjust','spacingAndGlyphs')}
+  elem('text',{x:x+48,y:y+h+30,'font-size':14,fill:'#575F73'},root,graph.nodes.length+' services   /   '+paths.length+' connections   /   '+graph.issues.length+(graph.issues.length===1?' note held for review':' notes held for review'));
+  paths.forEach((e,i)=>{
+    const yy=y+h+98+i*30;
+    elem('text',{x:x+48,y:yy,'font-size':14,fill:'#4D42C5','font-weight':700},root,short(e.line));
+    const line=labelOf(e.from)+' → '+labelOf(e.to)+'   /   '+e.action;
+    const keyText=elem('text',{x:x+102,y:yy,'font-size':15,fill:'#292D3A'},root,line);
+    if(line.length*8.5>w-145){keyText.setAttribute('textLength',w-145);keyText.setAttribute('lengthAdjust','spacingAndGlyphs')}
+  });
+  elem('text',{x:x+48,y:y+h+57,'font-size':13,fill:'#575F73'},root,'Line references point to the saved source notes.');
+ }
+ const defs=elem('defs',{},root);
+ for(const [name,color] of [['plain','#68748C'],['chosen','#554AD4']]){
+  const end=elem('marker',{id:name,markerWidth:8,markerHeight:8,refX:7,refY:4,orient:'auto',markerUnits:'userSpaceOnUse',viewBox:'0 0 8 8'},defs);
+  elem('path',{d:'M0 0L8 4L0 8Z',fill:color},end);
+ }
+ for(const e of paths){
+  const pick=!exporting&&e.line===selected,group=elem('g',{'data-line':e.line,tabindex:0,role:'button','aria-label':e.raw},root);
+  elem('title',{},group,short(e.line)+' · '+e.raw);
+  const points=e.points.map(p=>p.x+','+p.y).join(' ');
+  elem('polyline',{points,fill:'none',stroke:'transparent','stroke-width':17},group);
+  elem('polyline',{points,fill:'none',stroke:pick?'#554AD4':'#68748C','stroke-width':pick?3:2,'stroke-linejoin':'round','marker-end':'url(#'+(pick?'chosen':'plain')+')'},group);
+ }
+ for(const n of graph.nodes){
+  const p=model.positions[n.id],pick=!exporting&&n.line===selected,[bg,tone]=colors[n.kind];
+  const g=elem('g',{transform:'translate('+p.x+' '+p.y+')','data-node':n.id,tabindex:0,role:'button','aria-label':labelOf(n.id)},root);
+  elem('title',{},g,short(n.line)+' · '+n.raw);
+  elem('rect',{x:1,y:4,width:W,height:H,rx:13,fill:'#222A4110'},g);
+  elem('rect',{width:W,height:H,rx:13,fill:'#fff',stroke:pick?'#594ED5':'#C8CEDD','stroke-width':pick?3:1.5},g);
+  elem('rect',{x:15,y:16,width:35,height:35,rx:10,fill:bg},g);
+  elem('path',{d:icons[n.kind],fill:'none',stroke:tone,'stroke-width':2.1,'stroke-linejoin':'round','stroke-linecap':'round',transform:'translate(20 21) scale(.78)'},g);
+  elem('text',{x:61,y:39,'font-size':13,'font-weight':700,fill:tone,'letter-spacing':1},g,n.kind.toUpperCase());
+  elem('text',{x:199,y:39,'font-size':12,'text-anchor':'end',fill:'#778095','font-family':'monospace'},g,short(n.line));
+  const text=labelOf(n.id),size=text.length>15?16:19;
+  const title=elem('text',{x:16,y:76,'font-size':size,'font-weight':600,fill:'#202638'},g,text);
+  if(text.length>=14||/[MW]{7}/.test(text)){title.setAttribute('textLength',182);title.setAttribute('lengthAdjust','spacingAndGlyphs')}
+ }
+ for(const e of paths){
+  if(!e.badge)continue;
+  const {x,y}=e.badge,pick=!exporting&&e.line===selected;
+  const g=elem('g',{'data-line':e.line},root);
+  elem('rect',{x:x-21,y:y-12,width:42,height:24,rx:7,fill:pick?'#5346C9':'white',stroke:pick?'#5346C9':'#B9C1D2'},g);
+  elem('text',{x,y:y+4,'font-size':12,'font-family':'monospace','font-weight':600,'text-anchor':'middle',fill:pick?'white':'#55637C'},g,short(e.line));
+  elem('title',{},g,e.action);
+ }
+}
+function inspect(){
+ const head=id('inspect'),links=id('relations'),edge=graph.edges.find(e=>e.line===selected),node=graph.nodes.find(n=>n.line===selected);
+ head.replaceChildren();links.replaceChildren();
+ id('issues').textContent=graph.issues.length+' to review';
+ id('issues').classList.toggle('active',!selected);
+ if(!selected){
+  ui(head,'h2','','Review notes');ui(head,'p','',graph.issues.length?'These lines were excluded. Check them against your original notes.':'All lines are recognized. Confirm their meaning against your sources.');
+  for(const item of graph.issues){
+    const btn=ui(head,'button','link');ui(btn,'em','',short(item.line));ui(btn,'span','',item.raw);btn.onclick=()=>editSource(item.line);
+    ui(head,'p','small',item.reason);
+  }
+ }else{
+   if(node){
+    ui(head,'p','mono key','SERVICE  /  '+node.kind.toUpperCase());ui(head,'h2','',labelOf(node.id));
+    const form=ui(head,'form','');form.id='rename';
+    const input=ui(form,'input','');input.value=labelOf(node.id);input.maxLength=18;input.setAttribute('aria-label','Display name');
+    ui(form,'button','accent','Rename');
+    form.onsubmit=e=>{
+      e.preventDefault();const value=input.value.trim();
+      if(!value||graph.nodes.some(x=>x.id!==node.id&&labelOf(x.id).toLowerCase()===value.toLowerCase())){status('Choose a unique display name.',true);return}
+      storeState();model.aliases[node.id]=value;paint();status('Display name changed. The original service ID and source remain unchanged.');
+    };
+   }else{
+    ui(head,'p','mono key','CONNECTION  /  '+short(edge.line));ui(head,'h2','',cap(edge.action));
+    ui(head,'p','path',labelOf(edge.from)+'  →  '+labelOf(edge.to));
+   }
+   const ref=node||edge,q=ui(head,'div','quote');
+   ui(q,'b','','SOURCE  ·  LINE '+ref.line);q.append(document.createTextNode(ref.raw));
+   const change=ui(head,'button','text edit-line','Edit source line ↗');change.onclick=()=>editSource(ref.line);
+ }
+ const related=node?graph.edges.filter(e=>e.from===node.id||e.to===node.id):graph.edges;
+ id('listhead').textContent=(node?'CONNECTED HERE':'CONNECTIONS')+'  /  '+related.length;
+ for(const item of related){
+  const b=ui(links,'button','link'+(item.line===selected?' current':''));
+  ui(b,'em','',short(item.line));ui(b,'span','',labelOf(item.from)+' → '+labelOf(item.to));b.title=item.action;
+  b.onclick=()=>pick(item.line);
+ }
+ if(!related.length)ui(links,'p','empty','No confirmed connections.');
+}
+function pick(n){selected=n;paint()}
+function scale(){
+ map.style.width=(100*zoom)+'%';map.style.height='auto';map.style.minHeight=zoom===1?'':'420px';id('fit').textContent=zoom===1?'Fit':Math.round(zoom*100)+'%';
+}
+function paint(){
+ svgMap(map);scale();inspect();
+ id('name').textContent=graph.title;document.title=graph.title+' • System Map Editor';
+ id('summary').textContent=graph.nodes.length+' services  ·  '+graph.edges.length+' connections  ·  '+graph.issues.length+(graph.issues.length===1?' note for review':' notes for review');
+ id('undo').disabled=historyLog.length===0;
+ document.querySelectorAll('#samples button').forEach((b,i)=>b.setAttribute('aria-pressed',samples[i]===model.source));
+}
+function moveNode(node,pos){
+ const positions={...model.positions,[node]:pos};
+ if(!validateLayout(graph,positions)){status('That location overlaps another service or its routing space.',true);paint();return}
+ try{
+  const next=routes(graph,positions);storeState();model.positions=positions;paths=next;paint();status('Position updated.');
+ }catch(e){paint();status(e.message,true)}
+}
+function mousePoint(event){return new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse())}
+map.addEventListener('pointerdown',event=>{
+ const el=event.target.closest('[data-node]');
+ if(!el||event.button!==0)return;
+ const node=el.dataset.node;drag={node,el,ref:mousePoint(event),pointer:event.pointerId};map.setPointerCapture(event.pointerId);
+});
+map.addEventListener('pointermove',event=>{
+ if(!drag||event.pointerId!==drag.pointer)return;
+ const pt=mousePoint(event),p=model.positions[drag.node],snap=v=>Math.round(v/TILE)*TILE;
+ drag.dest={x:p.x+snap(pt.x-drag.ref.x),y:p.y+snap(pt.y-drag.ref.y)};
+ drag.el.setAttribute('transform','translate('+drag.dest.x+' '+drag.dest.y+')');
+ drag.el.setAttribute('opacity',validateLayout(graph,{...model.positions,[drag.node]:drag.dest})?'.85':'.42');
+});
+map.addEventListener('pointercancel',()=>{drag=null;paint()});
+map.addEventListener('pointerup',event=>{
+ if(!drag||event.pointerId!==drag.pointer)return;
+ const {dest,node}=drag;drag=null;selected=graph.nodes.find(x=>x.id===node).line;
+ if(dest&&key(dest)!==key(model.positions[node]))moveNode(node,dest);else paint();
+});
+map.addEventListener('click',ev=>{const row=ev.target.closest('[data-line]');if(row)pick(+row.dataset.line)});
+map.addEventListener('keydown',ev=>{
+ const node=ev.target.dataset.node;
+ if(['Enter',' '].includes(ev.key)){
+   ev.preventDefault();pick(node?graph.nodes.find(x=>x.id===node).line:+ev.target.dataset.line);
+   if(node)id('rename').querySelector('input').focus();
+ }else if(node&&ev.key.startsWith('Arrow')){
+   ev.preventDefault();const pos=model.positions[node];
+   moveNode(node,{x:pos.x+TILE*((ev.key==='ArrowRight')-(ev.key==='ArrowLeft')),y:pos.y+TILE*((ev.key==='ArrowDown')-(ev.key==='ArrowUp'))});
+   map.querySelector('[data-node="'+node+'"]').focus();
+ }
+});
+function editSource(n){
+ const t=id('source');t.value=model.source;id('error').textContent='';id('dialog').showModal();t.focus();
+ if(n){
+  const lines=t.value.split('\n'),start=lines.slice(0,n-1).reduce((a,s)=>a+s.length+1,0);
+  t.setSelectionRange(start,start+lines[n-1].length);t.scrollTop=Math.max(0,(n-4)*22);
+ }
+}
+id('edit').onclick=()=>editSource();id('cancel').onclick=()=>id('dialog').close();
+id('blank').onclick=()=>{id('source').value='# New map\n';id('source').focus()};
+id('apply').onclick=()=>{
+ try{
+   const source=id('source').value,next=parseNotes(source);
+   const keep=graph.nodes.length===next.nodes.length&&graph.nodes.every(a=>next.nodes.some(b=>a.id===b.id&&a.raw===b.raw));
+   loadProject(keep?{...model,source}:{source});id('dialog').close();if(graph.issues.length)pick(0);
+ }catch(e){id('error').textContent=e.message}
+};
+id('arrange').onclick=()=>{loadProject({source:model.source,aliases:model.aliases});status('Rearranged from the documented connections.')};
+id('undo').onclick=()=>{if(historyLog.length)loadProject(historyLog.pop(),false)};
+id('issues').onclick=()=>pick(selected?0:graph.edges[0]?.line||graph.nodes[0].line);
+id('plus').onclick=()=>{zoom=Math.min(3,zoom+.25);scale()};
+id('minus').onclick=()=>{zoom=Math.max(.5,zoom-.25);scale()};
+id('fit').onclick=()=>{zoom=1;scale()};
+function download(blob,ext){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=(graph.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'map')+'.'+ext;
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000);status(ext.toUpperCase()+' saved.');
+}
+id('save').onclick=()=>download(new Blob([JSON.stringify({schema:1,...model},null,2)],{type:'application/json'}),'json');
+id('open').onclick=()=>id('upload').click();
+id('upload').onchange=async()=>{
+ const f=id('upload').files[0];if(!f)return;
+ try{
+  if(f.size>120000)throw Error('Use a small text note or saved map.');
+  const text=await f.text();
+  if(f.name.toLowerCase().endsWith('.json')){
+   const obj=JSON.parse(text);
+   if(obj?.schema!==1)throw Error('Choose a version 1 editor JSON.');
+   loadProject(obj);
+  }else loadProject({source:text});
+  status('Opened '+f.name+'. Connections were rebuilt from the notes.');
+ }catch(e){status(e.message,true)}
+ id('upload').value='';
+};
+function vector(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svgMap(svg,true);
+ return new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});
+}
+id('svg').onclick=()=>download(vector(),'svg');
+id('png').onclick=async()=>{
+ const url=URL.createObjectURL(vector());
+ try{
+  const picture=new Image();picture.src=url;await picture.decode();
+  const canvas=document.createElement('canvas'),factor=Math.min(2,5200/Math.max(picture.naturalWidth,picture.naturalHeight));
+  canvas.width=picture.naturalWidth*factor;canvas.height=picture.naturalHeight*factor;
+  canvas.getContext('2d').drawImage(picture,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('PNG unavailable. Export SVG.');download(blob,'png');
+ }catch(e){status(e.message,true)}finally{URL.revokeObjectURL(url)}
+};
+if(samples.length>1)samples.forEach((source,i)=>{
+ const b=ui(id('samples'),'button','',parseNotes(source).title);b.onclick=()=>loadProject({source});
+});else id('samples').style.display='none';
+for(const [kind,pal] of Object.entries(colors)){
+ const swatch=ui(id('legend'),'span','');ui(swatch,'i','').style.background=pal[2];swatch.append(cap(kind));
+}
+ui(id('legend'),'span','spacer');ui(id('legend'),'span','','L = line in source');
+try{loadProject({source:samples[0]},false)}catch(e){document.body.textContent=e.message}
+</script></body></html>
