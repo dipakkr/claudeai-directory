@@ -22,7 +22,7 @@ function formatDate(dateStr?: string) {
 function BlogCard({ post }: { post: BlogPost }) {
   return (
     <Link
-      href={`/learn/${post.id}`}
+      href={`/blog/${post.id}`}
       className="group block rounded-lg border border-border bg-card overflow-hidden hover:border-primary/20 transition-all"
     >
       {/* Cover image */}

@@ -62,7 +62,8 @@
 .shell {
   display: grid;
   grid-template-columns: var(--builder-rail) minmax(0, 1fr);
-  grid-template-rows: auto var(--builder-bar) 1fr;
+  /* Reserve the announcement before the client navigation streams in. */
+  grid-template-rows: minmax(var(--announcement-height, 36px), auto) var(--builder-bar) 1fr;
   min-height: 100dvh;
 }
 
@@ -80,6 +81,7 @@
 
 .skip:focus { transform: none; }
 .content { grid-area: 3 / 2; min-width: 0; outline: none; }
+.content > main { min-height: calc(100svh - var(--builder-bar)); }
 .content :where([id]) { scroll-margin-top: calc(var(--builder-bar) + 12px); }
 .footer {
   border-top: 1px solid var(--builder-border);
@@ -276,6 +278,7 @@
   .navigation a { min-height: 31px; font-size: 12.75px; }
 }
 
+:global(html[data-cad-hide-banner]) .shell { --announcement-height: 0px; }
 :global(html[data-cad-hide-banner]) .announcement { display: none; }
 :global(html[data-cad-hide-rail]) .shell .rail,
 .shell:has(.topbar[data-collapsed="true"]) .rail { display: none; }
@@ -299,6 +302,7 @@
 }
 
 @media (max-width: 720px) {
+  .shell { --announcement-height: 44px; }
   .announcement { min-height: 44px; }
   .announcement button, .menu, .search button, .searchToggle, .theme, .signIn { min-height: 44px; min-width: 44px; }
   .announcement button { right: 0; }

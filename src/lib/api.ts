@@ -45,7 +45,7 @@ class ApiClient {
     options?: RequestInit
   ): Promise<T> {
     const headers: HeadersInit = {
-      "Content-Type": "application/json",
+      ...(options?.body != null ? { "Content-Type": "application/json" } : {}),
       ...(options?.headers || {}),
     };
 

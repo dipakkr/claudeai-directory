@@ -14,8 +14,10 @@ import styles from "./skill-offer.module.css";
 const seen = new Set<string>();
 
 export default function SkillOfferDialog({ manual = false }: { manual?: boolean }) {
-  const offer = activeSkillOffer(usePublicPrices());
+  const config = usePublicPrices();
+  const offer = activeSkillOffer(config);
   const { isAuthenticated, isLoading, viewOnly, viewExpired } = useAuth();
+  if (manual && (!config || isLoading)) return <span aria-hidden="true" className="mt-4 h-10 w-[196px]" />;
   if (!offer || isLoading || viewOnly || viewExpired) return null;
   return <Offer manual={manual} key={offer.end} {...offer} signedIn={isAuthenticated} />;
 }
@@ -80,7 +82,7 @@ function Offer({ end, all, signedIn, manual }: { manual: boolean; end: number; a
     if (!next) { setRemaining(0); track("skill_offer_dismissed", { offer_end: end }); }
   }}>
     {manual && <Dialog.Trigger asChild>
-      <button type="button" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 text-sm font-medium text-foreground hover:bg-primary/20"
+      <button type="button" className="mt-4 inline-flex min-h-10 w-[196px] justify-center items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 text-sm font-medium text-foreground hover:bg-primary/20"
         onClick={() => {
           const seconds = Math.ceil((end - Date.now()) / 1000);
           if (seconds <= 0) return;

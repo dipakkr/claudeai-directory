@@ -10,18 +10,10 @@ import { updateExample } from "./example-link";
 import styles from "../media.module.css";
 
 function InlineVideo({ asset }: { asset: StudioMedia }) {
-  const video = useRef<HTMLVideoElement>(null);
   const fullFilm = asset.files.find(file => file.role === "full" && file.mime.startsWith("video/"));
   const sources = fullFilm ? [fullFilm] : asset.files.filter(file => file.mime.startsWith("video/"));
 
-  useEffect(() => {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && !connection?.saveData) {
-      void video.current?.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
-    }
-  }, []);
-
-  return <video ref={video} controls muted loop playsInline preload="metadata" poster={mediaImage(asset).url} aria-label={asset.alt}>
+  return <video controls loop playsInline preload="none" poster={mediaImage(asset).url} aria-label={asset.alt}>
     {sources.map(file => <source key={file.url} src={file.url} type={file.mime} />)}
   </video>;
 }

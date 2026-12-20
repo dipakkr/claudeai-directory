@@ -62,7 +62,7 @@ export default function ListingPage({
   const content = (
     <main className={compact ? indexStyles.index : undefined}>
       {/* useSearchParams in the listing needs a Suspense boundary. */}
-      <Suspense>
+      <Suspense fallback={<div className="min-h-svh" aria-hidden="true" />}>
         <DiscoverListing
           type={type ?? items[0]?.type ?? "skill"}
           title={title}

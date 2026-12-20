@@ -19,12 +19,12 @@ export interface StudioLibrary {
 }
 
 export async function studioRequest<T>(endpoint: string, body?: unknown, signal?: AbortSignal, method: "POST" | "PUT" = "POST"): Promise<T> {
-  const token = api.getToken();
+  const token = endpoint === "/config" && body === undefined ? null : api.getToken();
   const response = await fetch(`${API_BASE}/studio${endpoint}`, {
     method: body === undefined ? "GET" : method,
     cache: "no-store",
     signal,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => null));
