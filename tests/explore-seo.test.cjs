@@ -8,14 +8,14 @@ const ts = require('typescript');
 const origin = 'https://www.claudeai.directory';
 const published = { NODE_ENV: 'production', NEXT_PUBLIC_SITE_URL: origin };
 
-function load(file, env = published, dependencies = {}) {
+function load(file, env = published, dependencies = {}, fetch = async () => ({ ok: false })) {
   const { outputText } = ts.transpileModule(fs.readFileSync('src/' + file, 'utf8'), {
     fileName: file, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   });
   const exports = {};
   vm.runInNewContext(outputText, {
     exports, process: { env }, require: id => dependencies[id] || {},
-    fetch: async () => ({ ok: false }),
+    fetch,
   });
   return exports;
 }
@@ -74,4 +74,30 @@ test('launch filters, unfinished submissions and member searches stay out of sea
     assert.notEqual((await generateMetadata(params({}))).robots?.index, false);
     assert.equal((await generateMetadata(params(query))).robots.index, false);
   }
+});
+
+test('sitemap pages through existing public threads without repeats or short posts', async () => {
+  const offsets = [];
+  const sitemap = load('app/sitemap.ts', published, {
+    '@/data/resource-guides': { reviewedAgents: [] },
+    '@/lib/home-community': { publicLaunches: () => [] },
+    '@/data/connector-guides': { liveGuides: () => [] },
+    '@/data/claude-for/topics': { topics: [] },
+    '@/data/studio/catalog': { evaluatedSkills: [] },
+    '@/data/studio/packs': { skillPacks: [] },
+    '@/lib/feed': { isIndexable: post => post.replies > 0 },
+  }, async url => {
+    if (!url.includes('/community/threads')) return { ok: false };
+    const skip = Number(new URL(url).searchParams.get('skip'));
+    offsets.push(skip);
+    const first = Array.from({ length: 50 }, (_, i) => ({ _id: 'p' + i, replies: 1 }));
+    return { ok: true, json: async () => skip === 0 ? first : [
+      first[49], { id: 'short', replies: 0 }, { _id: 'older', replies: 1 },
+    ] };
+  }).default;
+  const posts = Array.from(await sitemap(), item => item.url).filter(url => url.includes('/feed/'));
+  assert.deepEqual(offsets, [0, 50]);
+  assert.equal(posts.length, 51);
+  assert.ok(posts.includes(origin + '/feed/older'));
+  assert.ok(!posts.includes(origin + '/feed/short'));
 });

@@ -32,13 +32,13 @@ export default async function ConnectorsPage({ searchParams }: { searchParams: L
   }));
   if (!directoryLayoutEnabled) return <ConnectorsClient initialServers={servers} guides={guides} />;
 
-  const description = "Connect your apps to Claude. Follow a setup guide or find an MCP server for your tools.";
+  const description = "Choose a setup guide or search for your app below. Open its MCP listing to check the available tools and connection options.";
   return (
     <DirectoryShell>
       <main className={styles.index}>
         <div className={styles.heading}>
           <div>
-            <h1 className={styles.title}>Connectors</h1>
+            <h1 className={styles.title}>Claude connectors</h1>
             <p className={styles.description}>{description}</p>
           </div>
           <Link href="/submit?type=mcp" className={styles.action}>Submit a connector</Link>

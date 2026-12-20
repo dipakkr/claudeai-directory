@@ -51,7 +51,7 @@
 }
 .pitch p a:hover { color: var(--builder-accent); text-decoration-color: currentColor; }
 .portraits, .membersLink {
-  --label-space: 112px;
+  --label-space: 190px;
   --overlap: -5px;
   --member-avatar: min(32px, calc((100cqw - var(--label-space) - 7 * var(--overlap)) / 8));
   display: flex;
@@ -79,13 +79,13 @@
 .total strong { color: var(--builder-text); font-weight: 600; }
 .directoryLink:is(:hover, :focus-visible) :is(.total, strong) { color: var(--builder-accent); }
 @container (max-width: 350px) {
-  .portraits, .membersLink { --label-space: 72px; }
+  .portraits, .membersLink { --label-space: 140px; }
   .directoryLink { gap: 10px; font-size: 12px; }
   .total strong { display: block; font-size: 13px; }
 }
 .membersLink { align-self: flex-start; gap: 6px; font-size: 13px; }
 .membersLink:hover { color: var(--builder-accent); }
-.portraits[data-joins] { --label-space: 176px; }
+.portraits[data-joins] { --label-space: 190px; }
 .portraits[data-joins] .total strong { display: inline; }
 .joined { display: block; margin-top: 2px; font-size: 12px; }
 @container (max-width: 370px) {

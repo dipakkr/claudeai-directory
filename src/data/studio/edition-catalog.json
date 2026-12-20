@@ -22898,6 +22898,558 @@
           "motionId": "keynote-product-film-02-motion"
         }
       ]
+    },
+    {
+      "slug": "hyperframes-beat-builder",
+      "name": "Beat Builder",
+      "package": "cad-hyperframes-beat-builder",
+      "type": "Video",
+      "original": true,
+      "description": "Turn a rhythm into a product film. A spinning record gives way to an eight-step sequencer that lights up as each instrument joins.",
+      "story": "Create a 120 BPM music demo with four synchronized instrumental layers and a vinyl cover.",
+      "audience": [
+        "Music producers",
+        "Product designers"
+      ],
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Music visualizer",
+        "Motion design"
+      ],
+      "assets": [
+        "hyperframes-beat-builder-01",
+        "hyperframes-beat-builder-02"
+      ],
+      "motion": "hyperframes-beat-builder-01-motion",
+      "examples": [
+        {
+          "title": "Tempo · Build a beat",
+          "brief": "Use the Tempo brief. Open on an orange record sleeve. Bring in the kick, snare, hi-hat and bass one row at a time, then return to the record.",
+          "usage": "Set primary and secondary for the sleeve and label. Keep the brand under six letters or resize both the label and title. The cue order is kick, snare, hi-hat and bass.",
+          "assetId": "hyperframes-beat-builder-01",
+          "invocation": "Use $cad-hyperframes-beat-builder. Use the Tempo brief. Open on an orange record sleeve. Bring in the kick, snare, hi-hat and bass one row at a time, then return to the record.",
+          "motionId": "hyperframes-beat-builder-01-motion"
+        },
+        {
+          "title": "Pulse · Find the groove",
+          "brief": "Use the Pulse brief. Use a cyan sleeve and pink label. Build up the four layers at 120 BPM and cue the return to beat one.",
+          "usage": "Set primary and secondary for the sleeve and label. Keep the brand under six letters or resize both the label and title. The cue order is kick, snare, hi-hat and bass.",
+          "assetId": "hyperframes-beat-builder-02",
+          "invocation": "Use $cad-hyperframes-beat-builder. Use the Pulse brief. Use a cyan sleeve and pink label. Build up the four layers at 120 BPM and cue the return to beat one.",
+          "motionId": "hyperframes-beat-builder-02-motion"
+        }
+      ],
+      "sourceLabel": "Claude Directory original",
+      "reviewedAt": "2026-12-21",
+      "documents": [],
+      "relatedSlugs": [
+        "hyperframes-depth-titles",
+        "hyperframes-pocket-demo",
+        "hyperframes-proof-reel",
+        "hyperframes-checklist",
+        "hyperframes-mark-launch"
+      ],
+      "usage": "Give the track a short name, an opening line, four instrument cues and an ending.",
+      "prompt": "Use $cad-hyperframes-beat-builder. Create a 120 BPM music demo with four synchronized instrumental layers and a vinyl cover. Adapt the example to my brief and deliver an editable project and a checked MP4.",
+      "output": "Editable HyperFrames project and a 32-second MP4",
+      "resolution": "1280 × 720 · 24 fps · 32 s",
+      "dependencies": "Node.js, HyperFrames CLI, GSAP and FFmpeg with Chromium for rendering.",
+      "costs": "Local rendering. Your agent and any external software are separate.",
+      "deliverables": [
+        "Editable HTML animation and a local audio generator",
+        "Two example briefs with distinct palettes and copy",
+        "Instructions to customize, render and check the MP4"
+      ],
+      "steps": [
+        "Give the track a short name, an opening line, four instrument cues and an ending.",
+        "Set primary and secondary for the sleeve and label. Keep the brand under six letters or resize both the label and title. The cue order is kick, snare, hi-hat and bass.",
+        "Prepare a copy of the project and render it with HyperFrames.",
+        "Step through 4, 8, 12 and 16 seconds. Each new pad row must enter with the corresponding sound. Match the four rhythm patterns in index.html to score.cjs if you change them."
+      ],
+      "checks": [
+        "Both 32-second examples rendered with HyperFrames at 24 fps.",
+        "Checked H.264 video, AAC audio and frames across both timelines."
+      ],
+      "boundaries": [
+        "The grid follows a synthesized pattern. Importing a different recording requires remapping the onsets and the score.",
+        "The ZIP contains the editable source. The renderer and its dependencies are separate."
+      ],
+      "limits": "The grid follows a synthesized pattern. Importing a different recording requires remapping the onsets and the score.",
+      "goodFor": [
+        "Music visualizer",
+        "Create a 120 BPM music demo with four synchronized instrumental layers and a vinyl cover."
+      ],
+      "faq": [
+        {
+          "question": "What can I change?",
+          "answer": "Set primary and secondary for the sleeve and label. Keep the brand under six letters or resize both the label and title. The cue order is kick, snare, hi-hat and bass."
+        },
+        {
+          "question": "How do I check the result?",
+          "answer": "Step through 4, 8, 12 and 16 seconds. Each new pad row must enter with the corresponding sound. Match the four rhythm patterns in index.html to score.cjs if you change them."
+        }
+      ]
+    },
+    {
+      "slug": "hyperframes-depth-titles",
+      "name": "Ridgeline Titles",
+      "package": "cad-hyperframes-depth-titles",
+      "type": "Video",
+      "original": true,
+      "description": "Reveal chapter titles between drifting mountain silhouettes. Layered scenery, a moving sun and a flock of birds give the type depth.",
+      "story": "Make a four-chapter title sequence with a landscape that moves at different speeds in the foreground and background.",
+      "audience": [
+        "Travel filmmakers",
+        "Storytellers"
+      ],
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Title sequence",
+        "Motion design"
+      ],
+      "assets": [
+        "hyperframes-depth-titles-01",
+        "hyperframes-depth-titles-02"
+      ],
+      "motion": "hyperframes-depth-titles-01-motion",
+      "examples": [
+        {
+          "title": "Westward · A sunset journal",
+          "brief": "Use the Westward brief. Move from the foothills to the ridge at sunset. Keep the four titles legible against the changing sky.",
+          "usage": "Arrange the sky colors from top to bottom and the four ridge colors from far to near. Choose a numeric seed to offset the silhouette. Keep the title between ridge layers zero and one.",
+          "assetId": "hyperframes-depth-titles-01",
+          "invocation": "Use $cad-hyperframes-depth-titles. Use the Westward brief. Move from the foothills to the ridge at sunset. Keep the four titles legible against the changing sky.",
+          "motionId": "hyperframes-depth-titles-01-motion"
+        },
+        {
+          "title": "High North · A winter crossing",
+          "brief": "Use the High North brief. Use cool blues and four layers of mountains to tell the story of a winter crossing in four chapters.",
+          "usage": "Arrange the sky colors from top to bottom and the four ridge colors from far to near. Choose a numeric seed to offset the silhouette. Keep the title between ridge layers zero and one.",
+          "assetId": "hyperframes-depth-titles-02",
+          "invocation": "Use $cad-hyperframes-depth-titles. Use the High North brief. Use cool blues and four layers of mountains to tell the story of a winter crossing in four chapters.",
+          "motionId": "hyperframes-depth-titles-02-motion"
+        }
+      ],
+      "sourceLabel": "Claude Directory original",
+      "reviewedAt": "2026-12-21",
+      "documents": [],
+      "relatedSlugs": [
+        "hyperframes-beat-builder",
+        "hyperframes-pocket-demo",
+        "hyperframes-proof-reel",
+        "hyperframes-checklist",
+        "hyperframes-mark-launch"
+      ],
+      "usage": "Write four short chapter titles and one sentence for each scene. Choose a time of day.",
+      "prompt": "Use $cad-hyperframes-depth-titles. Make a four-chapter title sequence with a landscape that moves at different speeds in the foreground and background. Adapt the example to my brief and deliver an editable project and a checked MP4.",
+      "output": "Editable HyperFrames project and a 32-second MP4",
+      "resolution": "1280 × 720 · 24 fps · 32 s",
+      "dependencies": "Node.js, HyperFrames CLI, GSAP and FFmpeg with Chromium for rendering.",
+      "costs": "Local rendering. Your agent and any external software are separate.",
+      "deliverables": [
+        "Editable HTML animation and a local audio generator",
+        "Two example briefs with distinct palettes and copy",
+        "Instructions to customize, render and check the MP4"
+      ],
+      "steps": [
+        "Write four short chapter titles and one sentence for each scene. Choose a time of day.",
+        "Arrange the sky colors from top to bottom and the four ridge colors from far to near. Choose a numeric seed to offset the silhouette. Keep the title between ridge layers zero and one.",
+        "Prepare a copy of the project and render it with HyperFrames.",
+        "Inspect the longest title 2 and 6 seconds into its shot. Move the baseline up or shift the ridge seed if an important letter disappears. Check the sun against pale text."
+      ],
+      "checks": [
+        "Both 32-second examples rendered with HyperFrames at 24 fps.",
+        "Checked H.264 video, AAC audio and frames across both timelines."
+      ],
+      "boundaries": [
+        "The landscape is an original illustration. It does not represent a specific geographic location.",
+        "The ZIP contains the editable source. The renderer and its dependencies are separate."
+      ],
+      "limits": "The landscape is an original illustration. It does not represent a specific geographic location.",
+      "goodFor": [
+        "Title sequence",
+        "Make a four-chapter title sequence with a landscape that moves at different speeds in the foreground and background."
+      ],
+      "faq": [
+        {
+          "question": "What can I change?",
+          "answer": "Arrange the sky colors from top to bottom and the four ridge colors from far to near. Choose a numeric seed to offset the silhouette. Keep the title between ridge layers zero and one."
+        },
+        {
+          "question": "How do I check the result?",
+          "answer": "Inspect the longest title 2 and 6 seconds into its shot. Move the baseline up or shift the ridge seed if an important letter disappears. Check the sun against pale text."
+        }
+      ]
+    },
+    {
+      "slug": "hyperframes-pocket-demo",
+      "name": "Pocket App Demo",
+      "package": "cad-hyperframes-pocket-demo",
+      "type": "Video",
+      "original": true,
+      "description": "Show a mobile journey in four steps. Pair a moving phone mockup with a route that grows after each tap.",
+      "story": "Build a guided app concept video that follows a route from the first tap to a saved trip.",
+      "audience": [
+        "App makers",
+        "Product designers"
+      ],
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "App demo",
+        "Motion design"
+      ],
+      "assets": [
+        "hyperframes-pocket-demo-01",
+        "hyperframes-pocket-demo-02"
+      ],
+      "motion": "hyperframes-pocket-demo-01-motion",
+      "examples": [
+        {
+          "title": "Roam · Cedar Ridge",
+          "brief": "Use the Roam brief. Show a hiker tracing the Cedar Ridge trail, adding a lookout and saving the route. Highlight each tap in orange.",
+          "usage": "Pair each action with the next screen state. Use the map and accent colors to distinguish the path from the tap indicator. For another type of app, replace the clipped map drawing with your own approved screen states.",
+          "assetId": "hyperframes-pocket-demo-01",
+          "invocation": "Use $cad-hyperframes-pocket-demo. Use the Roam brief. Show a hiker tracing the Cedar Ridge trail, adding a lookout and saving the route. Highlight each tap in orange.",
+          "motionId": "hyperframes-pocket-demo-01-motion"
+        },
+        {
+          "title": "Strata · Cliff Walk",
+          "brief": "Use the Strata brief. Trace the Cliff Walk loop in yellow on a purple map. Pause at the viewpoint before showing the completed walk.",
+          "usage": "Pair each action with the next screen state. Use the map and accent colors to distinguish the path from the tap indicator. For another type of app, replace the clipped map drawing with your own approved screen states.",
+          "assetId": "hyperframes-pocket-demo-02",
+          "invocation": "Use $cad-hyperframes-pocket-demo. Use the Strata brief. Trace the Cliff Walk loop in yellow on a purple map. Pause at the viewpoint before showing the completed walk.",
+          "motionId": "hyperframes-pocket-demo-02-motion"
+        }
+      ],
+      "sourceLabel": "Claude Directory original",
+      "reviewedAt": "2026-12-21",
+      "documents": [],
+      "relatedSlugs": [
+        "hyperframes-beat-builder",
+        "hyperframes-depth-titles",
+        "hyperframes-proof-reel",
+        "hyperframes-checklist",
+        "hyperframes-mark-launch"
+      ],
+      "usage": "Provide four tap labels, the matching screen states, a destination and one two-line headline per scene.",
+      "prompt": "Use $cad-hyperframes-pocket-demo. Build a guided app concept video that follows a route from the first tap to a saved trip. Adapt the example to my brief and deliver an editable project and a checked MP4.",
+      "output": "Editable HyperFrames project and a 32-second MP4",
+      "resolution": "1280 × 720 · 24 fps · 32 s",
+      "dependencies": "Node.js, HyperFrames CLI, GSAP and FFmpeg with Chromium for rendering.",
+      "costs": "Local rendering. Your agent and any external software are separate.",
+      "deliverables": [
+        "Editable HTML animation and a local audio generator",
+        "Two example briefs with distinct palettes and copy",
+        "Instructions to customize, render and check the MP4"
+      ],
+      "steps": [
+        "Provide four tap labels, the matching screen states, a destination and one two-line headline per scene.",
+        "Pair each action with the next screen state. Use the map and accent colors to distinguish the path from the tap indicator. For another type of app, replace the clipped map drawing with your own approved screen states.",
+        "Prepare a copy of the project and render it with HyperFrames.",
+        "Watch each tap around second 3 of its scene. Check that the path advances after the cue, that the destination fits, and that the final state matches the closing copy."
+      ],
+      "checks": [
+        "Both 32-second examples rendered with HyperFrames at 24 fps.",
+        "Checked H.264 video, AAC audio and frames across both timelines."
+      ],
+      "boundaries": [
+        "The examples use illustrated screens and sample routes. They demonstrate a concept rather than a recording of a working app.",
+        "The ZIP contains the editable source. The renderer and its dependencies are separate."
+      ],
+      "limits": "The examples use illustrated screens and sample routes. They demonstrate a concept rather than a recording of a working app.",
+      "goodFor": [
+        "App demo",
+        "Build a guided app concept video that follows a route from the first tap to a saved trip."
+      ],
+      "faq": [
+        {
+          "question": "What can I change?",
+          "answer": "Pair each action with the next screen state. Use the map and accent colors to distinguish the path from the tap indicator. For another type of app, replace the clipped map drawing with your own approved screen states."
+        },
+        {
+          "question": "How do I check the result?",
+          "answer": "Watch each tap around second 3 of its scene. Check that the path advances after the cue, that the destination fits, and that the final state matches the closing copy."
+        }
+      ]
+    },
+    {
+      "slug": "hyperframes-proof-reel",
+      "name": "Weekly Data Reel",
+      "package": "cad-hyperframes-proof-reel",
+      "type": "Video",
+      "original": true,
+      "description": "Turn seven daily values into a chart story. Reveal each bar, call out the busiest day and finish with the weekly total.",
+      "story": "Animate a week of data with one bar per day, a peak comparison and a calculated total.",
+      "audience": [
+        "Analysts",
+        "Founders"
+      ],
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Data story",
+        "Motion design"
+      ],
+      "assets": [
+        "hyperframes-proof-reel-01",
+        "hyperframes-proof-reel-02"
+      ],
+      "motion": "hyperframes-proof-reel-01-motion",
+      "examples": [
+        {
+          "title": "Relay · A week in orders",
+          "brief": "Use the Relay brief. Plot the seven sample order counts in lime. Highlight Saturday’s 48 orders before revealing the weekly total.",
+          "usage": "Replace series with the seven numbers. Set captions and notes for the four views. Use a neutral peak headline if two days tie. Replace all sample day names and sample disclaimers when using verified figures.",
+          "assetId": "hyperframes-proof-reel-01",
+          "invocation": "Use $cad-hyperframes-proof-reel. Use the Relay brief. Plot the seven sample order counts in lime. Highlight Saturday’s 48 orders before revealing the weekly total.",
+          "motionId": "hyperframes-proof-reel-01-motion"
+        },
+        {
+          "title": "Index · City on wheels",
+          "brief": "Use the Index brief. Chart a week of sample rides in cyan. Compare the weekend peak with the other days and end with the total.",
+          "usage": "Replace series with the seven numbers. Set captions and notes for the four views. Use a neutral peak headline if two days tie. Replace all sample day names and sample disclaimers when using verified figures.",
+          "assetId": "hyperframes-proof-reel-02",
+          "invocation": "Use $cad-hyperframes-proof-reel. Use the Index brief. Chart a week of sample rides in cyan. Compare the weekend peak with the other days and end with the total.",
+          "motionId": "hyperframes-proof-reel-02-motion"
+        }
+      ],
+      "sourceLabel": "Claude Directory original",
+      "reviewedAt": "2026-12-21",
+      "documents": [],
+      "relatedSlugs": [
+        "hyperframes-beat-builder",
+        "hyperframes-depth-titles",
+        "hyperframes-pocket-demo",
+        "hyperframes-checklist",
+        "hyperframes-mark-launch"
+      ],
+      "usage": "Supply seven nonnegative values in Monday-to-Sunday order, a unit and a short name for the series.",
+      "prompt": "Use $cad-hyperframes-proof-reel. Animate a week of data with one bar per day, a peak comparison and a calculated total. Adapt the example to my brief and deliver an editable project and a checked MP4.",
+      "output": "Editable HyperFrames project and a 32-second MP4",
+      "resolution": "1280 × 720 · 24 fps · 32 s",
+      "dependencies": "Node.js, HyperFrames CLI, GSAP and FFmpeg with Chromium for rendering.",
+      "costs": "Local rendering. Your agent and any external software are separate.",
+      "deliverables": [
+        "Editable HTML animation and a local audio generator",
+        "Two example briefs with distinct palettes and copy",
+        "Instructions to customize, render and check the MP4"
+      ],
+      "steps": [
+        "Supply seven nonnegative values in Monday-to-Sunday order, a unit and a short name for the series.",
+        "Replace series with the seven numbers. Set captions and notes for the four views. Use a neutral peak headline if two days tie. Replace all sample day names and sample disclaimers when using verified figures.",
+        "Prepare a copy of the project and render it with HyperFrames.",
+        "Compare the peak label with the index of the maximum value and the end card with an independent sum. Keep all bars on one linear scale and check long values at phone size."
+      ],
+      "checks": [
+        "Both 32-second examples rendered with HyperFrames at 24 fps.",
+        "Checked H.264 video, AAC audio and frames across both timelines."
+      ],
+      "boundaries": [
+        "The sample numbers are fictional. This template expects seven daily observations of one metric.",
+        "The ZIP contains the editable source. The renderer and its dependencies are separate."
+      ],
+      "limits": "The sample numbers are fictional. This template expects seven daily observations of one metric.",
+      "goodFor": [
+        "Data story",
+        "Animate a week of data with one bar per day, a peak comparison and a calculated total."
+      ],
+      "faq": [
+        {
+          "question": "What can I change?",
+          "answer": "Replace series with the seven numbers. Set captions and notes for the four views. Use a neutral peak headline if two days tie. Replace all sample day names and sample disclaimers when using verified figures."
+        },
+        {
+          "question": "How do I check the result?",
+          "answer": "Compare the peak label with the index of the maximum value and the end card with an independent sum. Keep all bars on one linear scale and check long values at phone size."
+        }
+      ]
+    },
+    {
+      "slug": "hyperframes-checklist",
+      "name": "Print Studio Checklist",
+      "package": "cad-hyperframes-checklist",
+      "type": "Video",
+      "original": true,
+      "description": "Walk through a print project from crop to final stamp. Each checklist item completes as the artwork changes beside it.",
+      "story": "Produce a three-step studio tutorial with a moving print proof and synchronized checkmarks.",
+      "audience": [
+        "Graphic designers",
+        "Educators"
+      ],
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Tutorial",
+        "Motion design"
+      ],
+      "assets": [
+        "hyperframes-checklist-01",
+        "hyperframes-checklist-02"
+      ],
+      "motion": "hyperframes-checklist-01-motion",
+      "examples": [
+        {
+          "title": "Forma · Sun study",
+          "brief": "Use the Forma brief. Follow the Sun study print from the first crop to the edition stamp. Check off each task beside the print.",
+          "usage": "Map the three tasks to the crop, line registration and approval stamp in that order. Adjust the corresponding drawing when a different process needs to be illustrated.",
+          "assetId": "hyperframes-checklist-01",
+          "invocation": "Use $cad-hyperframes-checklist. Use the Forma brief. Follow the Sun study print from the first crop to the edition stamp. Check off each task beside the print.",
+          "motionId": "hyperframes-checklist-01-motion"
+        },
+        {
+          "title": "Studio 9 · Iris No. 9",
+          "brief": "Use the Studio 9 brief. Use pink and blue for Iris No. 9. Frame the shape, register the lines and sign the proof.",
+          "usage": "Map the three tasks to the crop, line registration and approval stamp in that order. Adjust the corresponding drawing when a different process needs to be illustrated.",
+          "assetId": "hyperframes-checklist-02",
+          "invocation": "Use $cad-hyperframes-checklist. Use the Studio 9 brief. Use pink and blue for Iris No. 9. Frame the shape, register the lines and sign the proof.",
+          "motionId": "hyperframes-checklist-02-motion"
+        }
+      ],
+      "sourceLabel": "Claude Directory original",
+      "reviewedAt": "2026-12-21",
+      "documents": [],
+      "relatedSlugs": [
+        "hyperframes-beat-builder",
+        "hyperframes-depth-titles",
+        "hyperframes-pocket-demo",
+        "hyperframes-proof-reel",
+        "hyperframes-mark-launch"
+      ],
+      "usage": "Choose a print title, three actions, a short stamp and contrasting ink and paper colors.",
+      "prompt": "Use $cad-hyperframes-checklist. Produce a three-step studio tutorial with a moving print proof and synchronized checkmarks. Adapt the example to my brief and deliver an editable project and a checked MP4.",
+      "output": "Editable HyperFrames project and a 32-second MP4",
+      "resolution": "1280 × 720 · 24 fps · 32 s",
+      "dependencies": "Node.js, HyperFrames CLI, GSAP and FFmpeg with Chromium for rendering.",
+      "costs": "Local rendering. Your agent and any external software are separate.",
+      "deliverables": [
+        "Editable HTML animation and a local audio generator",
+        "Two example briefs with distinct palettes and copy",
+        "Instructions to customize, render and check the MP4"
+      ],
+      "steps": [
+        "Choose a print title, three actions, a short stamp and contrasting ink and paper colors.",
+        "Map the three tasks to the crop, line registration and approval stamp in that order. Adjust the corresponding drawing when a different process needs to be illustrated.",
+        "Prepare a copy of the project and render it with HyperFrames.",
+        "Scrub across 5, 13 and 21 seconds. Each mark should land only after its artwork change is complete. Keep the proof label and stamp separated."
+      ],
+      "checks": [
+        "Both 32-second examples rendered with HyperFrames at 24 fps.",
+        "Checked H.264 video, AAC audio and frames across both timelines."
+      ],
+      "boundaries": [
+        "This motion study illustrates a process. Its colors and alignment are illustrative and cannot certify print readiness.",
+        "The ZIP contains the editable source. The renderer and its dependencies are separate."
+      ],
+      "limits": "This motion study illustrates a process. Its colors and alignment are illustrative and cannot certify print readiness.",
+      "goodFor": [
+        "Tutorial",
+        "Produce a three-step studio tutorial with a moving print proof and synchronized checkmarks."
+      ],
+      "faq": [
+        {
+          "question": "What can I change?",
+          "answer": "Map the three tasks to the crop, line registration and approval stamp in that order. Adjust the corresponding drawing when a different process needs to be illustrated."
+        },
+        {
+          "question": "How do I check the result?",
+          "answer": "Scrub across 5, 13 and 21 seconds. Each mark should land only after its artwork change is complete. Keep the proof label and stamp separated."
+        }
+      ]
+    },
+    {
+      "slug": "hyperframes-mark-launch",
+      "name": "Radial Logo Reveal",
+      "package": "cad-hyperframes-mark-launch",
+      "type": "Video",
+      "original": true,
+      "description": "Build a rotating mark from repeated shapes. Change the spacing, invert the colors and bring the logo back for the closing invitation.",
+      "story": "Design a kinetic identity film with a radial mark, four short lines and alternating color fields.",
+      "audience": [
+        "Brand designers",
+        "Event organizers"
+      ],
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Brand motion",
+        "Motion design"
+      ],
+      "assets": [
+        "hyperframes-mark-launch-01",
+        "hyperframes-mark-launch-02"
+      ],
+      "motion": "hyperframes-mark-launch-01-motion",
+      "examples": [
+        {
+          "title": "Knot · Design festival",
+          "brief": "Use the Knot brief. Build a twelve-spoke mark on pink. Time each change in the symbol to a line of the festival invitation.",
+          "usage": "Use 6 to 16 spokes. Set the accent and ink as six-digit hex colors. Vary the distance and angle in the drawing function to change the silhouette. Keep the last line actionable.",
+          "assetId": "hyperframes-mark-launch-01",
+          "invocation": "Use $cad-hyperframes-mark-launch. Use the Knot brief. Build a twelve-spoke mark on pink. Time each change in the symbol to a line of the festival invitation.",
+          "motionId": "hyperframes-mark-launch-01-motion"
+        },
+        {
+          "title": "Helio · Summer sessions",
+          "brief": "Use the Helio brief. Set eight spokes against a warm orange background. Reveal the summer event name and finish with “Rise together.”",
+          "usage": "Use 6 to 16 spokes. Set the accent and ink as six-digit hex colors. Vary the distance and angle in the drawing function to change the silhouette. Keep the last line actionable.",
+          "assetId": "hyperframes-mark-launch-02",
+          "invocation": "Use $cad-hyperframes-mark-launch. Use the Helio brief. Set eight spokes against a warm orange background. Reveal the summer event name and finish with “Rise together.”",
+          "motionId": "hyperframes-mark-launch-02-motion"
+        }
+      ],
+      "sourceLabel": "Claude Directory original",
+      "reviewedAt": "2026-12-21",
+      "documents": [],
+      "relatedSlugs": [
+        "hyperframes-beat-builder",
+        "hyperframes-depth-titles",
+        "hyperframes-pocket-demo",
+        "hyperframes-proof-reel",
+        "hyperframes-checklist"
+      ],
+      "usage": "Supply a short wordmark, an event category, two high-contrast colors and four lines of launch copy.",
+      "prompt": "Use $cad-hyperframes-mark-launch. Design a kinetic identity film with a radial mark, four short lines and alternating color fields. Adapt the example to my brief and deliver an editable project and a checked MP4.",
+      "output": "Editable HyperFrames project and a 32-second MP4",
+      "resolution": "1280 × 720 · 24 fps · 32 s",
+      "dependencies": "Node.js, HyperFrames CLI, GSAP and FFmpeg with Chromium for rendering.",
+      "costs": "Local rendering. Your agent and any external software are separate.",
+      "deliverables": [
+        "Editable HTML animation and a local audio generator",
+        "Two example briefs with distinct palettes and copy",
+        "Instructions to customize, render and check the MP4"
+      ],
+      "steps": [
+        "Supply a short wordmark, an event category, two high-contrast colors and four lines of launch copy.",
+        "Use 6 to 16 spokes. Set the accent and ink as six-digit hex colors. Vary the distance and angle in the drawing function to change the silhouette. Keep the last line actionable.",
+        "Prepare a copy of the project and render it with HyperFrames.",
+        "Compare the first and final silhouettes. Inspect the spoke tips at maximum expansion and check that the wordmark remains separate from the rotating symbol."
+      ],
+      "checks": [
+        "Both 32-second examples rendered with HyperFrames at 24 fps.",
+        "Checked H.264 video, AAC audio and frames across both timelines."
+      ],
+      "boundaries": [
+        "The graphic is generated from editable shapes. An existing custom logo requires adapting the drawing routine.",
+        "The ZIP contains the editable source. The renderer and its dependencies are separate."
+      ],
+      "limits": "The graphic is generated from editable shapes. An existing custom logo requires adapting the drawing routine.",
+      "goodFor": [
+        "Brand motion",
+        "Design a kinetic identity film with a radial mark, four short lines and alternating color fields."
+      ],
+      "faq": [
+        {
+          "question": "What can I change?",
+          "answer": "Use 6 to 16 spokes. Set the accent and ink as six-digit hex colors. Vary the distance and angle in the drawing function to change the silhouette. Keep the last line actionable."
+        },
+        {
+          "question": "How do I check the result?",
+          "answer": "Compare the first and final silhouettes. Inspect the spoke tips at maximum expansion and check that the wordmark remains separate from the rotating symbol."
+        }
+      ]
     }
   ],
   "outputs": [
@@ -34005,6 +34557,246 @@
       "href": "/skills/keynote-product-film?example=keynote-product-film-02",
       "assetId": "keynote-product-film-02",
       "motionId": "keynote-product-film-02-motion"
+    },
+    {
+      "id": "hyperframes-beat-builder-01",
+      "skillSlug": "hyperframes-beat-builder",
+      "name": "Tempo · Build a beat",
+      "category": "Music visualizer",
+      "palette": "Mixed",
+      "role": "Music producers",
+      "output": "Video",
+      "skill": "Beat Builder",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Music visualizer",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-beat-builder?example=hyperframes-beat-builder-01",
+      "assetId": "hyperframes-beat-builder-01",
+      "motionId": "hyperframes-beat-builder-01-motion"
+    },
+    {
+      "id": "hyperframes-beat-builder-02",
+      "skillSlug": "hyperframes-beat-builder",
+      "name": "Pulse · Find the groove",
+      "category": "Music visualizer",
+      "palette": "Mixed",
+      "role": "Music producers",
+      "output": "Video",
+      "skill": "Beat Builder",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Music visualizer",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-beat-builder?example=hyperframes-beat-builder-02",
+      "assetId": "hyperframes-beat-builder-02",
+      "motionId": "hyperframes-beat-builder-02-motion"
+    },
+    {
+      "id": "hyperframes-depth-titles-01",
+      "skillSlug": "hyperframes-depth-titles",
+      "name": "Westward · A sunset journal",
+      "category": "Title sequence",
+      "palette": "Mixed",
+      "role": "Travel filmmakers",
+      "output": "Video",
+      "skill": "Ridgeline Titles",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Title sequence",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-depth-titles?example=hyperframes-depth-titles-01",
+      "assetId": "hyperframes-depth-titles-01",
+      "motionId": "hyperframes-depth-titles-01-motion"
+    },
+    {
+      "id": "hyperframes-depth-titles-02",
+      "skillSlug": "hyperframes-depth-titles",
+      "name": "High North · A winter crossing",
+      "category": "Title sequence",
+      "palette": "Mixed",
+      "role": "Travel filmmakers",
+      "output": "Video",
+      "skill": "Ridgeline Titles",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Title sequence",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-depth-titles?example=hyperframes-depth-titles-02",
+      "assetId": "hyperframes-depth-titles-02",
+      "motionId": "hyperframes-depth-titles-02-motion"
+    },
+    {
+      "id": "hyperframes-pocket-demo-01",
+      "skillSlug": "hyperframes-pocket-demo",
+      "name": "Roam · Cedar Ridge",
+      "category": "App demo",
+      "palette": "Mixed",
+      "role": "App makers",
+      "output": "Video",
+      "skill": "Pocket App Demo",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "App demo",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-pocket-demo?example=hyperframes-pocket-demo-01",
+      "assetId": "hyperframes-pocket-demo-01",
+      "motionId": "hyperframes-pocket-demo-01-motion"
+    },
+    {
+      "id": "hyperframes-pocket-demo-02",
+      "skillSlug": "hyperframes-pocket-demo",
+      "name": "Strata · Cliff Walk",
+      "category": "App demo",
+      "palette": "Mixed",
+      "role": "App makers",
+      "output": "Video",
+      "skill": "Pocket App Demo",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "App demo",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-pocket-demo?example=hyperframes-pocket-demo-02",
+      "assetId": "hyperframes-pocket-demo-02",
+      "motionId": "hyperframes-pocket-demo-02-motion"
+    },
+    {
+      "id": "hyperframes-proof-reel-01",
+      "skillSlug": "hyperframes-proof-reel",
+      "name": "Relay · A week in orders",
+      "category": "Data story",
+      "palette": "Mixed",
+      "role": "Analysts",
+      "output": "Video",
+      "skill": "Weekly Data Reel",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Data story",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-proof-reel?example=hyperframes-proof-reel-01",
+      "assetId": "hyperframes-proof-reel-01",
+      "motionId": "hyperframes-proof-reel-01-motion"
+    },
+    {
+      "id": "hyperframes-proof-reel-02",
+      "skillSlug": "hyperframes-proof-reel",
+      "name": "Index · City on wheels",
+      "category": "Data story",
+      "palette": "Mixed",
+      "role": "Analysts",
+      "output": "Video",
+      "skill": "Weekly Data Reel",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Data story",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-proof-reel?example=hyperframes-proof-reel-02",
+      "assetId": "hyperframes-proof-reel-02",
+      "motionId": "hyperframes-proof-reel-02-motion"
+    },
+    {
+      "id": "hyperframes-checklist-01",
+      "skillSlug": "hyperframes-checklist",
+      "name": "Forma · Sun study",
+      "category": "Tutorial",
+      "palette": "Mixed",
+      "role": "Graphic designers",
+      "output": "Video",
+      "skill": "Print Studio Checklist",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Tutorial",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-checklist?example=hyperframes-checklist-01",
+      "assetId": "hyperframes-checklist-01",
+      "motionId": "hyperframes-checklist-01-motion"
+    },
+    {
+      "id": "hyperframes-checklist-02",
+      "skillSlug": "hyperframes-checklist",
+      "name": "Studio 9 · Iris No. 9",
+      "category": "Tutorial",
+      "palette": "Mixed",
+      "role": "Graphic designers",
+      "output": "Video",
+      "skill": "Print Studio Checklist",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Tutorial",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-checklist?example=hyperframes-checklist-02",
+      "assetId": "hyperframes-checklist-02",
+      "motionId": "hyperframes-checklist-02-motion"
+    },
+    {
+      "id": "hyperframes-mark-launch-01",
+      "skillSlug": "hyperframes-mark-launch",
+      "name": "Knot · Design festival",
+      "category": "Brand motion",
+      "palette": "Mixed",
+      "role": "Brand designers",
+      "output": "Video",
+      "skill": "Radial Logo Reveal",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Brand motion",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-mark-launch?example=hyperframes-mark-launch-01",
+      "assetId": "hyperframes-mark-launch-01",
+      "motionId": "hyperframes-mark-launch-01-motion"
+    },
+    {
+      "id": "hyperframes-mark-launch-02",
+      "skillSlug": "hyperframes-mark-launch",
+      "name": "Helio · Summer sessions",
+      "category": "Brand motion",
+      "palette": "Mixed",
+      "role": "Brand designers",
+      "output": "Video",
+      "skill": "Radial Logo Reveal",
+      "tags": [
+        "HyperFrames",
+        "Video",
+        "Brand motion",
+        "Motion design"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/hyperframes-mark-launch?example=hyperframes-mark-launch-02",
+      "assetId": "hyperframes-mark-launch-02",
+      "motionId": "hyperframes-mark-launch-02-motion"
     }
   ]
 }

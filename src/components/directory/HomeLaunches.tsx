@@ -35,7 +35,7 @@ export function LaunchQueueCard({ schedule, now, showJoin = false }: { schedule:
     <aside className={styles.queue} aria-label="Next app launch">
       <LaunchCountdown key={schedule.next_launch_at} next={schedule.next_launch_at} initialTime={now} />
       <time dateTime={schedule.next_launch_at}>{dateFormat.format(next)} · {timeFormat.format(next)} UTC</time>
-      {schedule.queued != null && <span className={styles.queued}>{schedule.queued} {schedule.queued === 1 ? "app" : "apps"} in queue</span>}
+      {(schedule.queued ?? 0) > 0 && <span className={styles.queued}>{schedule.queued} {schedule.queued === 1 ? "app" : "apps"} in queue</span>}
       {showJoin && <Link href="/launches/submit" prefetch={false}>Join launch queue <ArrowRight size={15} aria-hidden /></Link>}
     </aside>
   );

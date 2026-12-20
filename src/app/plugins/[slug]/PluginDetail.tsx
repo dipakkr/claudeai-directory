@@ -1,11 +1,14 @@
 "use client";
 
+import { useRef, type ReactNode } from "react";
+import Image from "next/image";
+import PluginTabs from "./PluginTabs";
 import Link from "next/link";
 import { Bot, Github, Plug, Puzzle, Sparkles, SquareSlash, Webhook } from "lucide-react";
 import { PluginPartList } from "@/components/directory/PluginPartList";
 import IntegrationLinks from "@/components/directory/IntegrationLinks";
 import { InstallActions, InstallPanel } from "@/components/directory/InstallPanel";
-import { DetailSection, ResourceDetail, scrollToInstall } from "@/components/directory/ResourceDetail";
+import { DetailSection, ResourceDetail } from "@/components/directory/ResourceDetail";
 import { CategoryGlyph } from "@/components/directory/DiscoverListing";
 import { DirectoryRow } from "@/components/directory/DirectoryList";
 import { compactNumber, pluginIcon, type DirectoryItem } from "@/lib/directory";
@@ -44,8 +47,12 @@ export default function PluginDetail({
   related,
   ecosystem,
   mcpHref,
+  example,
+  guide,
 }: {
   plugin: Plugin;
+  example?: ReactNode;
+  guide?: ReactNode;
   resolution: InstallResolution;
   related: DirectoryItem[];
   /** Other skills, MCP servers and agents in the directory for the same product. */
@@ -53,7 +60,9 @@ export default function PluginDetail({
   /** Our MCP server page with the same slug, when there is one. */
   mcpHref: string | null;
 }) {
-  const name = plugin.title || plugin.name;
+  const hyperframes = plugin.id === "hyperframes";
+  const installTab = useRef<HTMLButtonElement>(null);
+  const name = hyperframes ? "HyperFrames" : plugin.title || plugin.name;
   const official = plugin.official;
   const inside = contentChips(plugin.contents);
   const parts = plugin.components;
@@ -61,27 +70,30 @@ export default function PluginDetail({
   // Older rows have counts only: fall back to the plain summary.
   const rows = parts ? [] : insideRows(plugin.contents);
   const repo = plugin.github_url?.match(/github\.com\/([^/]+\/[^/#?]+)/)?.[1];
-  // One page for everything the plugin brings: jump links to each group below.
-  const jumps = parts
-    ? [
-        totals?.skills ? { id: "skills", label: plural(totals.skills, "Skill") } : null,
-        parts.mcp_servers.length ? { id: "mcp", label: plural(parts.mcp_servers.length, "MCP server") } : null,
-        totals?.agents ? { id: "agents", label: plural(totals.agents, "Agent") } : null,
-        totals?.commands ? { id: "commands", label: plural(totals.commands, "Command") } : null,
-        ecosystem.length ? { id: "more", label: `More for ${name}` } : null,
-      ].filter((x): x is { id: string; label: string } => Boolean(x))
-    : [];
   const category = plugin.category ? plugin.category.charAt(0).toUpperCase() + plugin.category.slice(1) : "";
+
+  const skillCount = totals?.skills ?? parts?.skills.length ?? 0;
+  const skills = parts && parts.skills.length > 0 && (guide ?? <>
+    <p className="-mt-1 mb-3 text-[13.5px] text-muted-foreground">Claude uses these on its own when your request matches.</p>
+    <PluginPartList kind="skills" parts={parts.skills} total={skillCount} icon={Sparkles} />
+  </>);
+  const hasIncluded = Boolean(rows.length || skills || parts?.mcp_servers.length || parts?.commands.length || parts?.agents.length || parts?.hooks);
+  const installation = <InstallPanel resolution={resolution} kind="plugin" resourceId={plugin.id} bare />;
+
+  function openGuide() {
+    // Radix activates a tab when it receives focus, including from the header CTA.
+    installTab.current?.focus({ preventScroll: true });
+    installTab.current?.scrollIntoView({ block: "start" });
+  }
 
   return (
     <ResourceDetail
       backHref="/plugins"
       backLabel="Plugins"
-      iconSrc={pluginIcon(plugin)}
-      icon={<CategoryGlyph category={plugin.category} type="plugin" name={name} className="h-6 w-6" />}
+      iconSrc={hyperframes ? undefined : pluginIcon(plugin)}
+      icon={hyperframes ? <Image src="/plugins/hyperframes/symbol-dark.svg" alt="" width={88} height={88} className="size-full rounded-[19px]" /> : <CategoryGlyph category={plugin.category} type="plugin" name={name} className="h-6 w-6" />}
       name={name}
       verified={official?.anthropic_verified}
-      tagline={plugin.description}
       meta={
         <>
           <span>Plugin</span>
@@ -103,14 +115,14 @@ export default function PluginDetail({
         </>
       }
       action={
-        <InstallActions resolution={resolution} kind="plugin" resourceId={plugin.id} name={name} href={`/plugins/${plugin.id}`} onInstall={scrollToInstall} />
+        <InstallActions resolution={resolution} kind="plugin" resourceId={plugin.id} name={name} href={`/plugins/${plugin.id}`} onInstall={openGuide} />
       }
       facts={[
         { label: "Made by", value: plugin.author?.name, href: plugin.author?.url || undefined },
         { label: "Category", chips: category ? [category] : [] },
         { label: "What's inside", chips: rows.length ? [] : inside },
         { label: "Anthropic verified", value: official?.anthropic_verified ? "Yes" : null },
-        { label: "Installs on Claude Marketplace", value: official?.installs ? compactNumber(official.installs) : null },
+        { label: "Installs on Claude Marketplace", value: official?.installs != null ? compactNumber(official.installs) : null },
         { label: "Marketplace", value: `${plugin.marketplace.name}`, mono: true },
       ]}
       links={[
@@ -122,19 +134,23 @@ export default function PluginDetail({
       related={related}
       relatedTitle="Related plugins"
     >
-      {jumps.length > 1 && (
-        <nav aria-label={`What's in ${name}`} className="flex flex-wrap gap-2">
-          {jumps.map((j) => (
-            <a
-              key={j.id}
-              href={`#${j.id}`}
-              className="rounded-full border border-border px-3 py-1 text-[13px] text-foreground transition-colors hover:border-foreground/40"
-            >
-              {j.label}
-            </a>
-          ))}
-        </nav>
-      )}
+      <PluginTabs
+        key={plugin.id}
+        name={name}
+        description={hyperframes
+          ? "HyperFrames is HeyGen’s open-source video editor. Describe a scene in Claude Code, edit the HTML animation and render it as an MP4."
+          : plugin.description}
+        examples={example}
+        skillCount={parts?.skills.length ? skillCount : undefined}
+        included={hasIncluded && (
+          <div className="space-y-7">
+            {skills}
+            <PluginComponents plugin={plugin} rows={rows} name={name} />
+          </div>
+        )}
+        installation={installation}
+        installTab={installTab}
+      />
 
       {mcpHref && (
         <p className="text-[13.5px] text-[var(--cad-desc)]">
@@ -146,8 +162,32 @@ export default function PluginDetail({
         </p>
       )}
 
+      {!hyperframes && <IntegrationLinks from="plugins" />}
+
+      {ecosystem.length > 0 && (
+        <DetailSection id="more" title={`More for ${name} on Claude`}>
+          <ol>
+            {ecosystem.map((item, i) => (
+              <DirectoryRow key={item.key} item={item} rank={i + 1} showType />
+            ))}
+          </ol>
+        </DetailSection>
+      )}
+    </ResourceDetail>
+  );
+}
+
+function PluginComponents({ plugin, rows, name }: {
+  plugin: Plugin;
+  rows: ReturnType<typeof insideRows>;
+  name: string;
+}) {
+  const parts = plugin.components;
+  const totals = plugin.contents;
+  return (
+    <>
       {rows.length > 0 && (
-        <DetailSection id="inside" title="What's inside">
+        <DetailSection>
           <ul className="divide-y divide-border overflow-hidden rounded-[12px] border border-border">
             {rows.map((r) => (
               <li key={r.label} className="flex items-center gap-4 px-5 py-4">
@@ -161,13 +201,6 @@ export default function PluginDetail({
               </li>
             ))}
           </ul>
-        </DetailSection>
-      )}
-
-      {parts && parts.skills.length > 0 && (
-        <DetailSection id="skills" title={`Skills (${totals?.skills ?? parts.skills.length})`}>
-          <p className="-mt-1 mb-3 text-[13.5px] text-muted-foreground">Claude uses these on its own when your request matches.</p>
-          <PluginPartList kind="skills" parts={parts.skills} total={totals?.skills ?? parts.skills.length} icon={Sparkles} />
         </DetailSection>
       )}
 
@@ -225,27 +258,11 @@ export default function PluginDetail({
       )}
 
       {parts?.hooks && (
-        <p className="flex items-center gap-2 text-[13.5px] text-muted-foreground">
+        <p id="hooks" className="flex scroll-mt-24 items-center gap-2 text-[13.5px] text-muted-foreground">
           <Webhook className="h-4 w-4" />
-          Also adds hooks that run automatically at set points in a session.
+          Hooks run automatically at set points in a session.
         </p>
       )}
-
-      <DetailSection id="install" title="Install">
-        <InstallPanel resolution={resolution} kind="plugin" resourceId={plugin.id} bare />
-      </DetailSection>
-
-      <IntegrationLinks from="plugins" />
-
-      {ecosystem.length > 0 && (
-        <DetailSection id="more" title={`More for ${name} on Claude`}>
-          <ol>
-            {ecosystem.map((item, i) => (
-              <DirectoryRow key={item.key} item={item} rank={i + 1} showType />
-            ))}
-          </ol>
-        </DetailSection>
-      )}
-    </ResourceDetail>
+    </>
   );
 }

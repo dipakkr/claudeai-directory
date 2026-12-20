@@ -62,8 +62,3 @@ export function offerDeadline(end: number) {
     hour: "numeric", minute: "2-digit", timeZoneName: "short",
   });
 }
-
-export function SkillOfferCopy({ fallback }: { fallback: string }) {
-  const offer = activeSkillOffer(usePublicPrices());
-  return offer ? `Sign in to download ${offer.all ? "individual" : "eligible"} skills free through ${offerDeadline(offer.end)}. Packs and subscriptions are separate.` : fallback;
-}

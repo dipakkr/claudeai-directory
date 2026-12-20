@@ -82,6 +82,10 @@ export default async function EvaluatedSkillPage({ params, searchParams }: { par
       <SkillSummary>
         <div className={styles.summaryIntro}>
           {directory && <span className={heroStyles.kicker}>{formats[output]} skill</span>}
+          {skill.tags.includes("HyperFrames") && <Link href="/plugins/hyperframes#first-workflow"
+            className="ml-3 inline-flex items-center gap-1 align-middle text-sm font-medium text-primary hover:underline">
+            HyperFrames plugin <ArrowUpRight size={14} aria-hidden />
+          </Link>}
           <h1>{skill.name}</h1>
           <p className={styles.subtitle}>{skill.description}</p>
           <div className={styles.summaryEngagement}><Engagement slug={skill.slug} /></div>
@@ -105,6 +109,24 @@ export default async function EvaluatedSkillPage({ params, searchParams }: { par
       </section>
 
       <div className={styles.detailContent}>
+        {interactiveExamples.length > 0 && <section className={styles.interactiveExamples} aria-labelledby="interactive-title">
+          <h2 id="interactive-title">{interactiveExamples.length === 1 ? "Interactive example" : "Interactive examples"}</h2>
+          <ul>{interactiveExamples.map(({ href, label }) => <li key={href}>
+            <div className={styles.exampleName}>
+              <Monitor size={18} aria-hidden="true" />
+              <strong>{label}</strong>
+            </div>
+            <div className={styles.exampleActions}>
+              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${label} in a new tab`}>
+                Open <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+              <a href={href} download type="text/html" aria-label={`Download ${label} as HTML`}>
+                Download HTML <Download size={15} aria-hidden="true" />
+              </a>
+            </div>
+          </li>)}</ul>
+          {interactiveExamples.length === 1 && <small>Self-contained HTML</small>}
+        </section>}
         {directory && <section className={styles.contentSection} aria-labelledby="output-summary">
           <h2 id="output-summary">What you can make with {skill.name}</h2>
           <p className={styles.story}>{skill.story}</p>
@@ -116,18 +138,6 @@ export default async function EvaluatedSkillPage({ params, searchParams }: { par
             </li>)}
           </ul>}
         </section>}
-        {interactiveExamples.map(interactive => <div key={interactive.href} className={styles.documentLinks}>
-          <a href={interactive.href} target="_blank" rel="noopener noreferrer">
-            <Monitor size={20} aria-hidden="true" />
-            <span><strong>Open interactive example</strong><small>{interactive.label}</small></span>
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
-          <a href={interactive.href} download aria-label={`Download the example · ${interactive.label}`}>
-            <FileText size={20} aria-hidden="true" />
-            <span><strong>Download the example</strong><small>{interactiveExamples.length > 1 ? interactive.label : "Self-contained HTML"}</small></span>
-            <Download size={17} aria-hidden="true" />
-          </a>
-        </div>)}
         {!isDeck && otherDocuments.length > 0 && <section className={styles.documentExamples} aria-labelledby="document-examples-title">
           <h2 id="document-examples-title">Download the examples</h2>
           <div className={styles.documentLinks}>{otherDocuments.map(document => <a key={document.href} href={document.href} download type={document.format === "html" ? "text/html" : document.format === "pptx" ? "application/vnd.openxmlformats-officedocument.presentationml.presentation" : "application/pdf"}>

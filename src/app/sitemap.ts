@@ -1,3 +1,4 @@
+import { TIMELINE_MODIFIED } from "./anthropic-claude-release-timelines/timeline-data";
 import type { MetadataRoute } from "next";
 import { isIndexable } from "@/lib/feed";
 import type { Thread } from "@/types";
@@ -80,15 +81,30 @@ async function fetchPluginPartPaths(): Promise<string[]> {
 
 /** Feed posts with enough substance to index (see isIndexable). */
 async function fetchIndexablePosts(): Promise<string[]> {
-  try {
-    const res = await fetch(`${API_BASE}/community/threads?limit=500`, { next: { revalidate: 3600 } });
-    if (!res.ok) return [];
-    // Raw fetch: the API's _id is not mapped to id here.
-    const posts = (await res.json()) as (Thread & { _id?: string })[];
-    return posts.filter(isIndexable).map((p) => String(p._id ?? p.id));
-  } catch {
-    return [];
+  // The public threads API caps each response at 50, even with a larger limit.
+  const pageSize = 50;
+  const seen = new Set<string>();
+  const ids: string[] = [];
+  for (let skip = 0; skip < 5000; skip += pageSize) {
+    try {
+      const res = await fetch(`${API_BASE}/community/threads?skip=${skip}&limit=${pageSize}`, {
+        next: { revalidate: 3600 },
+      });
+      if (!res.ok) break;
+      const posts = (await res.json()) as (Thread & { _id?: string })[];
+      const before = seen.size;
+      for (const post of posts) {
+        const id = post._id || post.id;
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        if (isIndexable(post)) ids.push(id);
+      }
+      if (posts.length < pageSize || seen.size === before) break;
+    } catch {
+      break; // Preserve earlier pages if a later request fails.
+    }
   }
+  return ids;
 }
 
 /** Guide lessons live under guide.chapters[].lessons[], not a flat list. */
@@ -152,7 +168,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terms`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${SITE_URL}/stats`, changeFrequency: "daily", priority: 0.4 },
     { url: `${SITE_URL}/cheatsheet`, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${SITE_URL}/anthropic-claude-release-timelines`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/anthropic-claude-release-timelines`, lastModified: TIMELINE_MODIFIED, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/resources`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.7 },
     ...topics.map(({ slug }) => ({

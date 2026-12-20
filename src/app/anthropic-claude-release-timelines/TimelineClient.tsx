@@ -1,11 +1,20 @@
 "use client";
 
+import Link from "next/link";
+import { track } from "@/lib/analytics";
 import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Link2, Search, Share2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import shell from "@/components/directory/directory-shell.module.css";
 import styles from "./timeline.module.css";
+
+export function ReleaseLink({ entryId, href, children }: { entryId: string; href: string; children: ReactNode }) {
+  return <Link href={href} prefetch={false} className={styles.related}
+    onClick={() => track("release_resource_clicked", { release: entryId, destination: href })}>
+    {children}
+  </Link>;
+}
 
 export function CopyLinkButton({ url, label = "Copy link", compact = false }: { url: string; label?: string; compact?: boolean }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
@@ -29,8 +38,8 @@ export function CopyLinkButton({ url, label = "Copy link", compact = false }: { 
 export function TimelineActions({ stats, sharing }: { stats: ReactNode; sharing: ReactNode }) {
   return <>
     <Dialog>
-      <DialogTrigger><ChartNoAxesColumn size={15} aria-hidden /> Model stats</DialogTrigger>
-      <DialogContent className={`${shell.tokens} ${styles.stats}`}>
+      <DialogTrigger aria-controls="timeline-stats"><ChartNoAxesColumn size={15} aria-hidden /> Model stats</DialogTrigger>
+      <DialogContent id="timeline-stats" className={`${shell.tokens} ${styles.stats}`}>
         <div>
           <DialogTitle>Model release stats</DialogTitle>
           <DialogDescription>Generally available Claude models, by release date.</DialogDescription>
@@ -39,8 +48,8 @@ export function TimelineActions({ stats, sharing }: { stats: ReactNode; sharing:
       </DialogContent>
     </Dialog>
     <Popover>
-      <PopoverTrigger><Share2 size={14} aria-hidden /> Share</PopoverTrigger>
-      <PopoverContent className={`${shell.tokens} ${styles.share}`} align="start" aria-label="Share timeline">
+      <PopoverTrigger aria-controls="timeline-share"><Share2 size={14} aria-hidden /> Share</PopoverTrigger>
+      <PopoverContent id="timeline-share" className={`${shell.tokens} ${styles.share}`} align="start" aria-label="Share timeline">
         {sharing}
       </PopoverContent>
     </Popover>

@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { dialogOrigin, type AuthOrigin } from "@/lib/member-attribution";
 import { track } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 
@@ -14,6 +15,7 @@ export type AuthedAction<T> = (ctx: { resumed: boolean }) => T | Promise<T>;
 interface RequireAuthOptions {
   /** Wait until a new member finishes the "Meet the community" step (for actions that open a dialog). */
   afterOnboarding?: boolean;
+  offerFlow?: string;
 }
 
 interface SignInContextValue {
@@ -38,6 +40,7 @@ const SignInContext = createContext<SignInContextValue | null>(null);
 export function SignInProvider({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
+  const [origin, setOrigin] = useState<AuthOrigin>();
   const [reason, setReason] = useState<string | undefined>();
   const pending = useRef<Pending | null>(null);
 
@@ -60,6 +63,7 @@ export function SignInProvider({ children }: { children: React.ReactNode }) {
           resolve: resolve as (value: unknown) => void,
         };
         if (!isAuthenticated) {
+          setOrigin(dialogOrigin(nextReason, options?.offerFlow));
           setReason(nextReason);
           setOpen(true);
           track("sign_in_prompted", { reason: nextReason || "sign_in" });
@@ -98,7 +102,7 @@ export function SignInProvider({ children }: { children: React.ReactNode }) {
             </DialogDescription>
           </DialogHeader>
           <div className="mt-6">
-            <GoogleSignInButton width={300} onSignedIn={() => setOpen(false)} />
+            <GoogleSignInButton origin={origin} width={300} onSignedIn={() => setOpen(false)} />
           </div>
           <p className="mt-6 text-xs leading-5 text-muted-foreground">
             By continuing you agree to our{" "}

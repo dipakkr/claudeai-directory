@@ -1,3 +1,5 @@
+import { trackSkillAction, type ZipSurface } from "./analytics";
+import packs from "@/data/studio/pack-downloads.json";
 import { API_BASE, ApiError, api } from "./api";
 
 export interface StudioConfig {
@@ -44,7 +46,11 @@ export function paymentRedirect(url: string) {
   window.location.assign(destination.href);
 }
 
-export async function downloadSkill(slug: string) {
+export function isSkillPack(slug: string) {
+  return packs.some(pack => pack.slug === slug);
+}
+
+export async function downloadSkill(slug: string, surface: ZipSurface = "skill_detail") {
   const token = api.getToken();
   if (!token) throw new Error("Sign in to download this skill.");
   const response = await fetch(`${API_BASE}/studio/skills/${encodeURIComponent(slug)}/download`, {
@@ -52,17 +58,23 @@ export async function downloadSkill(slug: string) {
   });
   if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => null));
   const contentType = response.headers.get("content-type") || "";
-  if (!contentType.includes("application/zip")) throw new Error("Unexpected download format");
+  if (response.status !== 200 || contentType.split(";")[0].trim().toLowerCase() !== "application/zip") throw new Error("Unexpected download format");
   const blob = await response.blob();
+  if (!blob.size) throw new Error("Empty ZIP response");
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = `${slug}.zip`;
   document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
+  try {
+    anchor.click();
+  } finally {
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }
+  // One event per browser handoff. The browser cannot confirm a disk save.
+  if (!isSkillPack(slug)) trackSkillAction(slug, "zip_download_started", surface);
   window.dispatchEvent(new CustomEvent("studio:downloaded", { detail: { slug } }));
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export function skillInstallPrompt(slug: string, name: string, target?: { agent: string; folder: string }) {

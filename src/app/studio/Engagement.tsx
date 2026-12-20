@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bookmark, Download, Heart, Star } from "lucide-react";
+import { trackSkillAction } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import { useSignIn } from "@/components/auth/SignInDialog";
 import { commerceError, studioRequest } from "@/lib/studio-commerce";
@@ -64,8 +65,13 @@ export default function Engagement({ slug }: { slug: string }) {
     await requireAuth(kind === "bookmark" ? "save this skill" : "like this skill", async () => {
       setBusy(true); setError("");
       try {
-        const body = kind === "bookmark" ? { saved: !data.bookmarked } : { liked: !data.liked };
-        const updated = await studioRequest<EngagementData>(`/skills/${encodeURIComponent(slug)}/${kind}`, body, undefined, "PUT");
+        const active = kind === "bookmark" ? !data.bookmarked : !data.liked;
+        const body = kind === "bookmark" ? { saved: active } : { liked: active };
+        const updated = await studioRequest<EngagementData & { changed?: boolean }>(`/skills/${encodeURIComponent(slug)}/${kind}`, body, undefined, "PUT");
+        // Repeated PUTs and resumed sign-ins may target an already active flag.
+        if (updated.changed === true) {
+          trackSkillAction(slug, `${kind}_${active ? "added" : "removed"}`, "skill_detail");
+        }
         setState({ owner, slug, data: updated });
         setRevision(current => current + 1);
       } catch (caught) { setError(commerceError(caught)); }

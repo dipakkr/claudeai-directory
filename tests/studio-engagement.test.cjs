@@ -20,6 +20,7 @@ function setup(isLoading = false) {
         return [initial, value => writes.push({ index, value })];
       },
     };
+    if (name === '@/lib/analytics') return { trackSkillAction() {} };
     if (name === '@/lib/auth') return { useAuth: () => ({ user: null, isLoading }) };
     if (name === '@/components/auth/SignInDialog') return { useSignIn: () => ({}) };
     if (name === '@/lib/studio-commerce') return {

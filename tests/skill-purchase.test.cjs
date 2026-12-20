@@ -9,14 +9,14 @@ function nodes(node){if(!node||typeof node!=='object')return [];return [node,...
 function text(node){if(typeof node==='string'||typeof node==='number')return String(node);if(!node||typeof node!=='object')return '';return [node?.props?.children].flat(Infinity).map(text).join('');}
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function setup({owned=false,enabled=true,loading=false,viewOnly=false,configError,libraryError,fail=false,clipboardFail=false}={}){
- const states=[];let index=0;const calls=[];
+ const states=[];let index=0;const calls=[];const events=[];
  const model={user:owned?{id:'owner'}:null,loading,viewOnly,configError,libraryError,refresh:()=>calls.push(['refresh']),config:{enabled,currency:'usd',products:[{slug:'test',amount:900,purchasable:enabled}]},library:owned?{skills:[{slug:'test',name:'Test',access:'purchased',downloadable:true}]}:undefined};
- const imports={'@/lib/analytics':{track(){}},'./SkillRuntimeCard':{default:'runtime'},'@/data/studio/runtime':{compatibleHosts:()=>['claude'],skillHosts:{claude:{name:'Claude Code',directory:'.claude/skills'}}},react:{useState(initial){const i=index++;if(!(i in states))states[i]=initial;return [states[i],v=>states[i]=v]}},'next/link':{default:'a'},'lucide-react':new Proxy({},{get:(_,key)=>key}),'./detail.module.css':{default:new Proxy({},{get:(_,key)=>key})},'./useCommerce':{useCommerce:()=>model},'@/components/auth/SignInDialog':{useSignIn:()=>({requireAuth:async(reason,action)=>{calls.push(['auth',reason]);await action()},openSignIn:()=>calls.push(['signin'])})},'@/lib/studio-commerce':{money:n=>`$${n/100}`,skillInstallCommand:()=> null,skillInstallPrompt:()=> 'Install from test.zip',commerceError:()=> 'Please try again.',studioRequest:async(endpoint,body)=>{calls.push([endpoint,body]);if(fail)throw Error('failed');return {url:'https://checkout.stripe.com/test'}},paymentRedirect:url=>calls.push(['redirect',url]),downloadSkill:async slug=>{calls.push(['download',slug]);if(fail)throw Error('failed')}}};
+ const imports={'@/lib/analytics':{track:(name,props)=>events.push([name,{...props}])},'./SkillRuntimeCard':{default:'runtime'},'@/data/studio/runtime':{compatibleHosts:()=>['claude'],skillHosts:{codex:{name:'Codex',directory:'.agents/skills'},claude:{name:'Claude Code',directory:'.claude/skills'}}},react:{useState(initial){const i=index++;if(!(i in states))states[i]=initial;return [states[i],v=>states[i]=v]}},'next/link':{default:'a'},'lucide-react':new Proxy({},{get:(_,key)=>key}),'./detail.module.css':{default:new Proxy({},{get:(_,key)=>key})},'./useCommerce':{useCommerce:()=>model},'@/components/auth/SignInDialog':{useSignIn:()=>({requireAuth:async(reason,action)=>{calls.push(['auth',reason]);await action()},openSignIn:()=>calls.push(['signin'])})},'@/lib/studio-commerce':{money:n=>`$${n/100}`,skillInstallCommand:()=> null,skillInstallPrompt:()=> 'Install from test.zip',commerceError:()=> 'Please try again.',studioRequest:async(endpoint,body)=>{calls.push([endpoint,body]);if(fail)throw Error('failed');return {url:'https://checkout.stripe.com/test'}},paymentRedirect:url=>calls.push(['redirect',url]),downloadSkill:async slug=>{calls.push(['download',slug]);if(fail)throw Error('failed')}}};
  const ctx={exports:{},requestAnimationFrame:()=>{},require:name=>imports[name]??require(name),navigator:{clipboard:{writeText:async prompt=>{if(clipboardFail)throw Error('denied');calls.push(['copy',prompt])}}}};vm.runInNewContext(code,ctx);
  const render=(extra={})=>{index=0;return ctx.exports.default({slug:'test',name:'Test',archive:{bytes:100},exampleCount:4,...extra})};
  const primary=()=>nodes(render()).find(n=>n.type==='button'&&n.props.className==='downloadPrimary');
  const copy=()=>nodes(render()).find(n=>n.type==='button'&&/install prompt/i.test(n.props['aria-label']||''));
- return {render,calls,primary,copy,model};
+ return {render,calls,primary,copy,model,events};
 }
 test('unowned skill displays price, starts account-bound checkout and cannot download/copy',async()=>{
  const h=setup();assert.match(text(h.render()),/\$9/);assert.match(text(h.primary()),/Buy this skill/);assert.equal(h.copy().props.disabled,true);
@@ -164,7 +164,8 @@ test('subscription access survives a config outage, and a loading state has no f
   assert.match(text(h.render()), /IncludedWith your membership/);
   assert.equal(h.primary().props.disabled, false);
   const pending = setup({ loading: true });
-  assert.match(text(pending.render()), /Checking access/);
+  assert.equal(text(pending.render()).match(/Checking access/g)?.length, 1);
+  assert.equal(pending.primary().props['aria-busy'], true);
   assert.doesNotMatch(text(pending.render()), /Buy this|One-time purchase|\$9/);
   assert.equal(pending.primary().props.disabled, true);
 });
@@ -225,4 +226,33 @@ test('one-line command checks the ZIP and refuses overwrite for each project age
       assert.throws(()=>run(sha), /File exists/);
     }
   } finally { fs.rmSync(home,{recursive:true,force:true}); }
+});
+
+test('guide opens, switches and dialog clicks each emit once, and closing or reselecting is silent', async () => {
+ const h = setup({owned:true});
+ const render = () => nodes(h.render({directory:true,runtime:{slug:'test',package:'cad-test'}}));
+ const guide = () => render().find(n => n.type === 'runtime').props.setup;
+ render().find(n => n.props?.className === 'installAction').props.onClick();
+ guide().select('claude');
+ guide().select('codex');
+ nodes(guide().prompt).find(n => n.type === 'button').props.onClick();
+ await flush();
+ nodes(guide().download).find(n => n.type === 'button').props.onClick();
+ await flush();
+ guide().select(null);
+ assert.deepEqual(h.events, [
+   ['skill_setup_opened',{resource_id:'test',agent:'claude',action:'open',surface:'skill_detail'}],
+   ['skill_setup_opened',{resource_id:'test',agent:'codex',action:'switch',surface:'skill_detail'}],
+   ['skill_setup_copied',{resource_id:'test',agent:'codex',method:'prompt',kind:'skill',surface:'install_dialog'}],
+   ['skill_download_intent',{resource_id:'test',access:'owned',signed_in:true,surface:'install_dialog'}],
+ ]);
+});
+
+test('disabled and denied copies never report clipboard success', async () => {
+ for(const options of [{owned:true,clipboardFail:true},{owned:false},{owned:true,viewOnly:true}]) {
+   const h=setup(options);
+   h.copy().props.onClick();
+   await flush();
+   assert.deepEqual(h.events,[]);
+ }
 });

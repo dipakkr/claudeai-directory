@@ -118,3 +118,14 @@ test('every release gets an X source or an explicitly labeled release-specific s
   const future = posts.releaseXLink({ id: 'future-feature', title: 'Reports & analysis', date: '2027-01-01' });
   assert.match(new URL(future.href).searchParams.get('q'), /Reports & analysis since:2026-12-29 until:2027-01-09/);
 });
+
+test('latest shortcuts pick a public model, a numbered Code release and current channel entries', () => {
+  const { LATEST_RELEASES, LAST_RELEASE_DATE } = load('timeline-data.ts');
+  assert.equal(LAST_RELEASE_DATE, CHRONO.at(-1).date);
+  const newest = [...CHRONO].reverse();
+  const [model,code,apps,api] = LATEST_RELEASES.map(r => r.entry);
+  assert.equal(model.id, newest.find(e => e.kind === 'model' && !e.restricted).id);
+  assert.equal(code.id, newest.find(e => e.channel === 'code' && /^Claude Code \d/.test(e.title)).id);
+  assert.equal(apps.id, newest.find(e => e.kind === 'product' && !e.channel).id);
+  assert.equal(api.id, newest.find(e => e.channel === 'api').id);
+});

@@ -260,6 +260,7 @@ function Community({ rows }: { rows?: Row[] }) {
       }>
         {COMMUNITY_LABEL}
       </SectionLabel>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">This community estimate includes offline members. Website signups count registered accounts only.</p>
       {latest && (
         <p title="UTC calendar day" className="mt-1 text-xs leading-5 text-muted-foreground">
           {fmt(latest.signups)} {latest.signups === 1 ? "person" : "people"} signed up on the website {latest.date === new Date().toISOString().slice(0, 10) ? "today" : `on ${shortDate(latest.date)}`}.

@@ -25,7 +25,7 @@ type Props = {
 };
 
 export default function SkillDownloadActions({ runtime, directory = false, slug, name, archive, exampleCount, checkoutCancelled, kind = "skill", includedCount, plannedAmount }: Props) {
-  const { user, config, library, configError, libraryError, loading, viewOnly, refresh } = useCommerce();
+  const { user, config, library, configError, libraryError, loading, viewOnly, refresh, needsReload } = useCommerce();
   const { requireAuth, openSignIn } = useSignIn();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -51,7 +51,7 @@ export default function SkillDownloadActions({ runtime, directory = false, slug,
     : undefined);
   const accessUnknown = !canDownload && Boolean(libraryError || configError);
   function describeAccess() {
-    if (loading) return { label: "Checking access…" };
+    if (loading) return { label: "" };
     if (skill?.access === "premium") return { label: "Included", terms: "With your membership" };
     if (owned) return { label: "Purchased", terms: "In your library" };
     if (free && product?.free_until) {
@@ -80,21 +80,23 @@ export default function SkillDownloadActions({ runtime, directory = false, slug,
   const size = archive.bytes < 1024 * 1024 ? `${Math.ceil(archive.bytes / 1024)} KB` : `${(archive.bytes / 1024 / 1024).toFixed(1)} MB`;
 
   function selectHost(next: SkillHost | null) {
-    if (next) track("skill_setup_opened", { resource_id: slug, agent: next });
+    if (next && next !== host) track("skill_setup_opened", {
+      resource_id: slug, agent: next, action: host ? "switch" : "open", surface: "skill_detail",
+    });
     setHost(next);
     setCopied(false);
     setManualCopy(false);
   }
 
-  async function act() {
+  async function act(surface: "skill_detail" | "install_dialog" = "skill_detail") {
     if (actionDisabled) return;
     if (kind === "skill") track(canDownload ? "skill_download_intent" : "skill_purchase_intent", {
-      resource_id: slug, access: owned ? "owned" : free ? "offer" : "paid", signed_in: Boolean(user),
+      resource_id: slug, surface, access: owned ? "owned" : free ? "offer" : "paid", signed_in: Boolean(user),
     });
     await requireAuth(canDownload ? `download your ${kind}` : `buy this ${kind}`, async () => {
       setBusy(true); setError(""); setDownloaded(false);
       try {
-        if (canDownload) { await downloadSkill(slug); setDownloaded(true); }
+        if (canDownload) { await downloadSkill(slug, surface); setDownloaded(true); }
         else paymentRedirect((await studioRequest<{ url: string }>("/checkout", { kind: "skill", slug })).url);
       } catch (caught) { setError(commerceError(caught)); refresh(); }
       finally { setBusy(false); }
@@ -104,7 +106,7 @@ export default function SkillDownloadActions({ runtime, directory = false, slug,
     if (loading || !canDownload || !user || viewOnly) return;
     try {
       await navigator.clipboard.writeText(prompt);
-      track("skill_setup_copied", { resource_id: slug, agent: host, method: "prompt" });
+      track("skill_setup_copied", { resource_id: slug, agent: host ?? "generic", method: "prompt", surface: host ? "install_dialog" : "skill_detail", kind });
       setCopied(true); setManualCopy(false);
     } catch { setManualCopy(true); }
   }
@@ -119,7 +121,7 @@ export default function SkillDownloadActions({ runtime, directory = false, slug,
       <div className={styles.purchasePrice}>
         {free && !loading && product?.amount != null && product.amount > 0 &&
           <s className={styles.regularPrice}><span className="sr-only">Regular price </span>{money(product.amount, config?.currency)}</s>}
-        <strong>{label}</strong>
+        <strong>{loading ? <span className={styles.pricePlaceholder} aria-hidden="true" /> : label}</strong>
         {free && !loading && <span className={styles.offerBadge}>Limited-time offer</span>}
         {!free && terms && <span>{terms}</span>}
       </div>
@@ -131,7 +133,7 @@ export default function SkillDownloadActions({ runtime, directory = false, slug,
     <div className={styles.downloadActions} data-guided={Boolean(runtime)}>
       {previewOnly ? (
         <a className={styles.downloadPrimary} href="#prompt">View example request <ArrowUpRight size={16} aria-hidden /></a>
-      ) : <button type="button" className={styles.downloadPrimary} disabled={actionDisabled} onClick={() => void act()}>
+      ) : <button type="button" className={styles.downloadPrimary} aria-busy={loading} disabled={actionDisabled} onClick={() => void act()}>
         {canDownload ? <Download size={16} aria-hidden="true"/> : <LockKeyhole size={16} aria-hidden="true"/>}
         {actionLabel()}
       </button>}
@@ -143,13 +145,13 @@ export default function SkillDownloadActions({ runtime, directory = false, slug,
     {!loading && !free && !accessUnknown && (canDownload || canBuy) && <p className={styles.downloadReassurance}>
       {owned ? "Download again from your library." : "Payment unlocks the ZIP in your library."}
     </p>}
-    {(configError || libraryError) ? <p className={styles.purchaseError} role="alert">{libraryError ? "We couldn’t check your purchases." : "Pricing couldn’t be loaded."} <button type="button" onClick={refresh}>Try again</button></p> : !loading && !offer && !owned && !canBuy ? (
+    {(configError || libraryError) ? <p className={styles.purchaseError} role="alert">{needsReload ? libraryError : libraryError ? "We couldn’t check your purchases." : "Pricing couldn’t be loaded."} <button type="button" onClick={refresh}>{needsReload ? "Reload" : "Try again"}</button></p> : !loading && !offer && !owned && !canBuy ? (
       <p className={styles.purchaseNotice}>
         {unlisted && kind === "skill" ? "This skill isn’t available to download yet." : directory && !config?.enabled ? "Checkout is disabled." : "Checkout is not available yet."}{" "}
         <button type="button" onClick={refresh}>Check again</button>
       </p>
     ) : null}
-    {owned && !canDownload && <p className={styles.purchaseNotice}>Your purchase is saved. The download is temporarily unavailable. <button type="button" onClick={refresh}>Try again</button></p>}
+    {owned && !canDownload && <p className={styles.purchaseNotice}>Your purchase is saved. The download is temporarily unavailable. <button type="button" onClick={refresh}>{needsReload ? "Reload" : "Try again"}</button></p>}
     {error && <p className={styles.purchaseError} role="alert">{error}</p>}
     {viewOnly && <p className={styles.purchaseNotice}>Account preview is read-only.</p>}
     <div className={styles.purchaseLinks}>
@@ -166,7 +168,7 @@ export default function SkillDownloadActions({ runtime, directory = false, slug,
       host, select: selectHost, locked: !canDownload,
       download: canDownload ? <>
         <button type="button" disabled={actionDisabled} className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-medium hover:bg-muted disabled:opacity-60"
-          onClick={() => { if (!user) selectHost(null); void act(); }}>
+          onClick={() => { if (!user) selectHost(null); void act("install_dialog"); }}>
           <Download size={15} aria-hidden/>{actionLabel()}
         </button>
         {downloaded && <span role="status">Download started</span>}

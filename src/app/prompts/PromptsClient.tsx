@@ -16,7 +16,7 @@ export default function PromptsClient({
     <ListingPage
       type="prompt"
       builderPreview={directoryLayoutEnabled}
-      title="Prompts"
+      title="Claude prompt library"
       description="Copy-ready prompts for Claude, from code review to cold email."
       items={rankWithinType(initialData.map(promptToItem))}
       searchPlaceholder="Search prompts…"
@@ -30,19 +30,20 @@ export default function PromptsClient({
         />
       }
     >
-      <h2>What are Prompts?</h2>
+      <h2>Study a topic with Claude</h2>
       <p>
-        <strong>AI Prompts</strong> are ready-to-use, copy-paste instructions that help you get better results from Claude.
-        Each prompt is crafted for a specific task so you can skip the trial-and-error and get straight to useful output.
+        Start with <Link href="/prompts/26-explain-like-im-5">Explain Like I’m 5</Link> for a simple explanation.
+        Then use the <Link href="/prompts/27-socratic-tutor">Socratic Tutor</Link> to test your reasoning one question at a time.
+        Turn your notes into a review sheet with the <Link href="/prompts/28-study-guide-creator">Study Guide Creator</Link>.
       </p>
-      <h3>How to use a prompt</h3>
+      <h3>Try this follow-up</h3>
+      <blockquote>
+        Ask me to explain the difference between correlation and causation using an ice cream shop.
+        Wait for my answer. If I miss a hidden variable, give me a hint before you explain it.
+      </blockquote>
       <p>
-        Browse the library above, open a prompt that matches your task, and copy it. Paste it into Claude and replace any
-        placeholder values with your own context. You can also{" "}
-        <Link href="/explore/submit" className="text-foreground underline underline-offset-4 hover:text-primary">
-          share an artifact and the prompt behind it
-        </Link>
-        .
+        Replace the topic and example with your own. If you make something useful, you can{" "}
+        <Link href="/explore/submit">share the artifact and its prompt</Link>.
       </p>
     </ListingPage>
   );

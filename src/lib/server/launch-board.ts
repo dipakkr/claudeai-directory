@@ -29,12 +29,15 @@ export function releaseWeek(project: ShowcaseProject) {
   return time == null ? "" : launchWeekStart(new Date(time));
 }
 
-// Never sort a weekly competition by badge, sponsorship or link upgrade.
+// The weekly competition uses the official queue order for ties. Only
+// non-competition listings use a verified site badge as a tiebreaker.
 function byVotes(a: ShowcaseProject, b: ShowcaseProject) {
   const votes = (p: ShowcaseProject) => p.weekly_upvotes ?? p.upvotes ?? 0;
   const time = (p: ShowcaseProject) => timestamp(p.queued_at, p.listed_at, p.created_at) ?? 0;
+  const badge = (p: ShowcaseProject) => Number(!p.launch_week && p.badge_verified === true);
   return (a.weekly_rank ?? Infinity) - (b.weekly_rank ?? Infinity) ||
-    votes(b) - votes(a) || time(a) - time(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    votes(b) - votes(a) || badge(b) - badge(a) || time(a) - time(b) ||
+    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
 export function uniqueLaunches<T extends ShowcaseProject>(projects: T[]) {

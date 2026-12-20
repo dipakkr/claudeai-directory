@@ -5,6 +5,7 @@ import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import { AHREFS_SNAPSHOT } from "@/lib/domain-rating";
 import { LAUNCH_LINK_PRICE } from "@/lib/launch-options";
@@ -38,14 +39,17 @@ export function LinkUpgradeDialog({ app, entry = false, triggerLabel = "Upgrade 
     config.data.currency === "usd" && config.data.amount === LAUNCH_LINK_PRICE * 100;
   async function checkout() {
     if (readOnly || busy || !available) return;
+    if (entry) track("launch_entry_checkout_requested");
     setBusy(true);
     setError("");
     try {
       const result = await api.post<{ url: string }>(`/sponsors/launch-upgrade/${encodeURIComponent(app.id)}/checkout`);
       const url = new URL(result.url);
       if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com") throw new Error("Invalid checkout URL");
+      if (entry) track("launch_entry_checkout_redirect");
       window.location.assign(url.href);
     } catch (cause) {
+      if (entry) track("launch_entry_checkout_error");
       const detail = cause instanceof ApiError ? (cause.data as { detail?: string })?.detail : null;
       setError(typeof detail === "string" ? detail : "Could not open checkout. Please try again.");
       setBusy(false);
@@ -53,14 +57,18 @@ export function LinkUpgradeDialog({ app, entry = false, triggerLabel = "Upgrade 
   }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={triggerClassName ?? "inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-primary hover:underline"}>
+      <button type="button" aria-haspopup="dialog" onClick={() => {
+        if (entry) track("launch_entry_reviewed");
+        setOpen(true);
+      }} className={triggerClassName ?? "inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-primary hover:underline"}>
         {triggerLabel} <ArrowRight className="h-3.5 w-3.5" />
       </button>
       <DialogContent className="w-[calc(100%-2rem)] max-w-[440px] max-h-[90dvh] overflow-y-auto gap-0 rounded-[8px] p-0 sm:rounded-[8px]">
         <div className="p-5 sm:p-6">
           <DialogHeader className="space-y-2 text-left">
             <DialogTitle className="font-sans text-2xl font-medium leading-tight">{entry ? "Launch without a badge" : "Upgrade your website link"}</DialogTitle>
-            <DialogDescription className="text-sm leading-6">Get a dofollow website link on the launch page for <span className="font-medium text-foreground">{app.title}</span>.</DialogDescription>
+            <DialogDescription className="text-sm leading-6">{entry ? "Schedule " : "Get a dofollow website link on the launch page for "}
+              <span className="font-medium text-foreground">{app.title}</span>{entry ? " without editing your website. Pay once for this launch." : "."}</DialogDescription>
           </DialogHeader>
           <div className="mt-5 grid grid-cols-2 gap-3 rounded-lg border border-border bg-secondary/40 p-4">
             <a href={AHREFS_SNAPSHOT.source} target="_blank" rel="noopener noreferrer" className="group">
@@ -81,7 +89,7 @@ export function LinkUpgradeDialog({ app, entry = false, triggerLabel = "Upgrade 
             <span className="text-sm text-muted-foreground">USD · one-time</span>
           </div>
           <ul className="space-y-2 text-sm">
-            {[entry ? "Join the next Wednesday queue without a badge" : "Your website link changes from nofollow to dofollow", entry ? "Premium dofollow link when your page goes live" : "Your leaderboard position stays the same", "No subscription or ranking advantage"].map((line) => (
+            {[entry ? "Next Wednesday launch after confirmation (00:00 UTC)" : "Your website link changes from nofollow to dofollow", entry ? "Premium dofollow link when your page goes live" : "Your leaderboard position stays the same", "No subscription or ranking advantage"].map((line) => (
               <li key={line} className="flex items-start gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{line}</li>
             ))}
           </ul>
@@ -93,6 +101,7 @@ export function LinkUpgradeDialog({ app, entry = false, triggerLabel = "Upgrade 
             {busy ? <><Loader2 className="h-4 w-4 animate-spin" />Opening checkout...</> : <>Continue to payment · ${LAUNCH_LINK_PRICE} <ArrowRight className="h-4 w-4" /></>}
           </button>
           <p className="mt-3 text-center text-xs text-muted-foreground">Secure checkout with Stripe</p>
+          {entry && <button type="button" disabled={busy} className="mt-1 min-h-10 w-full text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground" onClick={() => setOpen(false)}>Go back to the free badge option</button>}
         </div>
       </DialogContent>
     </Dialog>

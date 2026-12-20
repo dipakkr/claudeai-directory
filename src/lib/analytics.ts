@@ -22,6 +22,7 @@ export type ProductEvent =
   | "skill_offer_sign_in_clicked"
   | "skill_offer_explored"
   | "skill_offer_dismissed"
+  | "skill_action"
   | "skill_download_intent"
   | "skill_purchase_intent"
   | "skill_setup_opened"
@@ -34,10 +35,17 @@ export type ProductEvent =
   | "launch_upvote_gated"
   | "launch_url_entered"
   | "launch_ai_draft_clicked" // "Write with AI" on the launch submit or edit form
-  | "launch_submitted"
+  | "launch_submitted" // Draft saved. Queueing requires a separate confirmation.
+  | "launch_badge_verified"
+  | "launch_entry_reviewed"
+  | "launch_entry_checkout_requested"
+  | "launch_entry_checkout_redirect"
+  | "launch_entry_checkout_error"
   | "user_profile_clicked" // any link to a member profile
   | "community_posted" // a new discussion or a reply
   | "sign_in_prompted" // the sign-in modal opened, with the reason
+  | "release_resource_clicked"
+  | "signup_completed"
   | "signed_in";
 
 export type AnalyticsEvent = InstallEvent | ProductEvent;
@@ -123,4 +131,13 @@ export function clearUser() {
   } catch {
     /* ignore */
   }
+}
+
+type SkillAction = "zip_download_started" | "like_added" | "like_removed" | "bookmark_added" | "bookmark_removed";
+export type ZipSurface = "skill_detail" | "install_dialog" | "library";
+
+/** Public skill IDs only. Never forward a response, account, URL, or clipboard contents. */
+export function trackSkillAction(id: string, action: SkillAction, surface: ZipSurface | "directory") {
+  if (!/^[a-z0-9][a-z0-9._-]{0,159}$/i.test(id)) return;
+  track("skill_action", { resource_type: "skill", resource_id: id, action, surface });
 }

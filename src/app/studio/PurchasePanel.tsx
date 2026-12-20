@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Check, Copy, Download } from "lucide-react";
 import { useSignIn } from "@/components/auth/SignInDialog";
-import { commerceError, downloadSkill, money, paymentRedirect, skillInstallPrompt, studioRequest } from "@/lib/studio-commerce";
+import { track } from "@/lib/analytics";
+import { commerceError, downloadSkill, isSkillPack, money, paymentRedirect, skillInstallPrompt, studioRequest } from "@/lib/studio-commerce";
 import { useCommerce } from "./useCommerce";
 import styles from "./commerce.module.css";
 
@@ -33,7 +34,13 @@ export default function PurchasePanel({ slug }: { slug: string }) {
   async function copyPrompt() {
     if (!skill?.access || !skill.downloadable || viewOnly) return;
     setError(""); setCopied(false); setDownloaded(false);
-    try { await navigator.clipboard.writeText(skillInstallPrompt(slug, skill.name)); setCopied(true); }
+    try {
+      await navigator.clipboard.writeText(skillInstallPrompt(slug, skill.name));
+      if (!isSkillPack(slug)) track("skill_setup_copied", {
+        resource_id: slug, agent: "generic", method: "prompt", surface: "skill_detail", kind: "skill",
+      });
+      setCopied(true);
+    }
     catch { setError("The install prompt couldn’t be copied. Please try again."); }
   }
   const feedback = <>{error && <p className={styles.error} role="alert">{error}</p>}{downloaded && <p className={styles.note} role="status">Your ZIP download has started.</p>}{copied && <p className={styles.note} role="status">Install prompt copied. Use it with your downloaded ZIP.</p>}</>;

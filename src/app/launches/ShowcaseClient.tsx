@@ -7,9 +7,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import WeeklyBoard from "./WeeklyBoard";
+import LaunchReach from "./LaunchReach";
 import styles from "./weekly.module.css";
-import { formatLaunchWeek, type LaunchSummary } from "@/lib/launch-weeks";
-import type { RankedProject } from "@/lib/server/launch-board";
+import { formatLaunchWeek, launchFeedGroups, previousLaunchWeek, type LaunchSummary } from "@/lib/launch-weeks";
 import { LaunchListRow } from "@/components/launches/LaunchListRow";
 import { LaunchVoteButton } from "@/components/launches/LaunchVoteButton";
 import {
@@ -148,16 +148,13 @@ export default function ShowcaseClient({
   const current = board && board.selected === board.current;
   const filters = firstPage?.filters ?? [];
   const topics = firstPage?.topics ?? [];
-  // One week can span several pages. Append its rows under the same heading.
-  const groups = new Map<string, RankedProject[]>();
-  for (const page of data?.pages ?? []) {
-    for (const project of page.items) {
-      const key = project.releaseWeek ?? "";
-      const group = groups.get(key);
-      if (group) group.push(project);
-      else groups.set(key, [project]);
-    }
-  }
+  const currentWeek = board?.current ?? summary.current_week;
+  const lastWeek = previousLaunchWeek(currentWeek);
+  const hasFilters = Boolean(query.trim() || activeFilter !== "all" || topic);
+  const isFullFeed = week === "all" && !hasFilters;
+  // Scroll through all weeks, merging cursor pages without repeating headings.
+  const groups = launchFeedGroups((data?.pages ?? []).flatMap(page => page.items), currentWeek,
+    data?.pages[0]?.weekCounts, builderPreview && isFullFeed);
   const rankingChanged = isFetchNextPageError && error instanceof ApiError && error.status === 409;
   const sentinel = useRef<HTMLDivElement>(null);
 
@@ -170,7 +167,6 @@ export default function ShowcaseClient({
     return () => observer.disconnect();
   }, [hasNextPage, isFetching, isFetchNextPageError, fetchNextPage]);
 
-  const hasFilters = Boolean(query.trim() || activeFilter !== "all" || topic);
   const total = query.trim() === search ? data?.pages[0]?.total : undefined;
   const clearFilters = () => {
     setSelection({ ...selection, search: "", filter: "all", topic: "" });
@@ -185,7 +181,7 @@ export default function ShowcaseClient({
   const listing = (
     <main data-index="launches" className={builderPreview ? `${indexStyles.index} ${styles.discovery}` : "mx-auto grid w-full max-w-[1180px] flex-1 gap-10 px-4 pb-16 pt-10 md:px-8 md:pt-14 lg:grid-cols-[minmax(0,1fr)_272px] lg:gap-12"}>
       <div className="min-w-0">
-        <section className={styles.header}>
+        {!builderPreview && <section className={styles.header}>
           <WeeklyBoard board={board} summary={summary} hasHero={builderPreview} weekHref={weekHref} />
 
           <div className={`${indexStyles.toolbar} ${styles.toolbar}`} role="group" aria-label="Filter launches">
@@ -235,31 +231,39 @@ export default function ShowcaseClient({
               <button type="button" onClick={clearFilters}><X size={14} aria-hidden /> Clear filters</button>
             </div>
           )}
-        </section>
+        </section>}
 
-        <section aria-label="Launch listings" aria-busy={isFetching}>
+        <section id={builderPreview ? "leaderboard" : undefined} tabIndex={builderPreview ? -1 : undefined}
+          className={builderPreview ? styles.feed : undefined} aria-label="Launch listings" aria-busy={isFetching}>
+          {builderPreview && !isFullFeed && <div className={styles.feedSelection}>
+            <span>{hasFilters ? "Filtered launches" : "Selected week"}</span>
+            <Link href="/launches#leaderboard" prefetch={false}>View all launches</Link>
+          </div>}
           {groups.size > 0 ? Array.from(groups, ([releaseWeek, projects]) => {
             const count = firstPage?.weekCounts?.[releaseWeek] ?? projects.length;
-            const heading = releaseWeek === (board?.current ?? summary.current_week)
-              ? "This Week Launches"
+            const heading = releaseWeek === currentWeek
+              ? builderPreview ? "This week" : "This Week Launches"
+              : builderPreview && releaseWeek === lastWeek ? "Last week"
               : releaseWeek ? formatLaunchWeek(releaseWeek) : "Earlier launches";
+            const recent = builderPreview && (releaseWeek === currentWeek || releaseWeek === lastWeek);
             return (
               <section key={releaseWeek} className={styles.week} aria-label={heading}>
-                <div className={styles.weekHeading}>
+                <div className={`${styles.weekHeading} ${builderPreview ? styles.feedWeekHeading : ""}`}>
                   <CalendarDays size={17} aria-hidden />
                   <h2>
-                    {releaseWeek && releaseWeek !== board?.selected ? (
+                    {!builderPreview && releaseWeek && releaseWeek !== board?.selected ? (
                       <Link href={weekHref(releaseWeek)} prefetch={false}>{heading} <ArrowUpRight size={15} aria-hidden /></Link>
-                    ) : heading}
+                    ) : <>{heading}{recent && <small>{formatLaunchWeek(releaseWeek)}</small>}</>}
                   </h2>
                   <span>{count} {count === 1 ? "launch" : "launches"}</span>
                 </div>
-                {projects.some(project => !project.launch_week) && <p className={styles.archiveNote}>Listings outside the weekly competition are ordered by upvotes, with earlier listings first on a tie.</p>}
-                <ol className={builderPreview ? indexStyles.list : undefined}>
+                {projects.length === 0 && <p className={styles.emptyWeek}>No launches {releaseWeek === currentWeek ? "yet this week" : "last week"}.</p>}
+                {projects.some(project => !project.launch_week) && <p className={styles.archiveNote}>Outside the weekly competition, more upvotes rank higher. Ties favor verified badges, then earlier listings.</p>}
+                {projects.length > 0 && <ol className={builderPreview ? indexStyles.list : undefined}>
                   {projects.map((project, index) => (
                     <LaunchRow key={project.id} project={project} rank={project.boardRank ?? index + 1} compact={builderPreview} />
                   ))}
-                </ol>
+                </ol>}
               </section>
             );
           }) : isPending ? (
@@ -312,7 +316,7 @@ export default function ShowcaseClient({
           )}
         </section>
       </div>
-      {builderPreview ? <LaunchPreparation /> : <LaunchSidebar />}
+      {builderPreview ? <div className={styles.launchAside}><LaunchReach /><LaunchPreparation /></div> : <LaunchSidebar />}
     </main>
   );
 

@@ -8,14 +8,15 @@ import { Suspense } from "react";
 import SubmitLaunchClient from "./SubmitLaunchClient";
 import { LaunchGuide } from "./LaunchGuide";
 import { BreadcrumbSchema } from "@/components/seo/JsonLd";
+import { LAUNCH_LINK_PRICE } from "@/lib/launch-options";
 import { shareImage, listingRobots } from "@/lib/seo";
 
-const TITLE = "Launch Your AI App or MCP Server for Free";
+const TITLE = "Launch Your App on Claude AI Directory";
 const DESCRIPTION =
-  "Launch your Claude app, MCP server, skill or agent on Wednesday with a verified badge or a one-time $29 payment. Get feedback and compete for one of three permanent dofollow links each week.";
+  `Join the Wednesday launch for free with a verified badge, or pay $${LAUNCH_LINK_PRICE} once to launch without a badge. Both options enter the same weekly vote.`;
 
 const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/launches/submit" },
   openGraph: { images: [shareImage("/launches/submit", TITLE)], title: TITLE, description: DESCRIPTION, url: "/launches/submit" },

@@ -149,6 +149,7 @@ export default function DirectoryHome() {
         <div className={styles.shortcuts}>
           <a href="#home-designs"><PanelsTopLeft size={15} aria-hidden />Design systems</a>
           <a href="#home-servers"><Server size={15} aria-hidden />MCP servers</a>
+          <Link href="/prompts" prefetch={false}><Notebook size={15} aria-hidden />Prompts</Link>
           <a href="#home-connectors"><Plug size={15} aria-hidden />Connectors</a>
         </div>
       </nav>

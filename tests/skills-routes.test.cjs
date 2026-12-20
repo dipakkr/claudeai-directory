@@ -3,7 +3,16 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const base = process.env.SKILLS_TEST_URL;
-const catalog = require('../src/data/studio/edition-catalog.json').skills;
+const ts = require('typescript');
+const visibility = {};
+const source = fs.readFileSync('src/data/catalog-visibility.ts', 'utf8');
+new Function('exports', ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS },
+}).outputText)(visibility);
+const available = new Set(require('../src/data/studio/media.json').assets.map(asset => asset.id));
+const catalog = require('../src/data/studio/edition-catalog.json').skills.filter(skill =>
+  !visibility.hiddenSkillSlugs.has(skill.slug) && skill.assets.every(id => available.has(id))
+);
 const run = (name, fn) => test(name, { skip: !base }, fn);
 const get = (path, options = {}) => fetch(new URL(path, base), { ...options, signal: AbortSignal.timeout(20000) });
 

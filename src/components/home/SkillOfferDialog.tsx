@@ -1,32 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Gift, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSignIn } from "@/components/auth/SignInDialog";
 import { useAuth } from "@/lib/auth";
 import { activeSkillOffer, offerDeadline, usePublicPrices } from "@/app/studio/useSkillPrices";
+import { offerEvent } from "@/lib/member-attribution";
 import { track } from "@/lib/analytics";
 import styles from "./skill-offer.module.css";
 
 const seen = new Set<string>();
 
-export default function SkillOfferDialog() {
+export default function SkillOfferDialog({ manual = false }: { manual?: boolean }) {
   const offer = activeSkillOffer(usePublicPrices());
   const { isAuthenticated, isLoading, viewOnly, viewExpired } = useAuth();
   if (!offer || isLoading || viewOnly || viewExpired) return null;
-  return <Offer key={offer.end} {...offer} signedIn={isAuthenticated} />;
+  return <Offer manual={manual} key={offer.end} {...offer} signedIn={isAuthenticated} />;
 }
 
-function Offer({ end, all, signedIn }: { end: number; all: boolean; signedIn: boolean }) {
+function Offer({ end, all, signedIn, manual }: { manual: boolean; end: number; all: boolean; signedIn: boolean }) {
   const { requireAuth } = useSignIn();
   const router = useRouter();
   const [remaining, setRemaining] = useState(0);
+  const flow = useRef<string | undefined>(undefined);
   const open = remaining > 0;
 
   function explore() {
     if (Date.now() < end) track("skill_offer_explored", { offer_end: end });
+    if (manual) {
+      document.getElementById("collection")?.scrollIntoView({ block: "start" });
+      return;
+    }
     router.push("/skills");
   }
 
@@ -34,11 +40,13 @@ function Offer({ end, all, signedIn }: { end: number; all: boolean; signedIn: bo
     setRemaining(0);
     if (Date.now() >= end) return;
     if (signedIn) return explore();
+    offerEvent("claim", flow.current);
     track("skill_offer_sign_in_clicked", { offer_end: end });
-    void requireAuth("claim free skill downloads", explore, { afterOnboarding: true });
+    void requireAuth("claim free skill downloads", explore, { afterOnboarding: true, offerFlow: flow.current });
   }
 
   useEffect(() => {
+    if (manual) return;
     const key = `cad:skill-offer:${end}`;
     const show = window.setTimeout(() => {
       if (seen.has(key) || document.hidden || document.activeElement !== document.body ||
@@ -51,10 +59,11 @@ function Offer({ end, all, signedIn }: { end: number; all: boolean; signedIn: bo
       } catch { /* Fall back to once per page session. */ }
       seen.add(key);
       setRemaining(seconds);
+      if (!signedIn) flow.current = offerEvent("view");
       track("skill_offer_viewed", { offer_end: end });
     }, 5000);
     return () => window.clearTimeout(show);
-  }, [end]);
+  }, [end, signedIn, manual]);
   useEffect(() => {
     if (!open) return;
     const tick = () => setRemaining(Math.max(0, Math.ceil((end - Date.now()) / 1000)));
@@ -70,6 +79,19 @@ function Offer({ end, all, signedIn }: { end: number; all: boolean; signedIn: bo
   return <Dialog.Root open={open} onOpenChange={next => {
     if (!next) { setRemaining(0); track("skill_offer_dismissed", { offer_end: end }); }
   }}>
+    {manual && <Dialog.Trigger asChild>
+      <button type="button" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-4 text-sm font-medium text-foreground hover:bg-primary/20"
+        onClick={() => {
+          const seconds = Math.ceil((end - Date.now()) / 1000);
+          if (seconds <= 0) return;
+          setRemaining(seconds);
+          if (!signedIn) flow.current = offerEvent("view");
+          track("skill_offer_viewed", { offer_end: end, source: "skills" });
+        }}>
+        <Gift size={16} className="text-primary" aria-hidden />
+        {signedIn ? "Explore free skills" : "Claim free skills"} <ArrowRight size={15} aria-hidden />
+      </button>
+    </Dialog.Trigger>}
     <Dialog.Portal>
       <Dialog.Overlay className={styles.shade}/>
       <Dialog.Content className={styles.offer}>
@@ -80,10 +102,11 @@ function Offer({ end, all, signedIn }: { end: number; all: boolean; signedIn: bo
         <Dialog.Title className={styles.title}>Free agent skills</Dialog.Title>
         <Dialog.Description className={styles.terms}>
           {signedIn ? "Download" : "Sign in to download"} {all ? "any individual skill" : "eligible skills"} for free.<br/>
+          {manual && signedIn && <>Open a free skill and choose Download ZIP.<br/></>}
           Ends <time dateTime={new Date(end).toISOString()}>{offerDeadline(end)}</time>.
         </Dialog.Description>
         <button type="button" className={styles.explore} onClick={claim}>
-          {signedIn ? "Explore skills" : "Sign in to claim"} <ArrowRight size={19} aria-hidden/>
+          {signedIn ? (manual ? "Choose a skill" : "Explore skills") : "Sign in to claim"} <ArrowRight size={19} aria-hidden/>
         </button>
         <p className={styles.fine}>Packs and subscriptions are separate.</p>
         <svg className={styles.stars} aria-hidden="true" viewBox="0 0 720 440" preserveAspectRatio="none">

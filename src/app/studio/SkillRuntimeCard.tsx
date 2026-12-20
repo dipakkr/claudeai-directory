@@ -25,7 +25,13 @@ export default function SkillRuntimeCard({ skill, compact = false, previewOnly =
   const selected = setup ? setup.host : localHost;
   const guide = selected ? skillHosts[selected] : null;
   const panelId = `install-guide-${skill.slug}`;
-  const toggle = setup?.select ?? setLocalHost;
+  function toggle(next: SkillHost | null) {
+    if (setup) return setup.select(next);
+    if (next && next !== localHost) track("skill_setup_opened", {
+      resource_id: skill.slug, agent: next, action: localHost ? "switch" : "open", surface: "standalone_guide",
+    });
+    setLocalHost(next);
+  }
 
   return <section className={`${styles.compatibility} ${compact ? styles.compact : ""}`} aria-label="Compatibility and tools">
     <div className={styles.card}>
@@ -75,7 +81,7 @@ export default function SkillRuntimeCard({ skill, compact = false, previewOnly =
           <h3 className="font-sans font-semibold">2. Paste this into {guide.name}</h3>
           <p className="text-muted-foreground">Open your project and use a chat with local file access.</p>
           {setup.prompt}
-          {setup.command && <TerminalCommand key={selected} command={setup.command} slug={skill.slug} agent={guide.name} />}
+          {setup.command && selected && <TerminalCommand key={selected} command={setup.command} slug={skill.slug} agent={selected} />}
         </section>}
         <details open={!setup?.prompt} className="min-w-0 text-sm">
           <summary className="cursor-pointer font-medium">{setup?.prompt ? "Install manually" : "2. Place the skill in your project"}</summary>
@@ -107,12 +113,12 @@ export default function SkillRuntimeCard({ skill, compact = false, previewOnly =
   </section>;
 }
 
-function TerminalCommand({ command, slug, agent }: { command: string; slug: string; agent: string }) {
+function TerminalCommand({ command, slug, agent }: { command: string; slug: string; agent: SkillHost }) {
   const [feedback, setFeedback] = useState("");
   async function copy() {
     try {
       await navigator.clipboard.writeText(command);
-      track("skill_setup_copied", { resource_id: slug, agent, method: "terminal" });
+      track("skill_setup_copied", { resource_id: slug, agent, method: "terminal", surface: "install_dialog", kind: "skill" });
       setFeedback("Copied");
     } catch { setFeedback("Select the command to copy it manually."); }
   }

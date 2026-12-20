@@ -14,7 +14,7 @@ const STEPS = [
 
 export const LAUNCH_FAQ = [
   { q: "What can I launch?", a: "Share an app, MCP server, skill, agent, plugin or workflow built with or for Claude." },
-  { q: "Is it free to launch?", a: "Verify our linked badge on your website to join free. Without a badge, pay $29 once per launch, including a premium dofollow link." },
+  { q: "Is it free to launch?", a: `Verify a linked badge on your site to launch for free. To launch without changing your site, pay $${LAUNCH_LINK_PRICE} once per app. Both options enter the same weekly vote.` },
   { q: "Can I edit my listing?", a: "Open Submissions in your dashboard to change your listing and check your launch date. The website address stays fixed." },
   { q: "How do I earn a badge?", a: "The three apps with the most votes each week earn a Built with Claude badge. Earlier submissions win ties. Find your badge in Submissions after voting closes on Wednesday at 00:00 UTC." },
   { q: "Do I get a dofollow link?", a: `Paid launches include the link at publication. The top three earn a permanent dofollow link for free. Other free listings can upgrade their nofollow link for a one-time fee of $${LAUNCH_LINK_PRICE} after weekly results are final.` },

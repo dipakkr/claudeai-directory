@@ -213,6 +213,29 @@ test('ranking is weekly, ties go to earlier entries, and private or previous lis
   ]);
 });
 
+test('the launch list breaks equal votes by verified site badge, then time, before filtering', () => {
+  const [a, b, c, d, e] = catalogue();
+  const listed = day => new Date(Date.parse(weeksAgo(1)) + day * 86400000).toISOString();
+  const projects = [
+    { ...a, upvotes: 2, admin_verified: true, paid_listing: true, featured: true, listed_at: listed(0) },
+    { ...b, upvotes: 2, badge_verified: true, listed_at: listed(2) },
+    { ...c, upvotes: 2, badge_verified: true, listed_at: listed(1) },
+    { ...d, upvotes: 3, badge_verified: false, listed_at: listed(3) },
+    { ...e, upvotes: 1, badge_verified: true, listed_at: listed(0) },
+  ];
+  const criteria = launchCatalogueFilters({ week: 'all' });
+  const page = launchCataloguePage(projects, criteria);
+  assert.deepEqual(Array.from(page.items, p => p.id), [d.id, c.id, b.id, a.id, e.id]);
+  assert.equal(launchCataloguePage(projects, { ...criteria, search: a.title }).items[0].boardRank, 4);
+  assert.deepEqual(Array.from(topLaunches(projects).apps, p => p.id), [d.id, c.id, b.id]);
+});
+
+test('official weekly ties retain queue order regardless of badge verification', () => {
+  const early = entry(1, { badge_verified: false });
+  const late = entry(2, { badge_verified: true, queued_at: '2026-12-08T10:00:00Z' });
+  assert.deepEqual(Array.from(launchBoard([late, early], 'current', current).rows, p => p.id), [early.id, late.id]);
+});
+
 test('legacy listings use UTC publication weeks without awarding retroactive wins', () => {
   const [a, b, c] = catalogue();
   const projects = [
@@ -259,4 +282,29 @@ test('past positions are frozen and filtering never awards new podium places', (
   assert.equal(page.items[0].weekly_winner, false);
   assert.equal(launchCataloguePage(closed, launchCatalogueFilters({ week: 'all' })).items[1].boardRank, 4);
   assert.equal(launchBoard(closed, current, '2026-12-16').rows[0].id, 'launch-1');
+});
+
+
+test('scroll feed groups loaded cursor pages in descending weeks without repeating headings', () => {
+  const { launchFeedGroups } = load('src/lib/launch-weeks.ts');
+  const current = '2026-12-16', last = '2026-12-09', older = '2026-12-02';
+  const groups = launchFeedGroups([{ id: 'a', releaseWeek: current }, { id: 'b', releaseWeek: current }, { id: 'c', releaseWeek: last }, { id: 'd', releaseWeek: '' }, { id: 'e', releaseWeek: older }], current, { [current]: 2, [last]: 1, [older]: 1 }, true);
+  assert.deepEqual([...groups.keys()], [current, last, older, '']);
+  assert.deepEqual(Array.from(groups.get(current), item => item.id), ['a', 'b']);
+});
+
+test('the last calendar week is not the latest populated week; omit unconfirmed empty sections', () => {
+  const { launchFeedGroups, previousLaunchWeek } = load('src/lib/launch-weeks.ts');
+  const current = '2026-12-16', last = '2026-12-09', older = '2026-12-02';
+  assert.equal(previousLaunchWeek(current), last);
+  assert.equal(previousLaunchWeek('2027-01-06'), '2026-12-30');
+  const archive = [{ id: 'old', releaseWeek: older }];
+  const groups = launchFeedGroups(archive, current, { [older]: 1 }, true);
+  assert.deepEqual([...groups.keys()], [current, last, older]);
+  assert.equal(groups.get(current).length, 0);
+  assert.equal(groups.get(last).length, 0);
+  assert.deepEqual([...launchFeedGroups(archive, current, undefined, true).keys()], [older]);
+  assert.deepEqual([...launchFeedGroups(archive, current, { [older]: 1 }, false).keys()], [older]);
+  const partial = launchFeedGroups([{ id: 'a', releaseWeek: current }], current, { [current]: 2 }, true);
+  assert.deepEqual([...partial.keys()], [current]);
 });

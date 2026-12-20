@@ -2,12 +2,12 @@ import ResourceFrame from "@/components/directory/ResourceFrame";
 import type { Metadata } from "next";
 import { shareImage } from "@/lib/seo";
 
-const TITLE = "Submit to Claude Directory";
+const TITLE = "Submit a Claude Skill, MCP Server or Agent";
 const DESCRIPTION =
-  "Submit your Claude Skill, MCP server or Agent to Claude Directory. Paste a GitHub URL, check the details we detect, and get listed free with a working install command.";
+  "List a skill, MCP server or agent for free. Share a GitHub repository, check the detected details and submit for review. Apps have a separate weekly launch.";
 
 export const metadata: Metadata = {
-  title: TITLE,
+  title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: "/submit" },
   twitter: { card: "summary_large_image", title: TITLE, images: [shareImage("/submit", TITLE).url] },

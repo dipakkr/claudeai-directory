@@ -21,7 +21,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm text-muted-foreground mb-10">
-            Last updated: October 31, 2026
+            Last updated: December 20, 2026
           </p>
 
           <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-muted-foreground">
@@ -68,7 +68,9 @@ export default function PrivacyPage() {
               <ul className="space-y-1">
                 <li>
                   Usage data such as pages visited, time spent, and referral
-                  sources
+                  sources. We group referrals by source and record the first signed-in page of the UTC day.
+                  We also measure which landing pages and sign-in prompts lead to new accounts.
+                  Signup attribution and popup interaction records expire after 35 days.
                 </li>
                 <li>
                   Device and browser information

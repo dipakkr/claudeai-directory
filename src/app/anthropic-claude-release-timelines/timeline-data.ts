@@ -1879,6 +1879,7 @@ export const ENTRIES: TimelineEntry[] = [
     kind: "product",
     channel: "code",
     description: "Ghostty and kitty can show image thumbnails in transcripts. Ctrl+X followed by D declines a blocked prompt and continues the session.",
+    related: { href: "/claude-code-commands", label: "Look up Claude Code commands" },
     sourceUrl: "https://code.claude.com/docs/en/changelog",
     sourceLabel: "Claude Code changelog · Claude Code 2.1.353",
   },
@@ -1888,6 +1889,7 @@ export const ENTRIES: TimelineEntry[] = [
     date: "2026-12-18",
     kind: "product",
     description: "Claude can send and receive files through supported apps. The capability is now generally available.",
+    related: { href: "/connectors", label: "Explore connectors" },
     sourceUrl: "https://claude.com/changelog/files-now-work-with-connectors",
     sourceLabel: "Claude changelog · Connectors can transfer files",
   },
@@ -1898,6 +1900,7 @@ export const ENTRIES: TimelineEntry[] = [
     kind: "product",
     channel: "api",
     description: "The Messages API beta lets remote MCP tools return images to Claude.",
+    related: { href: "/mcp", label: "Browse MCP servers" },
     sourceUrl: "https://claude.com/changelog/mcp-tool-images-on-the-messages-api",
     sourceLabel: "Claude changelog · MCP tools can return images",
   },
@@ -1907,6 +1910,7 @@ export const ENTRIES: TimelineEntry[] = [
     date: "2026-12-18",
     kind: "product",
     description: "Pro, Max and Ultra users can now discover skills alongside tools from connected MCP servers by default.",
+    related: { href: "/skills", label: "Find a skill" },
     sourceUrl: "https://claude.com/changelog/skills-from-mcp-servers-are-generally-available",
     sourceLabel: "Claude changelog · MCP servers can provide skills",
   },
@@ -2053,3 +2057,15 @@ function computeStats() {
 export const STATS = computeStats();
 
 export const names = (list: TimelineEntry[]) => list.map((e) => e.title.replace(/^Claude /, "")).join(" + ");
+
+/** Derived from dated, reviewed records. Restricted previews never replace a public model. */
+const newest = [...CHRONO].reverse();
+export const LATEST_RELEASES = [
+  { label: "Model", entry: PUBLIC_MODELS.at(-1) },
+  { label: "Claude Code", entry: newest.find(e => e.channel === "code" && /^Claude Code \d/.test(e.title)) },
+  { label: "Apps", entry: newest.find(e => e.kind === "product" && !e.channel) },
+  { label: "API & SDKs", entry: newest.find(e => e.channel === "api") },
+];
+export const LAST_RELEASE_DATE = newest[0].date;
+// Also update this date for substantive edits to the timeline itself.
+export const TIMELINE_MODIFIED = LAST_RELEASE_DATE > "2026-12-20" ? LAST_RELEASE_DATE : "2026-12-20";

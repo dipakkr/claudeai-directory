@@ -4,11 +4,11 @@ import styles from "./timeline.module.css";
 import ReleaseChart from "./ReleaseChart";
 import { ldJson } from "@/lib/jsonld";
 import type { Metadata } from "next";
-import Link from "next/link";
+
 import { ArrowDownRight, ArrowUpRight, Braces, Flag, Newspaper, Orbit, PanelsTopLeft, Share2, SquareTerminal } from "lucide-react";
 
 import PageBreadcrumb from "@/components/layout/PageBreadcrumb";
-import { CopyLinkButton, FilterBar, ResourceToggle, TimelineActions } from "./TimelineClient";
+import { ReleaseLink, CopyLinkButton, FilterBar, ResourceToggle, TimelineActions } from "./TimelineClient";
 import XPostPreview from "./XPostPreview";
 import { RELEASE_POSTS, releaseXLink } from "./release-posts";
 import {
@@ -21,6 +21,9 @@ import {
   GROUPS,
   GROUP_LABELS,
   LAST_UPDATED,
+  LATEST_RELEASES,
+  LAST_RELEASE_DATE,
+  TIMELINE_MODIFIED,
   PAGE_PATH,
   STATS,
   formatDate,
@@ -33,14 +36,14 @@ import {
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 const PAGE_URL = `${SITE_URL}${PAGE_PATH}`;
 
-const TITLE = "Claude Release Timeline: Models, Apps, API & Claude Code";
-const DESCRIPTION = `Every Claude model from Claude 1 (March 2023) to ${STATS.last.title}, plus the latest Claude app, API, SDK, Claude Code and ecosystem updates. ${STATS.models} models, exact dates, official sources.`;
+const TITLE = "Claude Release Timeline and Claude Code Release Dates";
+const DESCRIPTION = `Claude launched on March 14, 2023. Track Claude model and Claude Code release dates, app updates and API changes through ${formatDate(LAST_RELEASE_DATE)}, with official sources.`;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: PAGE_PATH },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_PATH, type: "article" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_PATH, type: "article", modifiedTime: TIMELINE_MODIFIED },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [`${PAGE_PATH}/opengraph-image`] },
 };
 
@@ -170,6 +173,11 @@ function Sidebar() {
 function Entry({ e }: { e: TimelineEntry }) {
   const url = `${PAGE_URL}#${e.id}`;
   const gap = GAP_BEFORE[e.id];
+  const related = e.related ?? (e.id === LATEST_RELEASES[0].entry?.id
+    ? { href: "/llm-api-pricing", label: "Compare API prices" }
+    : e.id === LATEST_RELEASES[1].entry?.id
+      ? { href: "/claude-code-commands", label: "Look up Claude Code commands" }
+      : undefined);
   const post = RELEASE_POSTS[e.id];
   const xLink = releaseXLink(e);
   const type = e.channel ?? e.kind;
@@ -203,7 +211,7 @@ function Entry({ e }: { e: TimelineEntry }) {
               aria-label={`${xLink.label} for ${e.title}`} title={xLink.description}>
               {xLink.label} <ArrowUpRight size={13} aria-hidden />
             </a>
-            {e.related && <Link href={e.related.href}>{e.related.label}</Link>}
+            {related && <ReleaseLink entryId={e.id} href={related.href}>{related.label}</ReleaseLink>}
             <CopyLinkButton url={url} compact />
             <a href={shareX(entryShareText(e), url)} target="_blank" rel="noopener noreferrer" aria-label={`Share ${e.title} on X`} title="Share on X">
               <Share2 size={13} aria-hidden />
@@ -224,10 +232,10 @@ function jsonLd() {
       name: "Claude release timeline",
       description: DESCRIPTION,
       url: PAGE_URL,
-      dateModified: LAST_UPDATED,
+      dateModified: TIMELINE_MODIFIED,
       numberOfItems: ENTRIES.length,
-      itemListOrder: "https://schema.org/ItemListOrderAscending",
-      itemListElement: CHRONO.map((e, i) => ({
+      itemListOrder: "https://schema.org/ItemListOrderDescending",
+      itemListElement: NEWEST.map((e, i) => ({
         "@type": "ListItem",
         position: i + 1,
         url: `${PAGE_URL}#${e.id}`,
@@ -253,6 +261,14 @@ function jsonLd() {
 }
 
 
+function Milestone({ id }: { id: string }) {
+  const entry = ENTRIES.find(item => item.id === id);
+  if (!entry) return null;
+  return <a href={`#${entry.id}`} className="text-foreground underline decoration-current/40 underline-offset-4 hover:text-primary">
+    <time dateTime={entry.date}>{formatDate(entry.date, { month: "long", day: "numeric", year: "numeric" })}</time>
+  </a>;
+}
+
 export default function TimelinePage() {
   const citation = `Claude AI Directory, "Claude Release Timeline", updated ${formatDate(LAST_UPDATED, { month: "long", day: "numeric", year: "numeric" })}. ${PAGE_URL}`;
   const options = tabs.map(([value, label]) => ({
@@ -268,13 +284,28 @@ export default function TimelinePage() {
         <header className={styles.hero}>
           <div>
             <h1><span>Claude</span> release timeline</h1>
-            <p>Track Claude models, apps, Claude Code and API updates since {formatDate(STATS.first.date, {month: "long", year: "numeric"})}.</p>
+            <dl className={styles.dates}>
+              <div><dt>First Claude release</dt><dd><Milestone id="claude-1" /></dd></div>
+              <div><dt>Claude Code research preview</dt><dd><Milestone id="claude-code-preview" /></dd></div>
+              <div><dt>Claude Code general availability</dt><dd><Milestone id="claude-code-ga" /></dd></div>
+            </dl>
             <div className={styles.meta}>
-              <span>Updated <time dateTime={LAST_UPDATED}>{formatDate(LAST_UPDATED)}</time></span>
+              <span>Reviewed <time dateTime={LAST_UPDATED}>{formatDate(LAST_UPDATED)}</time></span>
+              <a href="#release-history">Model chart</a>
               <TimelineActions stats={<Statistics />} sharing={<ShareBar />} />
             </div>
           </div>
-          <div className={styles.chart}><ReleaseChart /></div>
+          <nav className={styles.latest} aria-label="Latest releases by category">
+            <h2>Latest Claude releases</h2>
+            {LATEST_RELEASES.map(({label, entry}) => entry && (
+              <a href={`#${entry.id}`} key={label}>
+                <span>{label}</span>
+                <strong>{entry.shortTitle ?? entry.title}</strong>
+                <time dateTime={entry.date}>{formatDate(entry.date, { month: "short", day: "numeric" })}</time>
+                <ArrowDownRight size={14} aria-hidden />
+              </a>
+            ))}
+          </nav>
         </header>
 
         <FilterBar targetId="timeline" options={options} families={familyOptions} years={YEARS} />
@@ -292,6 +323,7 @@ export default function TimelinePage() {
           <Sidebar />
         </div>
         <footer className={styles.footer}>
+          <section id="release-history" aria-label="Model release history" className={styles.chart}><ReleaseChart /></section>
           <h2>About this timeline</h2>
           <p>Dates follow official announcements and changelogs. <a href="#x-posts">{xCount} releases have a matching post on X</a>. Other releases link to a search for the announcement. Claude AI Directory is an independent community site.</p>
           <div className={styles.actions}>

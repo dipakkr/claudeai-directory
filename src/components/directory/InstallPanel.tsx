@@ -46,12 +46,15 @@ function CommandRow({
   resourceId: string;
 }) {
   return (
-    <div className="flex items-start gap-2">
+    <div className={kind === "plugin"
+      ? "flex items-center gap-3 rounded-lg bg-[var(--cad-code)] px-3 py-2.5"
+      : "flex items-start gap-2"}>
       <div className="min-w-0 flex-1">
-        {/* Wrapped so a long install line is readable before it is pasted. */}
-        <CodeBlock wrap>{command}</CodeBlock>
+        {kind === "plugin"
+          ? <pre className="whitespace-pre-wrap break-all font-mono text-[13px] leading-6"><code>{command}</code></pre>
+          : <CodeBlock wrap>{command}</CodeBlock>}
       </div>
-      <div className="pt-3">
+      <div className={kind === "plugin" ? "shrink-0" : "pt-3"}>
         <CopyButton
           text={command}
           event={event}
@@ -117,7 +120,12 @@ export function InstallActions({
         ) : (
           <button
             type="button"
-            onClick={onInstall}
+            onClick={() => {
+              if (kind === "skill") track("skill_setup_opened", {
+                resource_id: resourceId, agent: "generic", action: "open", surface: "directory",
+              });
+              onInstall();
+            }}
             className="inline-flex h-9 cursor-pointer items-center rounded-lg cad-primary-action px-3.5 text-[13.5px] font-medium"
           >
             How to install
@@ -169,8 +177,9 @@ export function InstallPanel({
       {!bare && <SectionLabel>Install</SectionLabel>}
 
       {resolution.method === "plugin_marketplace" && (
-        <div className="space-y-3">
-          <Step title="Run in your terminal">
+        <div className="space-y-5">
+          <div>
+            <h3 className="mb-2.5 text-sm font-medium">Run in your terminal</h3>
             <CommandRow
               command={resolution.terminalCommand}
               event="install_command_copied"
@@ -186,13 +195,13 @@ export function InstallPanel({
               )}{" "}
               Start a new Claude Code session to use it.
             </p>
-          </Step>
-          <details className="group rounded-xl border border-border bg-card/40 p-4 [&_summary::-webkit-details-marker]:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between text-sm text-foreground">
+          </div>
+          <details className="group border-y border-border open:pb-4 [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-foreground hover:text-primary">
               Already in a Claude Code session?
               <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
-            <div className="mt-3 space-y-3">
+            <div className="space-y-3">
               {!resolution.match.preinstalled && <div>
                 <p className="mb-1.5 text-[13px] text-muted-foreground">1. Add the marketplace (first time only)</p>
                 <CommandRow
@@ -280,7 +289,7 @@ export function InstallPanel({
       )}
 
       {resolution.method === "manual" && (
-        <div className="rounded-xl border border-dashed border-border p-5">
+        <div className={kind === "plugin" ? "space-y-2" : "rounded-xl border border-dashed border-border p-5"}>
           <p className="text-[15px] text-foreground">{resolution.title ?? "Direct install not available yet"}</p>
           <p className="mt-1.5 text-sm text-muted-foreground">{resolution.reason}</p>
           {resolution.setupUrl && (

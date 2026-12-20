@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { attribution, type AuthOrigin } from "./member-attribution";
 import type { User } from "@/types";
 import { api } from "./api";
 import { TOKEN_KEY, VIEW_TOKEN_KEY, resolveAuthSession } from "./auth-session";
@@ -18,7 +19,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isNewUser: boolean;
-  loginWithGoogle: (credential: string) => Promise<void>;
+  loginWithGoogle: (credential: string, origin?: AuthOrigin) => Promise<void>;
   logout: () => void;
   updateProfile: (data: ProfileUpdate) => Promise<void>;
   /** An admin is viewing this member's account, read-only, in this tab. */
@@ -73,6 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     // Resolve the handoff before reading the ordinary sign-in session. Never
     // fall back to the operator's identity when a view session cannot open.
+    const context = session.view ? undefined : attribution();
     api.setToken(session.token);
     const load = async () => {
       try {
@@ -80,7 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (!cancelled && session.view) setViewExpired(true);
           return;
         }
-        const me = await api.get<User & { view_only?: boolean }>("/auth/me");
+        const me = await api.get<User & { view_only?: boolean }>("/auth/me", context ? { page: context.page, source: context.source } : undefined);
         if (cancelled) return;
         if (session.view && !me.view_only) throw new Error("Invalid member view");
         setUser(me);
@@ -110,15 +112,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  const loginWithGoogle = useCallback(async (credential: string) => {
-    const res = await api.post<{ access_token: string; user: User }>(
+  const loginWithGoogle = useCallback(async (credential: string, origin: AuthOrigin = { trigger: "login" }) => {
+    const res = await api.post<{ access_token: string; user: User; is_new_account?: boolean }>(
       "/auth/google",
-      { credential }
+      { credential, attribution: attribution(origin) }
     );
     localStorage.setItem(TOKEN_KEY, res.access_token);
     api.setToken(res.access_token);
     setUser(res.user);
-    track("signed_in", { isNew: Boolean(res.user.needs_onboarding) });
+    track("signed_in", { isNew: res.is_new_account });
+    if (res.is_new_account) track("signup_completed", { trigger: origin.trigger });
     // Flag as new user if no bio set (hasn't completed profile setup)
     if (!res.user.bio) {
       setIsNewUser(true);

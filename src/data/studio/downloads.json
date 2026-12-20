@@ -1222,5 +1222,41 @@
     "filename": "keynote-product-film.zip",
     "bytes": 1931771,
     "sha256": "7cc8a82a79937a468b2ae06bb343ddc045b2495c1fd5542cf4b1ca759bb7954b"
+  },
+  {
+    "slug": "hyperframes-beat-builder",
+    "filename": "hyperframes-beat-builder.zip",
+    "bytes": 5904,
+    "sha256": "bf490751b9a6781cd34f3ff65509c11769b769bebfc60d408027325bb26ea0e2"
+  },
+  {
+    "slug": "hyperframes-depth-titles",
+    "filename": "hyperframes-depth-titles.zip",
+    "bytes": 5944,
+    "sha256": "362d17d35a69a8e1bb6a327598a50c6947cf6e565722024e22a096f0893cbcac"
+  },
+  {
+    "slug": "hyperframes-pocket-demo",
+    "filename": "hyperframes-pocket-demo.zip",
+    "bytes": 6449,
+    "sha256": "9969ca4213e2f52f86f77fe3caa541701dfe308451cac185351b97c3e88af3e0"
+  },
+  {
+    "slug": "hyperframes-proof-reel",
+    "filename": "hyperframes-proof-reel.zip",
+    "bytes": 6054,
+    "sha256": "07991191d974e99d20117e627c985df76b2a7873c11a68b4492fad813b9a661c"
+  },
+  {
+    "slug": "hyperframes-checklist",
+    "filename": "hyperframes-checklist.zip",
+    "bytes": 5862,
+    "sha256": "cb8192340610af0cc576f64347079f97a49ba2fea3ce9458b087bd77e0bf2819"
+  },
+  {
+    "slug": "hyperframes-mark-launch",
+    "filename": "hyperframes-mark-launch.zip",
+    "bytes": 5616,
+    "sha256": "7bd7dcf407addcef1164f6eb30882de331602a56394882ce5a180063218f3238"
   }
 ]

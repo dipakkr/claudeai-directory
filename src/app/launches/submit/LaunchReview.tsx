@@ -55,7 +55,7 @@ export function LaunchPricing() {
       <h3>Verified website badge <strong>Free</strong></h3>
       <p>Add the badge to your site and verify it to join the Wednesday queue. The top three earn a permanent dofollow backlink for free.</p>
       <h3>Launch without a badge <strong>${LAUNCH_LINK_PRICE} one-time</strong></h3>
-      <p>Pay once for this launch. Your premium dofollow link goes live with your listing. Payment never changes your rank.</p>
+      <p>No website edits needed. Your premium dofollow link goes live with your listing. Both options follow the same voting rules.</p>
     </section>
   );
 }

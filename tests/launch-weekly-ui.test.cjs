@@ -161,7 +161,7 @@ test('new saved drafts offer badge or checkout and a return URL cannot grant ent
     return renderToStaticMarkup(React.createElement(Submit, { finishSlug: app.id, payment }));
   }
   assert.match(row(draft), /launches\/submit\?finish=project/);
-  assert.match(render(draft), /Skip the badge.*\$29 once.*Upgrade dialog.*Add our badge.*Free/s);
+  assert.match(render(draft), /Launch without a badge.*\$29 once.*Upgrade dialog.*Add our badge.*Free/s);
   assert.match(render(draft, 'cancelled'), /Checkout cancelled.*Upgrade dialog/s);
   assert.match(render(draft, 'success'), /Waiting for payment confirmation/);
   assert.doesNotMatch(render(draft, 'success'), /is scheduled|Upgrade dialog/);
@@ -196,6 +196,7 @@ test('weekly list renders detail and voting separately and keeps archived scores
   });
   const Showcase = load('src/app/launches/ShowcaseClient.tsx', [], {
     './WeeklyBoard': board,
+    './LaunchReach': () => React.createElement('section', { 'aria-label': 'Directory activity' }),
     '@/components/launches/LaunchListRow': list,
     '@/components/launches/LaunchVoteButton': { LaunchVoteButton: ({ project }) =>
       React.createElement('button', { type: 'button' }, `Upvote ${project.title}`) },
@@ -228,11 +229,11 @@ test('weekly list renders detail and voting separately and keeps archived scores
   assert.match(rows[1], /0<span[^>]*> weekly upvotes/);
   assert.doesNotMatch(rows[2], /weekly upvotes|Claude app/);
   for (const row of rows.slice(1)) assert.doesNotMatch(row, /<button/);
-  assert.match(html, /aria-label="Search launches"/);
-  assert.match(html, /All previous weeks/);
-  assert.match(html, /<h2><a[^>]*>This Week Launches /);
-  assert.match(html, /<h2><a[^>]*>Dec 9 – 15, 2026 /);
-  assert.match(html, /outside the weekly competition/);
+  assert.doesNotMatch(html, /aria-label="(?:Search launches|Filter launches|Browse launch weeks|Launch leaderboards)"|All previous weeks/);
+  assert.match(html, /<h2>This week<small>Dec 16 – 22, 2026<\/small><\/h2>/);
+  assert.match(html, /<h2>Last week<small>Dec 9 – 15, 2026<\/small><\/h2>/);
+  assert.match(html, /id="leaderboard"/);
+  assert.match(html, /Outside the weekly competition, more upvotes rank higher. Ties favor verified badges, then earlier listings\./);
   const resources = html.match(/<aside[^>]*aria-labelledby="launch-preparation".*?<\/aside>/s)[0];
   assert.match(resources, /Prepare your launch/);
   assert.equal((resources.match(/<a /g) || []).length, 3);
@@ -242,7 +243,7 @@ test('weekly list renders detail and voting separately and keeps archived scores
   assert.ok(resources.includes('href="/web-design/startup-launch"'));
   assert.ok(resources.includes('href="/skills/product-interface-og?example=product-interface-og-01"'));
   assert.match(html, /href="\/skills\/motion-product-demo\?example=motion-product-demo-01"/);
-  for (const week of [past, current]) assert.ok(html.includes(`/launches?week=${week}#leaderboard`));
+  for (const week of [past, current]) assert.ok(!html.includes(`/launches?week=${week}#leaderboard`));
 });
 
 test('launch header offers a direct mobile submission link alongside the guide trigger', () => {

@@ -74,7 +74,7 @@ test('Skills shows three compatible tools alongside the three packaged banner pr
   const banner = load('src/components/directory/CollectionBanner.tsx');
   const renderSkills = downloads => {
     const hero = load('src/app/studio/SkillsHero.tsx', {
-      './useSkillPrices': { SkillOfferCopy: ({fallback}) => fallback },
+      '@/components/home/SkillOfferDialog': ({ manual }) => manual ? createElement('button', null, 'Claim free skills') : null,
       '@/components/directory/CollectionBanner': banner,
       '@/components/directory/DirectoryHero': directoryHero,
       '@/data/studio/catalog': catalog,
@@ -93,7 +93,9 @@ test('Skills shows three compatible tools alongside the three packaged banner pr
   const labels = [...tools.matchAll(/<img\b[^>]*>([^<]+)<\/li>/g)].map(match => match[1]);
   assert.deepEqual(labels, ['Claude Code', 'Codex', 'Cursor']);
   assert.equal((html.replace(tools, '').match(/<img /g) ?? []).length, 3);
-  assert.doesNotMatch(html, /<button|carousel/i);
+  assert.match(html, /<button>Claim free skills<\/button>/);
+  assert.match(html, /Browse real examples/);
+  assert.doesNotMatch(html, /carousel|free through|Sign in to download/i);
   const owners = new Set();
   for (const image of element.props.previews) {
     const asset = catalog.mediaAssets.find(a => a.files.some(f => f.url === image.src && f.width === image.width && f.height === image.height));
@@ -129,7 +131,7 @@ test('feed classifications require a linked launch or both a launch tag and a di
   }
 });
 
-test('offer copy and badges only appear for released skills with a current public offer', () => {
+test('offer deadline and badges only appear for released skills with a current public offer', () => {
   const product = { slug: 'sample', amount: 900 };
   const config = { products: [product] };
   const prices = load('src/app/studio/useSkillPrices.ts', {
@@ -137,15 +139,17 @@ test('offer copy and badges only appear for released skills with a current publi
     '@/data/studio/downloads.json': [{ slug:'sample' }],
     '@tanstack/react-query': { useQuery: () => ({ data:config }) },
   });
-  const copy = () => renderToStaticMarkup(createElement(prices.SkillOfferCopy, {fallback:'Regular'}));
-  assert.equal(copy(), 'Regular');
+  const offer = () => prices.activeSkillOffer(config);
+  assert.equal(offer(), null);
   product.free_until = new Date(Date.now() + 60000).toISOString();
-  assert.match(copy(), /Sign in.+free through.+UTC/);
+  assert.equal(offer().all, true);
+  assert.equal(offer().end, Date.parse(product.free_until));
+  assert.equal(prices.activeSkillOffer({ products: [{ ...product, slug: 'other' }] }), null);
   product.free_until = '2099-01-01T00:00:00Z';
-  assert.match(copy(), /December 31, 2098 at 11:59 PM UTC/);
+  assert.match(prices.offerDeadline(offer().end), /December 31, 2098 at 11:59 PM UTC/);
   assert.equal(prices.skillPriceLabel('sample', config), 'Free');
   assert.equal(prices.skillPriceLabel('other', config), 'Preview');
   product.free_until = '2000-01-01T00:00:00Z';
   assert.equal(prices.skillPriceLabel('sample', config), '$9');
-  assert.equal(copy(), 'Regular');
+  assert.equal(offer(), null);
 });

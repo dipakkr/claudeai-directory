@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import type { AuthOrigin } from "@/lib/member-attribution";
 import { useAuth } from "@/lib/auth";
 
 declare global {
@@ -43,7 +44,7 @@ function loadGoogleScript() {
 }
 
 /** Google's "Sign in with Google" button, wired to our auth. */
-export function GoogleSignInButton({ width = 320, onSignedIn }: { width?: number; onSignedIn?: () => void }) {
+export function GoogleSignInButton({ width = 320, onSignedIn, origin }: { origin?: AuthOrigin; width?: number; onSignedIn?: () => void }) {
   const { loginWithGoogle } = useAuth();
   const ref = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(false);
@@ -53,7 +54,7 @@ export function GoogleSignInButton({ width = 320, onSignedIn }: { width?: number
   onCredential.current = async (credential: string) => {
     setLoading(true);
     try {
-      await loginWithGoogle(credential);
+      await loginWithGoogle(credential, origin);
       toast.success("Signed in");
       onSignedIn?.();
     } catch {

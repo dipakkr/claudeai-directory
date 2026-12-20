@@ -6,6 +6,7 @@ import { LaunchRank } from "@/components/launches/LaunchRank";
 import type { LaunchBoard, RankedProject } from "@/lib/server/launch-board";
 import { topLaunches } from "@/lib/server/launch-catalogue";
 import type { LaunchSummary } from "@/lib/launch-weeks";
+import { COMMUNITY_SIZE } from "@/lib/community-count";
 import type { ShowcaseProject } from "@/types";
 import { LaunchInfo, NextLaunch } from "./LaunchInfo";
 import styles from "./podium.module.css";
@@ -45,7 +46,7 @@ export default function LaunchHero({ projects, board, summary }: {
     <DirectoryHero
       section="launches"
       label="Launches"
-      title={<>Built with <span>Claude.</span></>}
+      title={<>Launch to a <span>{COMMUNITY_SIZE} community.</span></>}
       description={<NextLaunch summary={summary} />}
       actions={<LaunchInfo summary={summary} />}
     >

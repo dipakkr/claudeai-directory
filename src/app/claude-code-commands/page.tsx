@@ -19,8 +19,8 @@ import { shareImage } from "@/lib/seo";
 
 const SITE_URL = "https://www.claudeai.directory";
 const PATH = "/claude-code-commands";
-const title = "Claude Code Commands: Every Slash Command Explained";
-const description = `All ${docs.commands.length} Claude Code slash commands in plain English, starting with the ones you will use every day, plus CLI flags, keyboard shortcuts and input prefixes.`;
+const title = "Claude Code Commands, CLI Flags and Keyboard Shortcuts";
+const description = `Search ${docs.commands.length} Claude Code slash commands. Find the command for your task, see when to use it and compare terminal flags and keyboard shortcuts.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },

@@ -24,7 +24,7 @@ export async function generateMetadata({
   }
 
   const guide = resourceGuides[`mcp/${slug}`];
-  const title = guide?.title || resourceTitle(server.name, server.one_liner || server.description);
+  const title = guide?.title || resourceTitle(slug === "redstone-mcp" ? `${server.name} MCP Server` : server.name, server.one_liner || server.description);
   const description =
     guide?.metaDescription || server.one_liner || server.description?.slice(0, 160) || `${server.name} MCP server for Claude AI`;
   const ogImageUrl = `${SITE_URL}/share/v1/mcp/${encodeURIComponent(slug)}`;

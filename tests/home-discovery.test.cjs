@@ -97,7 +97,7 @@ test('the local homepage keeps the preview, output links and standalone resource
   assert.match(connectors, /src="\/studio\/hosts\/claude-color.svg"/);
   assert.equal(preview.replace(/<[^>]+>/g, '').trim(), 'Editorial Illustration, 1 of 10');
   assert.doesNotMatch(preview, /<video\b|<strong>|>View skill|>Launch video|>Web template|>GitHub MCP/);
-  assert.match(html.replace(/<[^>]+>/g, ''), /5K\+ members/);
+  assert.match(html.replace(/<[^>]+>/g, ''), /5K\+ community members/);
   assert.doesNotMatch(preview, /isometric-workflow-scene/);
   assert.doesNotMatch(html, /Top launches|Join launch queue|Build a complete project|Load more|data-collection=/);
   for (const [, url] of html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) {
@@ -211,7 +211,7 @@ test('jump targets and lightweight marketplace posters work without paging or Ja
   const { html, links, section } = await renderHomepage();
   const index = html.match(/<nav[^>]*aria-label="Homepage sections".*?<\/nav>/s)[0];
   const ids = [...homeSkillGroups.map(group => group.id), 'home-designs', 'home-servers', 'home-connectors'];
-  assert.deepEqual(links(index).sort(), ids.map(id => '#' + id).sort());
+  assert.deepEqual(links(index).sort(), [...ids.map(id => '#' + id), '/prompts'].sort());
   assert.match(index, /<details><summary>/);
   const families = load('data/studio/catalog-page').skillFormats;
   for (const group of homeSkillGroups) {

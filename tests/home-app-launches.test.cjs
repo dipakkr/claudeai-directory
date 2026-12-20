@@ -52,6 +52,17 @@ test('the submission countdown shares the date without a link back to the same p
   assert.doesNotMatch(html, /Join launch queue|href=/);
 });
 
+test('the submission countdown hides empty queue counts and keeps positive counts', async () => {
+  const { LaunchQueueCard } = await render([app], 'current');
+  const countdown = queued => renderToStaticMarkup(createElement(LaunchQueueCard, {
+    schedule: { ...summary, queued }, now: Tuesday.now(),
+  }));
+  assert.equal(countdown(0), countdown(null));
+  assert.doesNotMatch(countdown(0), /in queue/);
+  assert.match(countdown(0), /Wed, Dec 16 · 00:00 UTC/);
+  assert.match(countdown(2), /2 apps in queue/);
+});
+
 test('current app links to its details and keeps its board rank and zero weekly votes', async () => {
   const { html, text } = await render([{ ...app, boardRank: 4, weekly_upvotes: 0 }], 'current');
   assert.match(html, /href="\/launches\/a%2Fb%20c"/);
@@ -143,7 +154,7 @@ test('the launch hero reuses public portraits and only reports known registratio
   const html = await renderMembers(217);
   assert.match(html, /href="\/u\/alex"/);
   assert.match(html, /href="\/members"/);
-  assert.match(html.replace(/<[^>]*>/g, ''), /5K\+ members/);
+  assert.match(html.replace(/<[^>]*>/g, ''), /5K\+ community members/);
   assert.match(html, /217 joined in the last 7 days/);
   assert.match(await renderMembers(0), /0 joined in the last 7 days/);
   for (const missing of [undefined, null, -1]) assert.doesNotMatch(await renderMembers(missing), /joined in/);
@@ -191,6 +202,7 @@ test('empty, stale, future or unsafe activity is hidden without demo replacement
 
 test('submission hero keeps authentication states, form entry, countdown and members', () => {
   const { LaunchEntry } = load('src/app/launches/submit/LaunchStart.tsx', {
+    '@/lib/launch-options': load('src/lib/launch-options.ts'),
     './launch-submit.module.css': {},
     '@/components/auth/SignInDialog': { useSignIn: () => ({}) },
   });
@@ -202,6 +214,7 @@ test('submission hero keeps authentication states, form entry, countdown and mem
   assert.match(signedOut, /Wednesday countdown/);
   assert.match(signedOut, /5K\+ members/);
   assert.match(signedOut, /Sign in to launch/);
+  assert.match(signedOut, /verified badge for free.*\$29 once.*premium website link/);
   assert.match(signedOut, /What are you launching\?/);
   assert.match(signedOut, /<label for="launch-website".*?>Website URL<\/label>/);
   const signedIn = render({ signedIn: true, initialUrl: 'https://example.test' });

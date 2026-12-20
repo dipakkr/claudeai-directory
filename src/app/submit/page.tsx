@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Bot, CheckCircle2, ExternalLink, Loader2, Plug, Rocket, Sparkles, Star } from "lucide-react";
 import { ApiError, api } from "@/lib/api";
+import { LAUNCH_LINK_PRICE } from "@/lib/launch-options";
 import { track } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
 import type { ResourceInstall, ResourceKind as AnyKind } from "@/lib/install";
@@ -276,9 +277,9 @@ export default function SubmitPage() {
                         App <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
                       </span>
                       <span className="mt-0.5 block text-[13px] leading-snug text-[var(--cad-desc)]">
-                        A product you built with Claude. Get a launch page, upvotes and a badge.
+                        Join the weekly launch and get feedback from the Claude community.
                       </span>
-                      <span className="mt-1 block text-[12.5px] text-muted-foreground">Your app&apos;s website</span>
+                      <span className="mt-1 block text-[12.5px] text-muted-foreground">Free with a verified badge or ${LAUNCH_LINK_PRICE} once without one.</span>
                     </span>
                   </Link>
                 </div>

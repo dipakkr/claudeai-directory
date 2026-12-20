@@ -37045,6 +37045,870 @@
           "height": 1080
         }
       ]
+    },
+    {
+      "skill": "cad-hyperframes-beat-builder",
+      "runId": "2026-12-21-hyperframes-beat-builder-01",
+      "alt": "Build a beat · Turn a rhythm into a product film. A spinning record gives way to an eight-step sequencer that lights up as each instrument joins.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-beat-builder-01",
+      "kind": "image",
+      "sourceSha256": "eac80c05682205839a961aa26bbc4e18816025601a9122cf186a83cdb85fdce8",
+      "files": [
+        {
+          "url": "/studio/media/060e7508ad841f54c05f/480.webp",
+          "bytes": 18468,
+          "sha256": "060e7508ad841f54c05ff2f2367f4cf55b57a1a4cd2d95a6d6e3b39e03a47aec",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/b707410a207e6808ac63/960.webp",
+          "bytes": 49268,
+          "sha256": "b707410a207e6808ac63866565a303e633e1adc24866e0244451f59228893f14",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/c97c67aae5b4137db54a/1280.webp",
+          "bytes": 69688,
+          "sha256": "c97c67aae5b4137db54a8cbcacaa699f5b2a5bac41c3c46249d42bf9fed858fc",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-beat-builder",
+      "runId": "2026-12-21-hyperframes-beat-builder-01",
+      "alt": "Build a beat · Turn a rhythm into a product film. A spinning record gives way to an eight-step sequencer that lights up as each instrument joins.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-beat-builder-01-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "830834e4b5d247059d2a9c190016c8e2b61cf85ad7df09b8f4ada5ae10cc67bc",
+      "files": [
+        {
+          "url": "/studio/media/350d527c99dc637ac46d/loop.mp4",
+          "bytes": 103119,
+          "sha256": "350d527c99dc637ac46dae8cee5dcc46f123c6d18ce896f8e35ccdac1f7d0ded",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/830834e4b5d247059d2a/film.mp4",
+          "bytes": 3671486,
+          "sha256": "830834e4b5d247059d2a9c190016c8e2b61cf85ad7df09b8f4ada5ae10cc67bc",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/c97c67aae5b4137db54a/1280.webp",
+          "bytes": 69688,
+          "sha256": "c97c67aae5b4137db54a8cbcacaa699f5b2a5bac41c3c46249d42bf9fed858fc",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-beat-builder",
+      "runId": "2026-12-21-hyperframes-beat-builder-02",
+      "alt": "Find the groove · Turn a rhythm into a product film. A spinning record gives way to an eight-step sequencer that lights up as each instrument joins.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-beat-builder-02",
+      "kind": "image",
+      "sourceSha256": "302fad2a810b194f3d9408fb8dbb35ea4bac9708af7776ece52cfef5c1e5a48b",
+      "files": [
+        {
+          "url": "/studio/media/3feeee37a2b68d254466/480.webp",
+          "bytes": 18466,
+          "sha256": "3feeee37a2b68d25446618029301a25d47593176530e78ec4b7053b0515663f8",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/ef0428b2fda757ddbac3/960.webp",
+          "bytes": 48732,
+          "sha256": "ef0428b2fda757ddbac31b4b7e29c0976c9e4629b72a74e84b0403ff495323d0",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/36d930fc7f27646065b1/1280.webp",
+          "bytes": 69796,
+          "sha256": "36d930fc7f27646065b11e11d4d3e50f3fcb04ba22400454b5fb5bfd46c1daae",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-beat-builder",
+      "runId": "2026-12-21-hyperframes-beat-builder-02",
+      "alt": "Find the groove · Turn a rhythm into a product film. A spinning record gives way to an eight-step sequencer that lights up as each instrument joins.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-beat-builder-02-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "3af45cbe9032d477b899f237b66e5b13ee2ead892f1bbde4b0dfafb8dbda8df4",
+      "files": [
+        {
+          "url": "/studio/media/d25b74236916db6ab872/loop.mp4",
+          "bytes": 100850,
+          "sha256": "d25b74236916db6ab872e8614cbaf7296ab53d7bea8a626f70529051d2aee39b",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/3af45cbe9032d477b899/film.mp4",
+          "bytes": 3479488,
+          "sha256": "3af45cbe9032d477b899f237b66e5b13ee2ead892f1bbde4b0dfafb8dbda8df4",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/36d930fc7f27646065b1/1280.webp",
+          "bytes": 69796,
+          "sha256": "36d930fc7f27646065b11e11d4d3e50f3fcb04ba22400454b5fb5bfd46c1daae",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-depth-titles",
+      "runId": "2026-12-21-hyperframes-depth-titles-01",
+      "alt": "A sunset journal · Reveal chapter titles between drifting mountain silhouettes. Layered scenery, a moving sun and a flock of birds give the type depth.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-depth-titles-01",
+      "kind": "image",
+      "sourceSha256": "e62da8320aca491636fcb1eb03e10ac340741612bfb4fba66c7b8bcc97b225cb",
+      "files": [
+        {
+          "url": "/studio/media/9f12fe329d866f9487a6/480.webp",
+          "bytes": 12282,
+          "sha256": "9f12fe329d866f9487a6a830fa147be47687f699beb8ce00263b077db39a496b",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/cef8b8344ebf3dd46623/960.webp",
+          "bytes": 26272,
+          "sha256": "cef8b8344ebf3dd466237b189cebdf8426d9ec46ac905ef0ebf2d88e72f6c297",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/d3061d68897712dab3b6/1280.webp",
+          "bytes": 35814,
+          "sha256": "d3061d68897712dab3b641a6c489373050d67325591d2c204197b844dcd38e83",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-depth-titles",
+      "runId": "2026-12-21-hyperframes-depth-titles-01",
+      "alt": "A sunset journal · Reveal chapter titles between drifting mountain silhouettes. Layered scenery, a moving sun and a flock of birds give the type depth.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-depth-titles-01-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "44633e5721ce0cca9378327a8ce767bba443cc8956f4ab34ee961027057e7c01",
+      "files": [
+        {
+          "url": "/studio/media/967a83cc7245a22f8e03/loop.mp4",
+          "bytes": 51061,
+          "sha256": "967a83cc7245a22f8e03f09203e970a394337a3c2069bf32c879187e62cad195",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/44633e5721ce0cca9378/film.mp4",
+          "bytes": 4777150,
+          "sha256": "44633e5721ce0cca9378327a8ce767bba443cc8956f4ab34ee961027057e7c01",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/d3061d68897712dab3b6/1280.webp",
+          "bytes": 35814,
+          "sha256": "d3061d68897712dab3b641a6c489373050d67325591d2c204197b844dcd38e83",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-depth-titles",
+      "runId": "2026-12-21-hyperframes-depth-titles-02",
+      "alt": "A winter crossing · Reveal chapter titles between drifting mountain silhouettes. Layered scenery, a moving sun and a flock of birds give the type depth.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-depth-titles-02",
+      "kind": "image",
+      "sourceSha256": "1fcfc2e7e34c45757f8c8849d30fd6e0a94deb378d59215c1284727d64c33c99",
+      "files": [
+        {
+          "url": "/studio/media/c9d7529b89c9e825857a/480.webp",
+          "bytes": 12556,
+          "sha256": "c9d7529b89c9e825857aed403a41443d41eda92ba22a1ece39c8243b475fa39e",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/3f081adb993625c2b598/960.webp",
+          "bytes": 26828,
+          "sha256": "3f081adb993625c2b59838c9129dc263bc8756117b5a38955f76def0da0fb9f0",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/92570a1066187d8d8df5/1280.webp",
+          "bytes": 35710,
+          "sha256": "92570a1066187d8d8df5185ffba68a4a52e8a4b62da354e317dd1c30b913b64e",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-depth-titles",
+      "runId": "2026-12-21-hyperframes-depth-titles-02",
+      "alt": "A winter crossing · Reveal chapter titles between drifting mountain silhouettes. Layered scenery, a moving sun and a flock of birds give the type depth.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-depth-titles-02-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "5026a47c4813cf49327e8c0f4dd7992ea567fd0b2afc8503268b36d97b2facae",
+      "files": [
+        {
+          "url": "/studio/media/5e74c113626541b3b388/loop.mp4",
+          "bytes": 51969,
+          "sha256": "5e74c113626541b3b38854488e7537158ece549952be69cf45e3876484107676",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/5026a47c4813cf49327e/film.mp4",
+          "bytes": 4870329,
+          "sha256": "5026a47c4813cf49327e8c0f4dd7992ea567fd0b2afc8503268b36d97b2facae",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/92570a1066187d8d8df5/1280.webp",
+          "bytes": 35710,
+          "sha256": "92570a1066187d8d8df5185ffba68a4a52e8a4b62da354e317dd1c30b913b64e",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-pocket-demo",
+      "runId": "2026-12-21-hyperframes-pocket-demo-01",
+      "alt": "Cedar Ridge · Show a mobile journey in four steps. Pair a moving phone mockup with a route that grows after each tap.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-pocket-demo-01",
+      "kind": "image",
+      "sourceSha256": "7c59e230737982b712a73bd38cd16d1e6468ca58d501cb73f3797cca68abba63",
+      "files": [
+        {
+          "url": "/studio/media/9fb9d8272b11ed3b160c/480.webp",
+          "bytes": 18916,
+          "sha256": "9fb9d8272b11ed3b160c56025b4cfc5609518e38928a7490df6726a343210505",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/f47f3898343e7689bac8/960.webp",
+          "bytes": 48402,
+          "sha256": "f47f3898343e7689bac80c7d246408b4cc4e503bf2a58f93f362029c62867240",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/eaea14688d77dca98932/1280.webp",
+          "bytes": 68394,
+          "sha256": "eaea14688d77dca98932df5f2b95b2bc46cdb6af4f2acbffaca5deeaa1877d32",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-pocket-demo",
+      "runId": "2026-12-21-hyperframes-pocket-demo-01",
+      "alt": "Cedar Ridge · Show a mobile journey in four steps. Pair a moving phone mockup with a route that grows after each tap.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-pocket-demo-01-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "4c172f34d896110488b2482486aa5d5e18a04e10432f65e34f42132d76a8bb23",
+      "files": [
+        {
+          "url": "/studio/media/d1a5616d98ebc96663a0/loop.mp4",
+          "bytes": 104159,
+          "sha256": "d1a5616d98ebc96663a07295c468c60f18d15b82630f2d8483367d72fe67c56f",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/4c172f34d896110488b2/film.mp4",
+          "bytes": 8844003,
+          "sha256": "4c172f34d896110488b2482486aa5d5e18a04e10432f65e34f42132d76a8bb23",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/eaea14688d77dca98932/1280.webp",
+          "bytes": 68394,
+          "sha256": "eaea14688d77dca98932df5f2b95b2bc46cdb6af4f2acbffaca5deeaa1877d32",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-pocket-demo",
+      "runId": "2026-12-21-hyperframes-pocket-demo-02",
+      "alt": "Cliff Walk · Show a mobile journey in four steps. Pair a moving phone mockup with a route that grows after each tap.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-pocket-demo-02",
+      "kind": "image",
+      "sourceSha256": "f0cc616d677da7c084f9f81653e8bf4022d160a242761c4224406b4e78ae9db1",
+      "files": [
+        {
+          "url": "/studio/media/099aab26172215c88382/480.webp",
+          "bytes": 19370,
+          "sha256": "099aab26172215c8838282116e22b01e35425d3d568dbfed2711c6469739a81b",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/e495f23d34939d7bf255/960.webp",
+          "bytes": 50226,
+          "sha256": "e495f23d34939d7bf255eaf8bbdc28edbb1fd3ee488795495013b6dcf6c76003",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/4ae741a617a163b536f8/1280.webp",
+          "bytes": 75348,
+          "sha256": "4ae741a617a163b536f8589f9a361b9b4175ddbdb34648b54bfaebba45b42d47",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-pocket-demo",
+      "runId": "2026-12-21-hyperframes-pocket-demo-02",
+      "alt": "Cliff Walk · Show a mobile journey in four steps. Pair a moving phone mockup with a route that grows after each tap.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-pocket-demo-02-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "30ae101c7f5fb30e6e8092836764db07eaa3d2758bc6d2dbdd5a214f2f8ccf1b",
+      "files": [
+        {
+          "url": "/studio/media/30626b2092659e4292a5/loop.mp4",
+          "bytes": 104987,
+          "sha256": "30626b2092659e4292a5ca00403677d1a04550934be74ce194f98f3d0966d8f4",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/30ae101c7f5fb30e6e80/film.mp4",
+          "bytes": 9205842,
+          "sha256": "30ae101c7f5fb30e6e8092836764db07eaa3d2758bc6d2dbdd5a214f2f8ccf1b",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/4ae741a617a163b536f8/1280.webp",
+          "bytes": 75348,
+          "sha256": "4ae741a617a163b536f8589f9a361b9b4175ddbdb34648b54bfaebba45b42d47",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-proof-reel",
+      "runId": "2026-12-21-hyperframes-proof-reel-01",
+      "alt": "A week in orders · Turn seven daily values into a chart story. Reveal each bar, call out the busiest day and finish with the weekly total.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-proof-reel-01",
+      "kind": "image",
+      "sourceSha256": "cebda34686d6038a0ab19995a4f701d695693fe33ff963158a6a300c5d0f3a6c",
+      "files": [
+        {
+          "url": "/studio/media/7329095c2957f5328469/480.webp",
+          "bytes": 8738,
+          "sha256": "7329095c2957f53284699721fa995cf7e0f0e2133d60ff662b34cb7041506db3",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/61d42144aa1d511f1100/960.webp",
+          "bytes": 24598,
+          "sha256": "61d42144aa1d511f1100adcfc16acf892d059be3d71fdfbc783500677578fadb",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/4e22b01792569c943974/1280.webp",
+          "bytes": 35550,
+          "sha256": "4e22b01792569c94397452cf554ec108a02d1d31f015290032dcf2fed4ea9148",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-proof-reel",
+      "runId": "2026-12-21-hyperframes-proof-reel-01",
+      "alt": "A week in orders · Turn seven daily values into a chart story. Reveal each bar, call out the busiest day and finish with the weekly total.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-proof-reel-01-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "9dc26086624bfe47467526d8f44f4c77bfcdfd0cd9428c460d22db09332cfa10",
+      "files": [
+        {
+          "url": "/studio/media/e2fe3cd504cec076888d/loop.mp4",
+          "bytes": 39798,
+          "sha256": "e2fe3cd504cec076888df7043f30f0a37a0283a579cede8e47d659b821e0b5a8",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/9dc26086624bfe474675/film.mp4",
+          "bytes": 1285400,
+          "sha256": "9dc26086624bfe47467526d8f44f4c77bfcdfd0cd9428c460d22db09332cfa10",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/4e22b01792569c943974/1280.webp",
+          "bytes": 35550,
+          "sha256": "4e22b01792569c94397452cf554ec108a02d1d31f015290032dcf2fed4ea9148",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-proof-reel",
+      "runId": "2026-12-21-hyperframes-proof-reel-02",
+      "alt": "City on wheels · Turn seven daily values into a chart story. Reveal each bar, call out the busiest day and finish with the weekly total.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-proof-reel-02",
+      "kind": "image",
+      "sourceSha256": "2cde39b901b0255d948b4a96fcc37558ed04168d38cd1e15bb90e61cd6db1579",
+      "files": [
+        {
+          "url": "/studio/media/1b6d51de39055839403b/480.webp",
+          "bytes": 8848,
+          "sha256": "1b6d51de39055839403b62338831c97af5cbc14337d593c877cc8bcccbdec409",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/1047958e752ad2ff7b45/960.webp",
+          "bytes": 22604,
+          "sha256": "1047958e752ad2ff7b454b8ac15f7517e115baa88377ba6ff57439036cb717ae",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/f4168b4b470b92a0f08e/1280.webp",
+          "bytes": 34776,
+          "sha256": "f4168b4b470b92a0f08ecc0edb49ef98bdd8bf797764d262de35b6663aa4d637",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-proof-reel",
+      "runId": "2026-12-21-hyperframes-proof-reel-02",
+      "alt": "City on wheels · Turn seven daily values into a chart story. Reveal each bar, call out the busiest day and finish with the weekly total.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-proof-reel-02-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "46581b3f364c577b8a66c12ea3256d85b1ace8b561f13c2f9fc7cc1360ea9b88",
+      "files": [
+        {
+          "url": "/studio/media/4623023fb5f3605bb2a5/loop.mp4",
+          "bytes": 39557,
+          "sha256": "4623023fb5f3605bb2a59ba0928fa306b951f8fb15843287905196619b12f779",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/46581b3f364c577b8a66/film.mp4",
+          "bytes": 1294946,
+          "sha256": "46581b3f364c577b8a66c12ea3256d85b1ace8b561f13c2f9fc7cc1360ea9b88",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/f4168b4b470b92a0f08e/1280.webp",
+          "bytes": 34776,
+          "sha256": "f4168b4b470b92a0f08ecc0edb49ef98bdd8bf797764d262de35b6663aa4d637",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-checklist",
+      "runId": "2026-12-21-hyperframes-checklist-01",
+      "alt": "Sun study · Walk through a print project from crop to final stamp. Each checklist item completes as the artwork changes beside it.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-checklist-01",
+      "kind": "image",
+      "sourceSha256": "1cc09800764259669764ada11ef0340248a81ae1648bffb4550cc6d3ae2b1405",
+      "files": [
+        {
+          "url": "/studio/media/10220510d8e7d89243ea/480.webp",
+          "bytes": 17628,
+          "sha256": "10220510d8e7d89243ea839709c7718aeb78cb34575ef4b21f49721fb744b97d",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/56e11feb6f956577cb0c/960.webp",
+          "bytes": 45000,
+          "sha256": "56e11feb6f956577cb0cb1322cce3a8f5e3a11b10d8efabe51d0a7d638b4d57d",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/844db4d9da1639499d5f/1280.webp",
+          "bytes": 66000,
+          "sha256": "844db4d9da1639499d5f2b276761cd0a3201d2eac1b658816af09f0f507ef259",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-checklist",
+      "runId": "2026-12-21-hyperframes-checklist-01",
+      "alt": "Sun study · Walk through a print project from crop to final stamp. Each checklist item completes as the artwork changes beside it.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-checklist-01-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "5a2cf1d30564f9d6b5daf9dc5ff2afbe3fe1e151057ca36e97934a5f95a4bfb0",
+      "files": [
+        {
+          "url": "/studio/media/21b902b02efbf2c032c2/loop.mp4",
+          "bytes": 76323,
+          "sha256": "21b902b02efbf2c032c22ce925f1f64a0737a107d476e58da2ad7ab2d8335eea",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/5a2cf1d30564f9d6b5da/film.mp4",
+          "bytes": 8462753,
+          "sha256": "5a2cf1d30564f9d6b5daf9dc5ff2afbe3fe1e151057ca36e97934a5f95a4bfb0",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/844db4d9da1639499d5f/1280.webp",
+          "bytes": 66000,
+          "sha256": "844db4d9da1639499d5f2b276761cd0a3201d2eac1b658816af09f0f507ef259",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-checklist",
+      "runId": "2026-12-21-hyperframes-checklist-02",
+      "alt": "Iris No. 9 · Walk through a print project from crop to final stamp. Each checklist item completes as the artwork changes beside it.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-checklist-02",
+      "kind": "image",
+      "sourceSha256": "535fd67a913275208b13091a1c35f11da619ca4cb1d38c494f2e62c18919702f",
+      "files": [
+        {
+          "url": "/studio/media/26945cfd0ef32668acfb/480.webp",
+          "bytes": 17066,
+          "sha256": "26945cfd0ef32668acfb07a828b5b0b7b4087e1cc7c70d44f3d72c03611d0c5e",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/edd5fa25954d871c193a/960.webp",
+          "bytes": 42930,
+          "sha256": "edd5fa25954d871c193a5c639383f3a321ee0a56469155d7d675c4c36eca5bef",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/9c70bb6a758b3378f491/1280.webp",
+          "bytes": 62042,
+          "sha256": "9c70bb6a758b3378f4911c851db12a5ce312555fe2be735bd5d8c55f133d89f2",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-checklist",
+      "runId": "2026-12-21-hyperframes-checklist-02",
+      "alt": "Iris No. 9 · Walk through a print project from crop to final stamp. Each checklist item completes as the artwork changes beside it.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-checklist-02-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "19165f3bc3701418b6ac6fcf4ff3a2b949855b27a38fa3be1ae818bf314b747d",
+      "files": [
+        {
+          "url": "/studio/media/776fb186fd12e1710755/loop.mp4",
+          "bytes": 77010,
+          "sha256": "776fb186fd12e17107552c8d56028e24d2d0ff3c07f728899efea870234dc944",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/19165f3bc3701418b6ac/film.mp4",
+          "bytes": 7932973,
+          "sha256": "19165f3bc3701418b6ac6fcf4ff3a2b949855b27a38fa3be1ae818bf314b747d",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/9c70bb6a758b3378f491/1280.webp",
+          "bytes": 62042,
+          "sha256": "9c70bb6a758b3378f4911c851db12a5ce312555fe2be735bd5d8c55f133d89f2",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-mark-launch",
+      "runId": "2026-12-21-hyperframes-mark-launch-01",
+      "alt": "Design festival · Build a rotating mark from repeated shapes. Change the spacing, invert the colors and bring the logo back for the closing invitation.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-mark-launch-01",
+      "kind": "image",
+      "sourceSha256": "f635ed7d7513f2d072d1acafbfe65685db8eaaeafefdb9e7d632cc986cbc99a4",
+      "files": [
+        {
+          "url": "/studio/media/ad353ab7690acd120af9/480.webp",
+          "bytes": 9092,
+          "sha256": "ad353ab7690acd120af9361a580f6fc1857dc0f3bfda8f92f7519f72f5b045b1",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/c8becacd27eb8fb156e2/960.webp",
+          "bytes": 18320,
+          "sha256": "c8becacd27eb8fb156e284950c7e8d8d92b75a2f57ed8434f139621f09d94745",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/26e60e72294111237f53/1280.webp",
+          "bytes": 24352,
+          "sha256": "26e60e72294111237f53cc5ed7b4913149766fa6084d400aab2a3b7242c93970",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-mark-launch",
+      "runId": "2026-12-21-hyperframes-mark-launch-01",
+      "alt": "Design festival · Build a rotating mark from repeated shapes. Change the spacing, invert the colors and bring the logo back for the closing invitation.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-mark-launch-01-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "a298bfadde743aade5f1810b118ce82d15842ae043483b1d1120ec894c4d937a",
+      "files": [
+        {
+          "url": "/studio/media/13ccb6fe08b304d09cf1/loop.mp4",
+          "bytes": 67906,
+          "sha256": "13ccb6fe08b304d09cf13bb76c790f9b1389d3aed3c9dc103eccf05a5eee7ca7",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/a298bfadde743aade5f1/film.mp4",
+          "bytes": 5073588,
+          "sha256": "a298bfadde743aade5f1810b118ce82d15842ae043483b1d1120ec894c4d937a",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/26e60e72294111237f53/1280.webp",
+          "bytes": 24352,
+          "sha256": "26e60e72294111237f53cc5ed7b4913149766fa6084d400aab2a3b7242c93970",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-mark-launch",
+      "runId": "2026-12-21-hyperframes-mark-launch-02",
+      "alt": "Summer sessions · Build a rotating mark from repeated shapes. Change the spacing, invert the colors and bring the logo back for the closing invitation.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-mark-launch-02",
+      "kind": "image",
+      "sourceSha256": "795b309b995c8230dc30bd988214e1d702392a129d1905f70dd8310e33cf3db5",
+      "files": [
+        {
+          "url": "/studio/media/413f558fb2eaaccf42e7/480.webp",
+          "bytes": 9922,
+          "sha256": "413f558fb2eaaccf42e7614de1de8cd82eed1a19af5e0afe75ccdb64809cc180",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/1b6925521a4fbd416618/960.webp",
+          "bytes": 20272,
+          "sha256": "1b6925521a4fbd41661837f5abdaec0102960e68a587580b943b7cd1de0d09a7",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/3b1ff0e3f09740dbda59/1280.webp",
+          "bytes": 27142,
+          "sha256": "3b1ff0e3f09740dbda5955a029a8d8ffd99cfa299ed5f071b4e0a38961e70827",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "skill": "cad-hyperframes-mark-launch",
+      "runId": "2026-12-21-hyperframes-mark-launch-02",
+      "alt": "Summer sessions · Build a rotating mark from repeated shapes. Change the spacing, invert the colors and bring the logo back for the closing invitation.",
+      "width": 1280,
+      "height": 720,
+      "id": "hyperframes-mark-launch-02-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "3331aae2512f9f34e56bbb6a7dd2107fcec25ab579d3abfe59a17695ed065d08",
+      "files": [
+        {
+          "url": "/studio/media/5113afca24a0c35f110a/loop.mp4",
+          "bytes": 74921,
+          "sha256": "5113afca24a0c35f110a3c8db32778bce3b9f9dc93648d68c17de54119fa2371",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/3331aae2512f9f34e56b/film.mp4",
+          "bytes": 5115348,
+          "sha256": "3331aae2512f9f34e56bbb6a7dd2107fcec25ab579d3abfe59a17695ed065d08",
+          "mime": "video/mp4",
+          "duration": 32,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/3b1ff0e3f09740dbda59/1280.webp",
+          "bytes": 27142,
+          "sha256": "3b1ff0e3f09740dbda5955a029a8d8ffd99cfa299ed5f071b4e0a38961e70827",
+          "mime": "image/webp",
+          "width": 1280,
+          "height": 720
+        }
+      ]
     }
   ]
 }

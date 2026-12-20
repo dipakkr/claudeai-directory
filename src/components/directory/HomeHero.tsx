@@ -25,8 +25,8 @@ export async function HomeMembers({ joinedLast7Days }: { joinedLast7Days?: numbe
   const joined = typeof joinedLast7Days === "number" && Number.isSafeInteger(joinedLast7Days) && joinedLast7Days >= 0
     ? `${joinedLast7Days.toLocaleString("en-US")} joined in the last 7 days` : null;
   const total = (
-    <span className={styles.total}>
-      <strong>{COMMUNITY_SIZE}</strong> members
+    <span className={styles.total} title="Community estimate including offline members">
+      <strong>{COMMUNITY_SIZE}</strong> community members
       {joined && <span className={styles.joined}>{joined}</span>}
     </span>
   );

@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import { shareImage } from "@/lib/seo";
 
+const title = "Weekly Launches Built with Claude";
+const description = "Discover new apps built with Claude every Wednesday, meet the makers, vote for your favorites and browse past launch weeks.";
+const path = "/launches";
+
 export const metadata: Metadata = {
-  title: "Weekly Launch Leaderboard | Apps Built with Claude",
-  description:
-    "Discover new apps built with Claude every Wednesday, upvote your favorites and browse previous launch weeks.",
-  alternates: { canonical: "/launches" },
-  twitter: { card: "summary_large_image", title: "Weekly Launch Leaderboard | Apps Built with Claude", images: [shareImage("/launches", "Weekly Launch Leaderboard | Apps Built with Claude").url] },
-  openGraph: {
-    images: [shareImage("/launches", "Weekly Launch Leaderboard | Apps Built with Claude")],
-    title: "Weekly Launch Leaderboard | Apps Built with Claude",
-    description:
-      "Explore apps launched by Claude community builders. Meet the makers and share feedback on their products.",
-    url: "/launches",
-  },
+  title,
+  description,
+  alternates: { canonical: path },
+  openGraph: { title, description, url: path, images: [shareImage(path, title)] },
+  twitter: { card: "summary_large_image", title, description, images: [shareImage(path, title).url] },
 };
 
 export default function ShowcaseLayout({ children }: { children: React.ReactNode }) {

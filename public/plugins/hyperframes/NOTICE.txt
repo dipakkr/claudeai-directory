@@ -1,0 +1,3 @@
+HyperFrames symbol by HeyGen. The directory uses the unmodified dark symbol to identify the project.
+https://github.com/heygen-com/hyperframes/blob/1d6a8392ec771cc74550b8f9c9b1359dc66b277e/docs/logo/symbol-dark.svg
+The repository license is included in LICENSE.txt.

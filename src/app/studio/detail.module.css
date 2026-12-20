@@ -229,3 +229,61 @@
 .builderDetail .audience > div > span { color: inherit; }
 .builderDetail .audience > div > span:not(:last-child)::after { content: ", "; margin: 0; opacity: 1; }
 .audienceLabel:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--cad-muted); }
+
+/* Leave space for the live price while the disabled button explains the check. */
+.pricePlaceholder {
+  display: inline-block;
+  width: 2.8em;
+  height: .8em;
+  vertical-align: middle;
+  border-radius: 6px;
+  background: var(--cad-line);
+}
+
+.interactiveExamples {
+  container-type: inline-size;
+  margin-top: 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cad-line);
+}
+.interactiveExamples h2 {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.025em;
+  margin: 0 0 10px !important;
+}
+.interactiveExamples ul { margin: 0; padding: 0; list-style: none; }
+.interactiveExamples li, .exampleName, .exampleActions, .exampleActions a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.interactiveExamples li { justify-content: space-between; padding: 10px 0; flex-wrap: wrap; }
+.interactiveExamples li + li { border-top: 1px solid var(--cad-line); }
+.exampleName { min-width: 0; overflow-wrap: anywhere; }
+.exampleName strong { font-size: 15px; font-weight: 550; line-height: 1.45; }
+.exampleName svg { color: var(--cad-accent); flex: none; }
+.exampleActions { flex-wrap: wrap; }
+.exampleActions a {
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  border: 1px solid var(--cad-line);
+  border-radius: 9px;
+  background: var(--cad-surface);
+}
+.exampleActions a:is(:hover, :focus-visible) { color: var(--cad-accent); border-color: currentColor; }
+.interactiveExamples small { color: var(--cad-desc); font-size: 13px; }
+@container (max-width: 480px) {
+  .interactiveExamples li { flex-direction: column; align-items: stretch; gap: 12px; padding: 15px 0; }
+  .exampleActions a { flex: 1 0 auto; min-height: 44px; }
+}
+.builderDetail .fitSection h3 { font-size: 15px !important; margin-bottom: 12px !important; }
+.builderDetail .detailContent :is(.deliverables p, .steps p, .testing li, .fitSection li, .faq p, .prompt p) {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.builderDetail .testing :is(summary, details > p) { color: var(--cad-desc); font-size: 13px; }

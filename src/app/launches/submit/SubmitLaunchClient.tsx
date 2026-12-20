@@ -450,6 +450,7 @@ function BadgeStep({
       { slug: app.id, badge_page_url: page },
       {
         onSuccess: (updated) => {
+          if (app.entry_required) track("launch_badge_verified");
           toast.success("Badge verified");
           onVerified(updated);
         },
@@ -473,9 +474,9 @@ function BadgeStep({
           <button type="button" onClick={refresh} className="ml-2 underline">Check status</button>
         </div> :
         <section className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
-          <h2 className="font-sans text-lg font-semibold">Skip the badge · ${LAUNCH_LINK_PRICE} once</h2>
-          <p className="mb-4 mt-1 text-sm leading-6 text-muted-foreground">Includes a premium dofollow link when {app.title} goes live. Your ranking still depends on votes.</p>
-          <LinkUpgradeDialog app={app} entry triggerLabel="Review payment" triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-lg cad-primary-action px-4 text-sm font-medium" />
+          <h2 className="font-sans text-lg font-semibold">Launch without a badge · ${LAUNCH_LINK_PRICE} once</h2>
+          <p className="mb-4 mt-1 text-sm leading-6 text-muted-foreground">No website changes needed. Once payment is confirmed, {app.title} joins the next Wednesday queue with a premium dofollow link at publication. Votes decide the winners.</p>
+          <LinkUpgradeDialog app={app} entry triggerLabel="Review paid launch" triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-lg cad-primary-action px-4 text-sm font-medium" />
         </section>)}
       <div className="mt-6 rounded-[14px] border border-border p-5 sm:p-6">
         <h3 className="font-sans text-[17px] font-medium text-foreground">Add our badge · Free</h3>

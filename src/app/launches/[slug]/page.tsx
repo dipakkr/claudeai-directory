@@ -149,10 +149,10 @@ export async function generateMetadata({
     alternates: { canonical: `/launches/${slug}` },
     robots: {
       index: true,
-      follow: hasDofollow(project),
+      follow: true,
       googleBot: {
         index: true,
-        follow: hasDofollow(project),
+        follow: true,
         "max-video-preview": -1,
         "max-image-preview": "large",
         "max-snippet": -1,
@@ -191,7 +191,7 @@ export default async function LaunchDetailPage({
   if (project.id && project.id !== slug) permanentRedirect(`/launches/${project.id}`);
 
   const appUrl = project.app_url || project.demo_url;
-  // Use the same entitlement for the website link and page-level robots directives.
+  // Keep external link permissions separate from crawling internal navigation.
   const allowed = project.followed_external_urls;
   const restricted = allowed !== undefined;
   const secondaryRel = restricted ? "nofollow noopener noreferrer" : "noopener noreferrer";

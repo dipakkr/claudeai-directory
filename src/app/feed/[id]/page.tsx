@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = titleOf(thread);
   const description = plainText(thread.body || "").slice(0, 160) || "A post on the Claude AI Directory community feed.";
   return {
-    title: pageTitle(title),
+    title: pageTitle(thread.launch_id ? `Launch discussion — ${title}` : title),
     description,
     alternates: { canonical: `/feed/${id}` },
     robots: isIndexable(thread) ? undefined : { index: false, follow: true },

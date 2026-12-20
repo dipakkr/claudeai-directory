@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import styles from "./launch-submit.module.css";
+import { LAUNCH_LINK_PRICE } from "@/lib/launch-options";
 import { useSignIn } from "@/components/auth/SignInDialog";
 
 export function LaunchEntry({ countdown, members, loading, signedIn, readOnly, initialUrl, onContinue, onManual }: {
@@ -16,7 +17,7 @@ export function LaunchEntry({ countdown, members, loading, signedIn, readOnly, i
           <h1 className="font-sans text-[clamp(29px,4.6cqw,40px)] leading-[1.1] font-semibold tracking-[-0.05em] text-foreground">
             Launch with <span className="text-primary">Claude.</span>
           </h1>
-          <p className={styles.intro}>Share your app, MCP server, skill or agent with the Claude community. Launch free with a verified badge or pay $29 once without one.</p>
+          <p className={styles.intro}>Launch your app on Wednesday. Add a verified badge for free, or pay ${LAUNCH_LINK_PRICE} once to skip the badge and include a premium website link.</p>
           <div className="@container mt-4">{members}</div>
         </div>
         <div className="grid h-[clamp(144px,39cqw,166px)] @min-[690px]:h-[clamp(166px,21cqw,186px)]">

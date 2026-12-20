@@ -7,16 +7,22 @@ import { agentToItem, mcpToItem, pluginToItem, skillToItem, type DirectoryItem }
 import { pluginResolution } from "@/lib/plugin-install";
 import { resourceTitle, shareImage } from "@/lib/seo";
 import type { Agent, MCPServer, Plugin, Skill } from "@/types";
+import { workflowExample, skillGuide } from "./PluginGuides";
 import PluginDetail from "./PluginDetail";
 
 const SITE_URL = "https://www.claudeai.directory";
+const pluginSnippets = new Map([
+  ["superpowers", "Install the Superpowers plugin for Claude Code and try a small feature request. Check the design, agree on a plan and test the result."],
+  ["sap-cds-mcp", "Explore the SAP CDS MCP plugin for Claude Code. Find setup instructions for searching CDS models and SAP Cloud Application Programming Model documentation."],
+]);
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const plugin = await fetchApi<Plugin>(`/plugins/${slug}`);
   if (!plugin) return { title: "Plugin Not Found" };
   const name = plugin.title || plugin.name;
-  const title = resourceTitle(`${name} Plugin`, plugin.description);
-  const description = (plugin.description || `${name} plugin for Claude Code`).slice(0, 160);
+  const title = slug === "superpowers" ? "Superpowers for Claude Code — Install and First Workflow" : resourceTitle(`${name} Plugin`, plugin.description);
+  const description = pluginSnippets.get(slug) ?? (plugin.description || `${name} plugin for Claude Code`).slice(0, 160);
   return {
     title: { absolute: title },
     description,
@@ -70,6 +76,8 @@ export default async function PluginPage({ params }: { params: Promise<{ slug: s
       <main className="min-w-0 [overflow-wrap:anywhere]">
         <PluginDetail
           plugin={plugin}
+          example={await workflowExample(slug)}
+          guide={skillGuide(slug, plugin.components?.skills)}
           resolution={resolution}
           related={(related?.data ?? []).filter((p) => p.id !== plugin.id).slice(0, 6).map(pluginToItem)}
           ecosystem={ecosystem}

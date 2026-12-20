@@ -9,7 +9,7 @@ import SkillsShell from "../studio/layout";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<CatalogParams> }): Promise<Metadata> {
   const params = await searchParams;
-  return { ...catalogMetadata, robots: { index: !Object.values(params).some(Boolean), follow: true }, ...shareMetadata("/skills", "Skills marketplace | Claude Directory", catalogMetadata.description ?? undefined) };
+  return { ...catalogMetadata, robots: { index: !Object.values(params).some(Boolean), follow: true }, ...shareMetadata("/skills", catalogMetadata.title.absolute, catalogMetadata.description ?? undefined) };
 }
 export default function SkillsPage({ searchParams }: { searchParams: Promise<CatalogParams> }) {
   if (directoryLayoutEnabled) return <DirectoryShell skills={skillNavigation}><CatalogPage searchParams={searchParams} preview /></DirectoryShell>;

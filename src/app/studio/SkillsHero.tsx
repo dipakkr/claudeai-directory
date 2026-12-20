@@ -1,4 +1,4 @@
-import { SkillOfferCopy } from "./useSkillPrices";
+import SkillOfferDialog from "@/components/home/SkillOfferDialog";
 import CollectionBanner from "@/components/directory/CollectionBanner";
 import { AgentLogos } from "@/components/directory/DirectoryHero";
 import { mediaAssets, mediaImage } from "@/data/studio/catalog";
@@ -16,10 +16,13 @@ export default function SkillsHero() {
   return (
     <CollectionBanner
       title="Skills"
-      description={<SkillOfferCopy fallback="Explore images, videos, decks and websites. See how each was made and choose a skill for your project." />}
+      description="Browse real examples of videos, websites, slide decks and images. Pick a skill to make your own."
       previews={previews}
     >
-      <AgentLogos hosts={["claude", "codex", "cursor"]} />
+      <div className="flex flex-wrap items-center gap-x-5">
+        <SkillOfferDialog manual />
+        <AgentLogos hosts={["claude", "codex", "cursor"]} />
+      </div>
     </CollectionBanner>
   );
 }
