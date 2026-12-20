@@ -1,0 +1,120 @@
+.invitation {
+  position: fixed;
+  z-index: 35;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(354px, calc(100vw - 40px));
+  max-height: calc(100dvh - 112px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--builder-border);
+  border-radius: 12px;
+  box-shadow: 0 3px 8px #0001, 0 16px 48px #0002;
+}
+
+:global(.dark) .invitation { box-shadow: 0 8px 32px #0005, 0 1px 5px #0003; }
+:global(body:has([role="dialog"])) .invitation { display: none; }
+
+.panel {
+  padding: 18px;
+  background: color-mix(in srgb, var(--builder-surface) 70%, var(--builder-background));
+}
+
+.dismiss {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--builder-muted);
+  border-radius: var(--builder-radius);
+}
+
+.dismiss:hover, .secondary:hover { color: var(--builder-text); background: var(--builder-hover); }
+.opener {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  margin-right: 40px;
+  font-size: 13px;
+  font-weight: 550;
+  border-right: 1px solid var(--builder-border);
+}
+.opener svg { color: var(--builder-accent); }
+.invitation .opener:focus-visible { outline-offset: -3px; }
+.eyebrow, .continue, .row, .panel .help { display: flex; align-items: center; gap: 8px; }
+.eyebrow {
+  margin: 0 32px 12px 0;
+  color: var(--builder-accent);
+  font: 550 11px/1.4 var(--builder-mono);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.eyebrow::after {
+  content: "";
+  flex: 1;
+  margin-left: 4px;
+  border-top: 1px dashed color-mix(in srgb, var(--builder-muted) 38%, transparent);
+}
+
+.panel h2 { font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -.035em; }
+.panel p { margin-top: 6px; font-size: 13px; line-height: 1.48; color: var(--builder-muted); }
+.row { margin-top: 14px; flex-wrap: wrap; }
+.panel :is(input[type="email"], select, textarea) {
+  min-width: 0;
+  height: 38px;
+  padding-inline: 10px;
+  border: 1px solid var(--builder-border);
+  border-radius: var(--builder-radius);
+  background: var(--builder-background);
+  color: var(--builder-text);
+  font-size: 13px;
+}
+.row input { flex: 1 1 128px; }
+.row input::placeholder { color: var(--builder-muted); }
+.submit, .secondary {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--builder-radius);
+  font-size: 13px;
+  font-weight: 550;
+}
+.submit { color: var(--cad-on-brand); background: var(--cad-brand-fill); }
+.submit:enabled:hover { background: var(--cad-brand-fill-hover); }
+.submit:disabled { opacity: .7; cursor: progress; }
+.panel .consent { margin-top: 11px; font-size: 11.5px; line-height: 1.48; }
+.consent a { color: var(--builder-text); text-decoration: underline; text-underline-offset: 2px; }
+.panel label { display: block; margin-top: 12px; font-size: 13px; line-height: 1.45; }
+.panel :is(select, textarea) { display: block; width: 100%; margin-top: 4px; }
+.panel textarea { height: 72px; resize: vertical; padding-block: 8px; }
+.panel .help { align-items: flex-start; }
+.help input { flex: none; margin-top: 2px; accent-color: var(--builder-accent); }
+.secondary { color: var(--builder-muted); }
+.continue { margin-top: 14px; color: var(--builder-accent); font-size: 13px; font-weight: 550; }
+.panel .error { margin-top: 10px; color: #b53328; }
+:global(.dark) .panel .error { color: #ff998c; }
+
+/* Keep the Members sign-in action accessible until someone opens the form. */
+.invitation[data-compact="always"] { width: auto; }
+.invitation[data-compact="always"] .panel { display: none; }
+.invitation[data-compact="always"] .dismiss { top: 4px; right: 4px; width: 36px; height: 36px; }
+.invitation[data-compact="always"] .opener { display: flex; }
+
+@media (max-width: 720px), (max-height: 520px) {
+  .invitation {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(354px, calc(100vw - 24px));
+  }
+  .invitation[data-compact="mobile"] { width: auto; }
+  .invitation[data-compact="mobile"] .panel { display: none; }
+  .invitation[data-compact="mobile"] .dismiss { top: 4px; right: 4px; width: 36px; height: 36px; }
+  .invitation[data-compact="mobile"] .opener { display: flex; }
+  .panel { padding: 16px; }
+  .panel :is(input[type="email"], select, textarea) { font-size: 16px; }
+  .submit, .secondary, .panel :is(input[type="email"], select) { min-height: 42px; }
+}

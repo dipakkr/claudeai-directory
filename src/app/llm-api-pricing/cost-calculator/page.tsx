@@ -1,8 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,8 +26,7 @@ const CompareCost = () => {
     const mostExpensive = comparisons.length > 0 ? comparisons[comparisons.length - 1] : null;
 
     return (
-        <div className="min-h-screen bg-background flex flex-col">
-            <Header />
+        <>
             <main className="flex-1">
                 <div className="border-b border-border">
                     <div className="container py-12">
@@ -263,8 +260,7 @@ const CompareCost = () => {
                     </div>
                 </div>
             </main>
-            <Footer />
-        </div>
+        </>
     );
 };
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ListingPage from "@/components/directory/ListingPage";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import IntegrationLinks from "@/components/directory/IntegrationLinks";
 import { CollectionPageSchema } from "@/components/seo/JsonLd";
 import { fetchApi } from "@/lib/api-server";
 import { buildOrders, pluginToItem } from "@/lib/directory";
@@ -24,8 +26,10 @@ export default async function PluginsPage({ searchParams }: { searchParams: List
     ? ` ${plugins.length} plugins with ${sum("skills").toLocaleString("en-US")} skills, ${sum("agents")} agents and ${sum("commands")} commands between them.`
     : "";
 
-  return (
+  const listing = (
     <ListingPage
+      type="plugin"
+      builderPreview={directoryLayoutEnabled}
       title="Claude Plugins Marketplace"
       description={`Plugins bundle skills, agents, commands and MCP servers into one install for Claude Code.${inside}`}
       items={items}
@@ -34,6 +38,7 @@ export default async function PluginsPage({ searchParams }: { searchParams: List
       initialCategory={params.category}
       initialQuery={params.search}
       emptyMessage="Plugins are loading. Check back soon."
+      afterCollections={<IntegrationLinks from="plugins" />}
       schema={
         <CollectionPageSchema
           name="Claude Plugins Marketplace"
@@ -58,11 +63,12 @@ export default async function PluginsPage({ searchParams }: { searchParams: List
       <p>
         Each plugin page lists what it adds, and every skill, agent and command has its own page with its full
         instructions, so you can read what Claude will be told to do. They also show up in{" "}
-        <Link href="/skills" className="text-foreground underline underline-offset-4 hover:text-primary">Skills</Link> and{" "}
+        <Link href="/skills/community" className="text-foreground underline underline-offset-4 hover:text-primary">Community skills</Link> and{" "}
         <Link href="/agents" className="text-foreground underline underline-offset-4 hover:text-primary">Agents</Link>, marked
         with the plugin they come in. The plugins listed here come from the marketplaces Anthropic publishes; install counts
         are Anthropic&apos;s, from Claude Marketplace.
       </p>
     </ListingPage>
   );
+  return directoryLayoutEnabled ? <DirectoryShell>{listing}</DirectoryShell> : listing;
 }

@@ -1,0 +1,1450 @@
+{
+  "poster-localizer-01": {
+    "id": "poster-localizer-01",
+    "alt": "Night Flight in English and French, portrait and landscape exhibition posters",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "files": [
+      {
+        "url": "/studio/covers/poster-localizer-01-c92797fe0e0e.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 24414,
+        "sha256": "c92797fe0e0ec3d0734d50425e24d20e5b39858305eeffe52edeb86caeacc9b3",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/poster-localizer-01-9538660972a4.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 77156,
+        "sha256": "9538660972a4420593c13778805bdf016187223f2ec7548a1169a9597b5f3146",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "shot-continuity-board-01": {
+    "id": "shot-continuity-board-01",
+    "alt": "A study in red, the four poppy shots in sequence",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "files": [
+      {
+        "url": "/studio/covers/shot-continuity-board-01-c82ad8331950.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18292,
+        "sha256": "c82ad833195017e2b52cf417b8f8f9dd52f0754a3aa5c0a06721399e7b8b584a",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/shot-continuity-board-01-f5148580b7db.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 52694,
+        "sha256": "f5148580b7db2c2f3c498ef788bfd49f4ab73f33b3a8cb383418aa3f43c98466",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "release-change-cards-01": {
+    "id": "release-change-cards-01",
+    "alt": "Printroom example comparing the lifetime of new proof links in versions 2.3 and 2.4",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "files": [
+      {
+        "url": "/studio/covers/release-change-cards-01-519e13e76ed6.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 9770,
+        "sha256": "519e13e76ed6fe95304ee8e2270de80de360c81114bb1a4c7ffbbb48fe9405dc",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/release-change-cards-01-723cd3dcd7ef.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 21012,
+        "sha256": "723cd3dcd7efd0992a67628ea0d1a69387ac4012e68c503befc0bcd151e33849",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "youtube-chapter-guide-01": {
+    "id": "youtube-chapter-guide-01",
+    "alt": "Lighting cobalt glass, setup through shadow in four timestamped shots",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "files": [
+      {
+        "url": "/studio/covers/youtube-chapter-guide-01-3406348b8f20.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15664,
+        "sha256": "3406348b8f20d4f0e153f311d9b0a2011f5b4e2d55d303beea52839492652b41",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/youtube-chapter-guide-01-0bfc0b58b226.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 37066,
+        "sha256": "0bfc0b58b22619c6a1a0354a7f5142f804b4504614a25f845cf60f0e4f8d65d3",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "reels-checklist-overlay-01": {
+    "id": "reels-checklist-overlay-01",
+    "alt": "Three timed states from the illustrated DJ kit checklist, from empty tray to packed case",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "files": [
+      {
+        "url": "/studio/covers/reels-checklist-overlay-01-76a072403639.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15920,
+        "sha256": "76a07240363971ac12bfaf00776de94f142896bc2154cf68d4d2f77d02b1b4d9",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/reels-checklist-overlay-01-8cbd297947fe.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 40606,
+        "sha256": "8cbd297947fe2b81c04f5d3ee9523a50d7446206d4a3204033f88cbf3b488e9e",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "linkedin-insight-card-01": {
+    "id": "linkedin-insight-card-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "LinkedIn Insight Card: 2 different example outputs",
+    "exampleIds": [
+      "linkedin-insight-card-01",
+      "linkedin-insight-card-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/linkedin-insight-card-01-gallery-3f6909168d41.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15290,
+        "sha256": "3f6909168d41b04fb056711c38cb697d9f3025ecab70e9b52d4106ec452582b1",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/linkedin-insight-card-01-gallery-5ae359cd4374.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 35812,
+        "sha256": "5ae359cd437469d61a4ce32fe096a1bc5f4f72fad080599fa2037902cc827c8d",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "linkedin-document-cover-01": {
+    "id": "linkedin-document-cover-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "LinkedIn Document Cover: 3 different example outputs",
+    "exampleIds": [
+      "linkedin-document-cover-01",
+      "linkedin-document-cover-02",
+      "linkedin-document-cover-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/linkedin-document-cover-01-gallery-4d76f79aed65.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 12684,
+        "sha256": "4d76f79aed656814e43a5505e71e445b05081dd617b524c279de9d8efc2c6cef",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/linkedin-document-cover-01-gallery-7554ab21ab4a.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 32916,
+        "sha256": "7554ab21ab4a50a19312922efd1998d7e66a39a6a5c438cb01e5cc6551150b4c",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "linkedin-event-promo-01": {
+    "id": "linkedin-event-promo-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "LinkedIn Event Promo: 4 different example outputs",
+    "exampleIds": [
+      "linkedin-event-promo-01",
+      "linkedin-event-promo-02",
+      "linkedin-event-promo-03",
+      "linkedin-event-promo-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/linkedin-event-promo-01-gallery-bd07178f8042.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18690,
+        "sha256": "bd07178f80422b40378838719106da1ae5f5a371ffdf2a6d3f5dce945fcbfd4f",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/linkedin-event-promo-01-gallery-98f042885efd.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 46804,
+        "sha256": "98f042885efd35f1dc5178c814002692c418a9e2177b73afb60273d6ab64cfab",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "linkedin-data-story-01": {
+    "id": "linkedin-data-story-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "LinkedIn Data Story: 2 different example outputs",
+    "exampleIds": [
+      "linkedin-data-story-01",
+      "linkedin-data-story-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/linkedin-data-story-01-gallery-965d2d2e6837.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 8040,
+        "sha256": "965d2d2e68372debbbe13ae867ae83f0bd2d4438c1d6aadd997ec833360c3f2a",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/linkedin-data-story-01-gallery-1205b70ddda4.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 20364,
+        "sha256": "1205b70ddda49787f51ec3f0c0a6f39980f1435aa761f30f5c2f5a6c8ad90b82",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "linkedin-company-culture-image-01": {
+    "id": "linkedin-company-culture-image-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "LinkedIn Company Culture Image: 2 different example outputs",
+    "exampleIds": [
+      "linkedin-company-culture-image-01",
+      "linkedin-company-culture-image-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/linkedin-company-culture-image-01-gallery-c10e702e1b6d.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13670,
+        "sha256": "c10e702e1b6d2da5306765a2492fbf524207004ae6977ba788ff3ffdc2b6993b",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/linkedin-company-culture-image-01-gallery-a98cd050f09c.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 34576,
+        "sha256": "a98cd050f09c2407997b3e906d893e5e6c905df3f844185d1f68bdcde324c75a",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "shopify-product-hero-01": {
+    "id": "shopify-product-hero-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Shopify Product Hero: 2 different example outputs",
+    "exampleIds": [
+      "shopify-product-hero-01",
+      "shopify-product-hero-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/shopify-product-hero-01-gallery-2b0cc7c9e964.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 7042,
+        "sha256": "2b0cc7c9e964452177645c4eee53e05c3dee266f9d5b3e093542b67cb9d3a7b3",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/shopify-product-hero-01-gallery-13b96b6047e8.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 18250,
+        "sha256": "13b96b6047e8e631cc5a2b2a0651f812649da0246169811b6e4d1b8f4832ad0f",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "shopify-collection-banner-01": {
+    "id": "shopify-collection-banner-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Shopify Collection Banner: 4 different example outputs",
+    "exampleIds": [
+      "shopify-collection-banner-01",
+      "shopify-collection-banner-02",
+      "shopify-collection-banner-03",
+      "shopify-collection-banner-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/shopify-collection-banner-01-gallery-f631945a2fec.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 9776,
+        "sha256": "f631945a2fec9223229e270cc148d5044ac169f8da70c75f59ee371f4668f961",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/shopify-collection-banner-01-gallery-868f973a4e7f.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 27524,
+        "sha256": "868f973a4e7f546fcb0f2bce4ec08d84dbde3f70fa0a764dcc83ca1b5bbc2936",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "product-bundle-flatlay-01": {
+    "id": "product-bundle-flatlay-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Product Bundle Flatlay: 2 different example outputs",
+    "exampleIds": [
+      "product-bundle-flatlay-01",
+      "product-bundle-flatlay-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/product-bundle-flatlay-01-gallery-6442bd2a2ed5.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 9244,
+        "sha256": "6442bd2a2ed51579d9ac6328d6883df713b61d9310d06f2a4f026ee1eef559ce",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/product-bundle-flatlay-01-gallery-d8b0396d9b94.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 28536,
+        "sha256": "d8b0396d9b94745f07b4df559cd97d7c061069d7569943267cb0a7b599430bca",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "amazon-packaging-detail-01": {
+    "id": "amazon-packaging-detail-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Amazon Packaging Detail: 2 different example outputs",
+    "exampleIds": [
+      "amazon-packaging-detail-01",
+      "amazon-packaging-detail-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/amazon-packaging-detail-01-gallery-ca6f3ff9ba17.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 7584,
+        "sha256": "ca6f3ff9ba179f7f1f2ca9d50f1ebebd0ca0b6278489baa5626eb6397eacd1b6",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/amazon-packaging-detail-01-gallery-434b4af41372.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 18674,
+        "sha256": "434b4af413728849931f2515cb4a67a1bff62e2d173a525b1935f52f912a23d5",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "amazon-aplus-brand-story-01": {
+    "id": "amazon-aplus-brand-story-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Amazon A+ Brand Story: 4 different example outputs",
+    "exampleIds": [
+      "amazon-aplus-brand-story-01",
+      "amazon-aplus-brand-story-02",
+      "amazon-aplus-brand-story-03",
+      "amazon-aplus-brand-story-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/amazon-aplus-brand-story-01-gallery-7689872d3909.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14262,
+        "sha256": "7689872d3909346ab2eb381094d0258c20bdfa27622cd22ed0e5108f26ed46a3",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/amazon-aplus-brand-story-01-gallery-e1c3dfedff71.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 41052,
+        "sha256": "e1c3dfedff71877e92baf1969c7698a3c5ed7744cb2866dfe2f674f9cec8a3eb",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "amazon-feature-infographic-01": {
+    "id": "amazon-feature-infographic-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Amazon Feature Infographic: 2 different example outputs",
+    "exampleIds": [
+      "amazon-feature-infographic-01",
+      "amazon-feature-infographic-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/amazon-feature-infographic-01-gallery-245f645ac94e.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 8790,
+        "sha256": "245f645ac94ecbc3f079ad9567b0629795710e052b6f3620684852d1162ff1c3",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/amazon-feature-infographic-01-gallery-487a5cdcb885.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 21758,
+        "sha256": "487a5cdcb8854bf5a4f70682ccc98755db2f72b5a46e7bb1617fda8e73a6e328",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "amazon-product-comparison-01": {
+    "id": "amazon-product-comparison-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Amazon Product Comparison: 2 different example outputs",
+    "exampleIds": [
+      "amazon-product-comparison-01",
+      "amazon-product-comparison-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/amazon-product-comparison-01-gallery-66b9783f605f.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 8560,
+        "sha256": "66b9783f605f4c79a336153179b256e811bf8f4776af84d5276bb991c826b1d9",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/amazon-product-comparison-01-gallery-d7eafcd9c289.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 19782,
+        "sha256": "d7eafcd9c289924443b0dedb328b596a448bbb2add25a6bbe413e59a8b514bf0",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "amazon-store-collection-tile-01": {
+    "id": "amazon-store-collection-tile-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Amazon Store Collection Tile: 2 different example outputs",
+    "exampleIds": [
+      "amazon-store-collection-tile-01",
+      "amazon-store-collection-tile-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/amazon-store-collection-tile-01-gallery-871d1024fbd3.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 6122,
+        "sha256": "871d1024fbd3c519d91205fd88ef53f5fee84e8fe5e8404b2f61d7bf3268253a",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/amazon-store-collection-tile-01-gallery-b0a63f72b6e7.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 15624,
+        "sha256": "b0a63f72b6e7321e92efc96cbf1204317d7401250156625b40aa955ef50f36f5",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "commercial-doodle-ad-01": {
+    "id": "commercial-doodle-ad-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Commercial Doodle Ad: 2 different example outputs",
+    "exampleIds": [
+      "commercial-doodle-ad-01",
+      "commercial-doodle-ad-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/commercial-doodle-ad-01-gallery-8ecba6fcfd30.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18750,
+        "sha256": "8ecba6fcfd30badec49fe0e35d609cd136fc00b7bd7a988ba25654e6a5c0231d",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/commercial-doodle-ad-01-gallery-734378172bd6.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 51704,
+        "sha256": "734378172bd6fd3398ddc0981bd215261b10016bf8a46181affcfbdb9d638403",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "surreal-product-campaign-01": {
+    "id": "surreal-product-campaign-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Surreal Product Campaign: 2 different example outputs",
+    "exampleIds": [
+      "surreal-product-campaign-01",
+      "surreal-product-campaign-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/surreal-product-campaign-01-gallery-683bb7c8efc9.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15184,
+        "sha256": "683bb7c8efc903e663944285aecde23dd540fce428350b2105635fb27741710f",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/surreal-product-campaign-01-gallery-abcb9b0a3b14.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 43014,
+        "sha256": "abcb9b0a3b14970330d434edfc73367de88738e23f99b0c8ba8f15ef2306fe5e",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "pinterest-product-pin-01": {
+    "id": "pinterest-product-pin-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Pinterest Product Pin: 3 different example outputs",
+    "exampleIds": [
+      "pinterest-product-pin-01",
+      "pinterest-product-pin-02",
+      "pinterest-product-pin-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/pinterest-product-pin-01-gallery-bc97a8314879.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 20680,
+        "sha256": "bc97a8314879aac7be93e1d893a307158ccd50edd1ad709a8d5b4d37e31ce66c",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/pinterest-product-pin-01-gallery-66a5b5c9486e.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 68224,
+        "sha256": "66a5b5c9486ee4bf45da190a789121a7bbda3108bc3c00d9781734b20e599a42",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "seasonal-sale-campaign-01": {
+    "id": "seasonal-sale-campaign-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Seasonal Sale Campaign: 2 different example outputs",
+    "exampleIds": [
+      "seasonal-sale-campaign-01",
+      "seasonal-sale-campaign-02"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/seasonal-sale-campaign-01-gallery-6022540729e5.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17600,
+        "sha256": "6022540729e5aecc63bb74d5893b1938beddaa3750a2ffe611e49beb5c50d56e",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/seasonal-sale-campaign-01-gallery-04c4dada0e2d.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 48366,
+        "sha256": "04c4dada0e2dd3c486f6d2668152f5f3a9811cdbc2c995c79d8e724d78125585",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "handwritten-notes-document-01": {
+    "id": "handwritten-notes-document-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Handwritten Notes Document: 3 different example outputs",
+    "exampleIds": [
+      "handwritten-notes-document-01",
+      "handwritten-notes-document-03",
+      "handwritten-notes-document-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/handwritten-notes-document-01-gallery-eb9ea5953ed0.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 22124,
+        "sha256": "eb9ea5953ed0242635237577a4ded211830ebe4cf1463c80a5e49972bea8a654",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/handwritten-notes-document-01-gallery-67cd8cfdfd22.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 65140,
+        "sha256": "67cd8cfdfd22d7ab7c8843b61c81a57dc1624f1705ca8f6dbb8dbf178d0248ed",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "beauty-product-ads-01": {
+    "id": "beauty-product-ads-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Beauty Product Ads: 3 different example outputs",
+    "exampleIds": [
+      "beauty-product-ads-01",
+      "beauty-product-ads-02",
+      "beauty-product-ads-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/beauty-product-ads-01-gallery-18ce55da8952.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 15448,
+        "sha256": "18ce55da895266c5b15c5f6598af1ca4d285f11f37e4db282568fb7f3bf62fce",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/beauty-product-ads-01-gallery-40e2847a69ea.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 42220,
+        "sha256": "40e2847a69ea66d468564ff42d23bbde3773f53df565db01473d55081d0a6d49",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "fashion-product-ads-01": {
+    "id": "fashion-product-ads-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Fashion Product Ads: 3 different example outputs",
+    "exampleIds": [
+      "fashion-product-ads-01",
+      "fashion-product-ads-02",
+      "fashion-product-ads-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/fashion-product-ads-01-gallery-846f204e5ad5.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16066,
+        "sha256": "846f204e5ad54cb1ea10b1a719442c65e7f0e6ef58acf8d0ac736e73c242b154",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/fashion-product-ads-01-gallery-3f42a870fee9.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 46672,
+        "sha256": "3f42a870fee98df8f8b6888bd8fc4d4bb14ba20edb4da7410b7266c1abceb5a3",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "home-product-ads-01": {
+    "id": "home-product-ads-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Home Product Demo Ads: 3 different example outputs",
+    "exampleIds": [
+      "home-product-ads-01",
+      "home-product-ads-02",
+      "home-product-ads-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/home-product-ads-01-gallery-4e37b888f0c7.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16578,
+        "sha256": "4e37b888f0c7f0f906a26d80458fda50ef3e256374f6f2b1b622c987d4de17c4",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/home-product-ads-01-gallery-20e374c8c08e.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 47120,
+        "sha256": "20e374c8c08ec77966d7a324ef7fa42a1d47988e8612f33f29280cae487a30eb",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "tech-accessory-ads-01": {
+    "id": "tech-accessory-ads-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Tech Accessory Demo Ads: 3 different example outputs",
+    "exampleIds": [
+      "tech-accessory-ads-01",
+      "tech-accessory-ads-02",
+      "tech-accessory-ads-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/tech-accessory-ads-01-gallery-ae64f8cbd51e.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 13874,
+        "sha256": "ae64f8cbd51e7d4c2a63a9d78dd678024e8aae8dab5f76c63ea52789c33c6dad",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/tech-accessory-ads-01-gallery-ac84c84a0f91.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 35912,
+        "sha256": "ac84c84a0f91ad4a35877ae9569c33ad2b4e4aba86dac4002432940fa4d374cc",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "sports-outdoor-ads-01": {
+    "id": "sports-outdoor-ads-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Sports and Outdoor Product Ads: 3 different example outputs",
+    "exampleIds": [
+      "sports-outdoor-ads-01",
+      "sports-outdoor-ads-02",
+      "sports-outdoor-ads-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/sports-outdoor-ads-01-gallery-bd7011a7e021.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 18820,
+        "sha256": "bd7011a7e021962bc7d2d236d8609ccf81f36509cdfc131f2f9ccbf1232facd8",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/sports-outdoor-ads-01-gallery-4b26b67c49a7.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 62346,
+        "sha256": "4b26b67c49a7846213939648c76939977a70e24c14f1139453cbb1ad3dc5d6a2",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "layered-paper-cover-01": {
+    "id": "layered-paper-cover-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Layered Paper Cover: 4 different example outputs",
+    "exampleIds": [
+      "layered-paper-cover-01",
+      "layered-paper-cover-02",
+      "layered-paper-cover-03",
+      "layered-paper-cover-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/layered-paper-cover-01-gallery-1a89a038f2c3.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19404,
+        "sha256": "1a89a038f2c3302282f0246979656485510cb7ab57ed2e0ca7c8c6a7594702a4",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/layered-paper-cover-01-gallery-d5181fdcec88.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 54408,
+        "sha256": "d5181fdcec884f62145999e288c4d61cbfd4cb4f61b895f3068bced166654e09",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "engraved-story-cover-01": {
+    "id": "engraved-story-cover-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Engraved Story Cover: 4 different example outputs",
+    "exampleIds": [
+      "engraved-story-cover-01",
+      "engraved-story-cover-02",
+      "engraved-story-cover-03",
+      "engraved-story-cover-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/engraved-story-cover-01-gallery-bfecf7d6e71f.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 28858,
+        "sha256": "bfecf7d6e71f2569887773edcc325e9c70a8104e6048875c034114711aabd0d2",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/engraved-story-cover-01-gallery-b2edf651d0b2.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 107296,
+        "sha256": "b2edf651d0b2e304f0c658e7e4fd2c9f6fb2f7cc0d693c6ca942047760042c8f",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "product-parts-poster-01": {
+    "id": "product-parts-poster-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Product Parts Poster: 3 different example outputs",
+    "exampleIds": [
+      "product-parts-poster-01",
+      "product-parts-poster-02",
+      "product-parts-poster-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/product-parts-poster-01-gallery-14aac7918d33.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 9180,
+        "sha256": "14aac7918d334ca647e67bd4440f34a6f143a7ef49449a84bd02d5d90984d131",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/product-parts-poster-01-gallery-ca1de663cf63.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 23672,
+        "sha256": "ca1de663cf635b59393f0c3f6cdb61e6f723f068a9dbc24bace24f98ef08642e",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "watercolour-process-map-01": {
+    "id": "watercolour-process-map-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Watercolour Process Map: 4 different example outputs",
+    "exampleIds": [
+      "watercolour-process-map-01",
+      "watercolour-process-map-02",
+      "watercolour-process-map-03",
+      "watercolour-process-map-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/watercolour-process-map-01-gallery-92710bb34a04.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19536,
+        "sha256": "92710bb34a042f74fcf723996edd9bdc31ca088dab59e120472399bfefa7adc1",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/watercolour-process-map-01-gallery-1dfbdb4e1d40.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 58826,
+        "sha256": "1dfbdb4e1d402db0f51e4e35c370d00699c57f6cac73b28033368dce6e139f36",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "isometric-workflow-scene-01": {
+    "id": "isometric-workflow-scene-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Isometric Workflow Scene: 4 different example outputs",
+    "exampleIds": [
+      "isometric-workflow-scene-01",
+      "isometric-workflow-scene-02",
+      "isometric-workflow-scene-03",
+      "isometric-workflow-scene-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/isometric-workflow-scene-01-gallery-b9bdde9d36ac.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 23202,
+        "sha256": "b9bdde9d36ac66124694fd3822df97c57ac42681927d6aaa13d5ed809bff526f",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/isometric-workflow-scene-01-gallery-ec786df6f598.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 72682,
+        "sha256": "ec786df6f598882b27f08ba91571a4eef16c00197112663e0542c82ef409a33c",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "geometric-share-card-01": {
+    "id": "geometric-share-card-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Geometric Share Card: 4 different example outputs",
+    "exampleIds": [
+      "geometric-share-card-01",
+      "geometric-share-card-02",
+      "geometric-share-card-03",
+      "geometric-share-card-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/geometric-share-card-01-gallery-18f2a1b4e668.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 11994,
+        "sha256": "18f2a1b4e668e39331d6bddeb61b5ad39fbb7af92e437d0279c0fa8bce9858bf",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/geometric-share-card-01-gallery-03d006aaffe4.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 28020,
+        "sha256": "03d006aaffe4cc5be5a962893ec47ec196f427ee6a0ba0080967c5445ffb3e30",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "bold-cutout-og-01": {
+    "id": "bold-cutout-og-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Bold Cutout OG: 4 different example outputs",
+    "exampleIds": [
+      "bold-cutout-og-01",
+      "bold-cutout-og-02",
+      "bold-cutout-og-03",
+      "bold-cutout-og-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/bold-cutout-og-01-gallery-3b73c44414e1.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 27046,
+        "sha256": "3b73c44414e1c724d1e2106b681be8d7050e1786c0f746041118115ebce279e9",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/bold-cutout-og-01-gallery-8ce45a1ad976.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 73292,
+        "sha256": "8ce45a1ad976cba4e86e9d0fb08425c7c0d44c21c109a00d68a73b8f9b0f3e8e",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "calm-clay-og-01": {
+    "id": "calm-clay-og-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Calm Clay OG: 4 different example outputs",
+    "exampleIds": [
+      "calm-clay-og-01",
+      "calm-clay-og-02",
+      "calm-clay-og-03",
+      "calm-clay-og-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/calm-clay-og-01-gallery-c1cfbdc111df.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16706,
+        "sha256": "c1cfbdc111df4957bb4f0710f111b14e55d5aa0cf1774ec33fc3762d66be9763",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/calm-clay-og-01-gallery-b4d39eff3774.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 41500,
+        "sha256": "b4d39eff37741f62f91050822b4e4b3be1fe6b46dd4a69623a7de3ab7c88b74c",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "luminous-gradient-og-01": {
+    "id": "luminous-gradient-og-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Luminous Gradient OG: 4 different example outputs",
+    "exampleIds": [
+      "luminous-gradient-og-01",
+      "luminous-gradient-og-02",
+      "luminous-gradient-og-03",
+      "luminous-gradient-og-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/luminous-gradient-og-01-gallery-e76afe9abe61.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19788,
+        "sha256": "e76afe9abe61d59a6a4a6fdd4929021eaf36a546afc90f38907af1a410f9f29e",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/luminous-gradient-og-01-gallery-f4d8eba9dfa3.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 53442,
+        "sha256": "f4d8eba9dfa32b6ebc38aae7ffb0373bfca82b623aa166724730c4237e7c677e",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "product-interface-og-01": {
+    "id": "product-interface-og-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Product Interface OG: 4 different example outputs",
+    "exampleIds": [
+      "product-interface-og-01",
+      "product-interface-og-02",
+      "product-interface-og-03",
+      "product-interface-og-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/product-interface-og-01-gallery-feded43d6575.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 20326,
+        "sha256": "feded43d6575a7483ffa43065ab9ce41b8f42419fcd6d02acdffd939004e9937",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/product-interface-og-01-gallery-e5aa666f3209.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 50830,
+        "sha256": "e5aa666f32095706615129c810d5d4bb78b49f1dbc055bbfcf38ea3ba05f351a",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "layered-stack-infographic-01": {
+    "id": "layered-stack-infographic-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Layered Stack Infographic: 3 different example outputs",
+    "exampleIds": [
+      "layered-stack-infographic-01",
+      "layered-stack-infographic-02",
+      "layered-stack-infographic-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/layered-stack-infographic-01-gallery-33133a52e00c.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 19636,
+        "sha256": "33133a52e00c39a94194a628bfd59f92a410240b5fad8b064bc1210ea101ea37",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/layered-stack-infographic-01-gallery-31df91bc343b.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 56066,
+        "sha256": "31df91bc343b156412b57b6bb485a22e81060f503bd892bb0062a5c6c7753931",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "department-map-infographic-01": {
+    "id": "department-map-infographic-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Department Map Infographic: 3 different example outputs",
+    "exampleIds": [
+      "department-map-infographic-01",
+      "department-map-infographic-02",
+      "department-map-infographic-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/department-map-infographic-01-gallery-52bfe709f283.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 22338,
+        "sha256": "52bfe709f283d8a19d983c78f5be0dd924510591586bdb11bda4ef8cfac2e1bd",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/department-map-infographic-01-gallery-478c7bd4b8a2.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 60628,
+        "sha256": "478c7bd4b8a2054fe9f09e750d32bcc6f65b3ea0547f2b2a845e450c3e64c6da",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "numbered-grid-infographic-01": {
+    "id": "numbered-grid-infographic-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Numbered Grid Infographic: 3 different example outputs",
+    "exampleIds": [
+      "numbered-grid-infographic-01",
+      "numbered-grid-infographic-02",
+      "numbered-grid-infographic-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/numbered-grid-infographic-01-gallery-26ac1a52ab8f.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 21594,
+        "sha256": "26ac1a52ab8f57a3476806c9a406da91f195a19bdd89ae24f319f5f6372105c3",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/numbered-grid-infographic-01-gallery-3b1e4e568a96.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 61670,
+        "sha256": "3b1e4e568a96a4903407370710e2ce68b7877d8073584af6c448d9d8573ff30f",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "folder-workflow-infographic-01": {
+    "id": "folder-workflow-infographic-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Folder Workflow Infographic: 3 different example outputs",
+    "exampleIds": [
+      "folder-workflow-infographic-01",
+      "folder-workflow-infographic-02",
+      "folder-workflow-infographic-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/folder-workflow-infographic-01-gallery-5c3db70ed2cb.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17214,
+        "sha256": "5c3db70ed2cb478b708a0def08989a16dd16335d3b6b6681596b057556876349",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/folder-workflow-infographic-01-gallery-39758c57c0a6.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 48190,
+        "sha256": "39758c57c0a6eb10a6c7f287baa1a5097a50427abedea598081709903f7b29c7",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "illustrated-study-notes-01": {
+    "id": "illustrated-study-notes-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Illustrated Study Notes: 3 different example outputs",
+    "exampleIds": [
+      "illustrated-study-notes-01",
+      "illustrated-study-notes-02",
+      "illustrated-study-notes-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/illustrated-study-notes-01-gallery-bbdf7f991762.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 21686,
+        "sha256": "bbdf7f991762140e52175aa8f4fccd860ab22cbc4556d8f544801ae3f304f5f7",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/illustrated-study-notes-01-gallery-5636d958ed00.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 70150,
+        "sha256": "5636d958ed0075f10a701bdc401a16848e1648ab175049087a654a7cdae2be3b",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "active-recall-sheets-01": {
+    "id": "active-recall-sheets-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Active Recall Sheets: 3 different example outputs",
+    "exampleIds": [
+      "active-recall-sheets-01",
+      "active-recall-sheets-02",
+      "active-recall-sheets-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/active-recall-sheets-01-gallery-eeba5c98f868.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 16648,
+        "sha256": "eeba5c98f868a71299af1eb538722301821165bd3304cd1a0d995b6e591e4b0f",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/active-recall-sheets-01-gallery-313ae11985d5.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 51210,
+        "sha256": "313ae11985d5f57e01319928eec96a14d64d07f0b67ad38a3666a844dc998e19",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "swipe-panorama-01": {
+    "id": "swipe-panorama-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Swipe Panorama: 3 different example outputs",
+    "exampleIds": [
+      "swipe-panorama-01",
+      "swipe-panorama-02",
+      "swipe-panorama-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/swipe-panorama-01-gallery-6e03e141f14d.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 17116,
+        "sha256": "6e03e141f14df3c6f02da9e70dca7679782382746094ebb82a46f7cac932d90a",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/swipe-panorama-01-gallery-b952acfe91b2.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 46964,
+        "sha256": "b952acfe91b292e87fc83b5bcc86fc3fe8e39f86c4eb11b5c3c4077776d0042a",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "product-campaign-lockup-01": {
+    "id": "product-campaign-lockup-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Product Campaign Kit: 3 different example outputs",
+    "exampleIds": [
+      "product-campaign-lockup-01",
+      "product-campaign-lockup-02",
+      "product-campaign-lockup-03"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/product-campaign-lockup-01-gallery-6795199e3dd7.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 12788,
+        "sha256": "6795199e3dd7f56a8fc0adc205f0ca36734e1fd679bd8e9ab7976fa7440b9591",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/product-campaign-lockup-01-gallery-e126b704a273.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 34048,
+        "sha256": "e126b704a2732db5eccb65b5d0e9db19a0ee408df09fb0a71c88d328fa76af47",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "interview-editorial-thumbnails-01": {
+    "id": "interview-editorial-thumbnails-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Interview Editorial Thumbnails: 4 different example outputs",
+    "exampleIds": [
+      "interview-editorial-thumbnails-01",
+      "interview-editorial-thumbnails-02",
+      "interview-editorial-thumbnails-03",
+      "interview-editorial-thumbnails-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/interview-editorial-thumbnails-01-gallery-d082fd04c466.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 14628,
+        "sha256": "d082fd04c4667a429cc710d63a39e48fcc1bac14c114cb9f654bad5e21d2d8b1",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/interview-editorial-thumbnails-01-gallery-371676012e58.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 39510,
+        "sha256": "371676012e58f02bdc9de6f56ff5b304c9814afd18e5dc44b82af05102e279fd",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "bold-conversation-thumbnails-01": {
+    "id": "bold-conversation-thumbnails-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "Bold Conversation Thumbnails: 4 different example outputs",
+    "exampleIds": [
+      "bold-conversation-thumbnails-01",
+      "bold-conversation-thumbnails-02",
+      "bold-conversation-thumbnails-03",
+      "bold-conversation-thumbnails-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/bold-conversation-thumbnails-01-gallery-89d2cf8c7c8b.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 22190,
+        "sha256": "89d2cf8c7c8b7302b9a6622304303c89b795e1b38b9ec19ee8a76b239f578949",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/bold-conversation-thumbnails-01-gallery-77baab29eb12.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 61022,
+        "sha256": "77baab29eb12e8d022f2ef2ea410553bd4e80c36fccad0203247660b88530526",
+        "mime": "image/webp"
+      }
+    ]
+  },
+  "ai-tech-story-thumbnails-01": {
+    "id": "ai-tech-story-thumbnails-01",
+    "kind": "image",
+    "width": 768,
+    "height": 432,
+    "alt": "AI & Tech Story Thumbnails: 4 different example outputs",
+    "exampleIds": [
+      "ai-tech-story-thumbnails-01",
+      "ai-tech-story-thumbnails-02",
+      "ai-tech-story-thumbnails-03",
+      "ai-tech-story-thumbnails-04"
+    ],
+    "files": [
+      {
+        "url": "/studio/covers/ai-tech-story-thumbnails-01-gallery-cbb994500a64.webp",
+        "width": 384,
+        "height": 216,
+        "bytes": 26774,
+        "sha256": "cbb994500a6417290888cc079d849989ab7867372d890b3653ebb735da2042ea",
+        "mime": "image/webp"
+      },
+      {
+        "url": "/studio/covers/ai-tech-story-thumbnails-01-gallery-3764a0c49bd3.webp",
+        "width": 768,
+        "height": 432,
+        "bytes": 73008,
+        "sha256": "3764a0c49bd364654665d68afbb499e0692dd330bee5473f8a507c867cf29681",
+        "mime": "image/webp"
+      }
+    ]
+  }
+}

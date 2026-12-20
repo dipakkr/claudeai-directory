@@ -1,10 +1,9 @@
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import type { Metadata } from "next";
 import { fetchApi } from "@/lib/api-server";
 import type { Prompt } from "@/types";
 import PromptDetailClient from "./PromptDetailClient";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 
 export async function generateMetadata({
   params,
@@ -49,5 +48,5 @@ export default async function PromptDetailPage({
   const { id } = await params;
   const prompt = await fetchApi<Prompt>(`/prompts/${id}`);
 
-  return <PromptDetailClient prompt={prompt} id={id} />;
+  return <PromptDetailClient prompt={prompt} id={id} builderPreview={directoryLayoutEnabled} />;
 }

@@ -1,9 +1,5 @@
 import type { ShowcaseProject } from "@/types";
 
-export const FREE_LAUNCHES = 3;
-export const LAUNCH_PRICE = 40;
-export const LAUNCH_TERMS = `Your first ${FREE_LAUNCHES} launches are free. Each additional launch costs $${LAUNCH_PRICE} once and includes a dofollow link.`;
-
 /** Choices shared by the launch submit and edit forms. */
 export const CATEGORIES = ["Web app", "MCP server", "Skill", "Agent", "Claude Code plugin", "Workflow"];
 /** What a launch is for (CATEGORIES above is what kind of thing it is). Mirrors the backend list. */
@@ -24,16 +20,35 @@ export const TOPICS = [
   "Other",
 ];
 
-/**
- * A launch is live (public) once it is listed: through the badge, publishing without it, or admin
- * approval. Same rule as the public launch list; anything else (not rejected) is a draft.
- */
-export const isLaunchLive = (p: { status?: string; badge_verified?: boolean; paid_listing?: boolean }) =>
-  p.status === "listed" || Boolean(p.badge_verified) || Boolean(p.paid_listing);
+/** Public one-time price in USD. Checkout also checks the API's price in cents. */
+export const LAUNCH_LINK_PRICE = 29;
 
-/** Admin-reviewed listings can also receive a dofollow link without a payment or backlink claim. */
-export const hasDofollow = (p: { badge_verified?: boolean; paid_listing?: boolean; admin_verified?: boolean }) =>
-  Boolean(p.badge_verified) || Boolean(p.paid_listing) || Boolean(p.admin_verified);
+type LaunchLink = {
+  status?: string;
+  badge_verified?: boolean;
+  paid_listing?: boolean;
+  admin_verified?: boolean;
+  launch_week?: string | null;
+  weekly_rank?: number | null;
+  weekly_winner?: boolean | null;
+};
+
+/** Explicit publication state takes precedence over legacy payment and badge flags. */
+export const isLaunchLive = (p: LaunchLink) => p.status == null
+  ? Boolean(p.badge_verified || p.paid_listing || p.admin_verified)
+  : p.status === "listed";
+
+/** Only the server's finalized result can award a weekly link. Preserve pre-weekly entitlements. */
+export function hasDofollow(p: LaunchLink) {
+  if (p.status != null && p.status !== "listed") return false;
+  return Boolean(p.paid_listing || p.weekly_winner || (!p.launch_week && (p.badge_verified || p.admin_verified)));
+}
+
+/** The server writes weekly_rank and weekly_winner together when voting closes. */
+export function canUpgradeLaunchLink(p: LaunchLink) {
+  if (p.status !== "listed" || hasDofollow(p)) return false;
+  return !p.launch_week || (p.weekly_winner === false && (p.weekly_rank ?? 0) > 3);
+}
 
 /** This field is set by editors only. Verification alone never exempts arbitrary Markdown links. */
 export function reviewedStoryUrl(project: ShowcaseProject): string | undefined {

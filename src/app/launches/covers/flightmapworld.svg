@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 500" width="1000" height="500">
+  <defs>
+    <linearGradient id="night" x1=".1" y1=".2" x2="1" y2=".9">
+      <stop stop-color="#091535"/><stop offset=".58" stop-color="#0d2959"/><stop offset="1" stop-color="#125892"/>
+    </linearGradient>
+    <radialGradient id="sea" cx=".7" cy=".74" r=".78">
+      <stop offset=".2" stop-color="#072555"/><stop offset=".83" stop-color="#1267b9"/><stop offset=".96" stop-color="#34c1eb"/><stop offset="1" stop-color="#b7fafa"/>
+    </radialGradient>
+    <radialGradient id="aura"><stop offset=".74" stop-color="#1090ff"/><stop offset="1" stop-color="#193089" stop-opacity="0"/></radialGradient>
+    <pattern id="stars" width="199" height="149" patternUnits="userSpaceOnUse" fill="#a0bfe2">
+      <circle cx="32" cy="24" r="1.5"/><circle cx="94" cy="114" r="1"/><circle cx="127" cy="51" r=".9"/><circle cx="171" cy="123" r="1.4"/>
+    </pattern>
+    <g id="stop">
+      <circle r="18" fill="#fff" opacity=".28"/><circle r="9" fill="#112854" stroke="#fff" stroke-width="4"/>
+    </g>
+    <path id="flight" d="M50 0Q50-6 35-6L10-8-24-43-31-43-15-7-39-5-51-18-57-18-50 0-57 18-51 18-39 5-15 7-31 43-24 43 10 8 35 6Q50 6 50 0Z"/>
+    <clipPath id="globe"><circle r="322"/></clipPath>
+  </defs>
+  <path fill="url(#night)" d="M0 0H1000V500H0z"/>
+  <rect width="1000" height="500" fill="url(#stars)" opacity=".6"/>
+  <g transform="translate(858 425) rotate(-17)">
+    <circle r="437" fill="url(#aura)" opacity=".7"/>
+    <circle r="322" fill="url(#sea)" stroke="#93ddfe" stroke-width="3"/>
+    <g clip-path="url(#globe)" fill="none" stroke="#b4f6ff" stroke-width="1.5" opacity=".45">
+      <ellipse rx="265" ry="322"/><ellipse rx="176" ry="322"/><ellipse rx="69" ry="322"/>
+      <ellipse rx="322" ry="110"/><ellipse rx="322" ry="207"/><ellipse rx="322" ry="278"/>
+      <path d="M-322 0H322M0-322V322"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#effbff" stroke-width="2.5">
+    <path d="M614 384Q825 12 1072 338M614 384Q844 181 984 537M614 384Q668 196 761 335" stroke-dasharray="6 7"/>
+    <path d="M614 384Q659 35 903 148" stroke="#ffac57" stroke-width="5"/>
+  </g>
+  <use xlink:href="#stop" x="614" y="384"/>
+  <use xlink:href="#stop" x="903" y="148"/>
+  <use xlink:href="#stop" x="761" y="335"/>
+  <use xlink:href="#flight" transform="translate(730 162) rotate(-32) scale(.8)" fill="#ffb665" stroke="#0e3a71" stroke-width="2"/>
+  <g fill="#e6faff" font-family="Arial, sans-serif">
+    <use xlink:href="#flight" transform="translate(82 70) rotate(-38) scale(.55)" fill="#6dd5fe"/>
+    <text x="125" y="82" font-size="34" letter-spacing="-1" font-weight="700">FlightMapWorld</text>
+    <text x="54" y="241" font-size="88" font-weight="700" letter-spacing="-5">Find nonstop<tspan x="54" dy="89" fill="#81e1ff">flights.</tspan></text>
+    <text x="60" y="430" font-size="26" letter-spacing=".4">Flight routes for Claude via MCP</text>
+  </g>
+</svg>

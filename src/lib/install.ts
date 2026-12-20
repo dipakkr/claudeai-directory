@@ -89,13 +89,6 @@ const ENV_KEY = /^[A-Z][A-Z0-9_]*$/;
 // Conservative: a single shell word made of safe characters.
 const SAFE_ARG = /^[A-Za-z0-9@%+=:,./_~-]+$/;
 
-export function toSlug(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 export function isHttpsUrl(value?: string | null): value is string {
   if (!value) return false;
   try {
@@ -131,13 +124,9 @@ export function pluginTerminalCommand(pluginName: string, marketplaceName: strin
 
 const GITHUB_SOURCE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 
-/** MCP: structured `install` from the API wins; otherwise derive from connection fields. */
+/** Only reviewed setup metadata can produce a one-click install command. */
 export function resolveMcpInstall(input: {
   install?: ResourceInstall | null;
-  slug: string;
-  connectionUrl?: string | null;
-  transport?: string | null;
-  isAuthless?: boolean | null;
   setupUrl?: string | null;
   sourceUrl?: string | null;
 }): InstallResolution {
@@ -145,7 +134,7 @@ export function resolveMcpInstall(input: {
   const setupUrl = input.setupUrl || sourceUrl;
   const install = input.install;
 
-  if (install && install.status !== "verified") {
+  if (install?.status !== "verified") {
     return { method: "manual", verified: false, reason: "Setup details for this server are still being reviewed.", setupUrl, sourceUrl };
   }
 
@@ -192,25 +181,6 @@ export function resolveMcpInstall(input: {
     return { method: "manual", verified: false, reason: "This server needs manual setup.", setupUrl, sourceUrl };
   }
 
-  // Rows not backfilled yet: a remote HTTPS endpoint with a known transport is
-  // enough to build a verified-shape command. Anything else needs review.
-  const transport = (input.transport || "").toLowerCase();
-  const name = toSlug(input.slug);
-  if (!install && isHttpsUrl(input.connectionUrl) && SLUG.test(name) && ["streamable-http", "http", "sse"].includes(transport)) {
-    const t = transport === "sse" ? "sse" : "http";
-    const url = input.connectionUrl.trim();
-    return {
-      method: "mcp_http",
-      verified: true,
-      name,
-      url,
-      transport: t,
-      command: mcpHttpCommand(name, url, t),
-      oauthRequired: input.isAuthless === false,
-      sourceUrl,
-    };
-  }
-
   return {
     method: "manual",
     verified: false,
@@ -222,12 +192,18 @@ export function resolveMcpInstall(input: {
 
 /** Skills and agents: installable only through a published marketplace entry. */
 export function resolvePluginInstall(input: {
+  install?: ResourceInstall | null;
   match: MarketplaceMatch | null;
   setupUrl?: string | null;
   sourceUrl?: string | null;
 }): InstallResolution {
   const sourceUrl = input.sourceUrl || undefined;
   const m = input.match;
+  // A published path can outlive a change of branch or a withdrawn review.
+  if (input.install && (input.install.status !== "verified" || input.install.method !== "plugin_marketplace"
+    || (m?.ours && input.install.plugin_name && m.pluginName !== input.install.plugin_name))) {
+    return { method: "manual", verified: false, reason: "This installation needs review.", setupUrl: input.setupUrl || sourceUrl, sourceUrl };
+  }
   if (m && SLUG.test(m.pluginName) && SLUG.test(m.marketplaceName) && GITHUB_SOURCE.test(m.marketplaceSource)) {
     return {
       method: "plugin_marketplace",

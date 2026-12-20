@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import ListingPage from "@/components/directory/ListingPage";
 import { CollectionPageSchema } from "@/components/seo/JsonLd";
 import { fetchApi } from "@/lib/api-server";
@@ -30,7 +31,9 @@ export default async function AgentsPage({ searchParams }: { searchParams: Listi
 
   return (
     <ListingPage
-      title="Claude Agents Marketplace"
+      type="agent"
+      title={directoryLayoutEnabled ? "Agents" : "Claude Agents Marketplace"}
+      builderPreview={directoryLayoutEnabled}
       description="Specialized subagents for Claude Code: code review, testing, debugging, security, research and more."
       items={items}
       orders={buildOrders(items, ranked, false)}

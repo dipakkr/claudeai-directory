@@ -1,3 +1,4 @@
+import { hiddenSkillSlugs } from "@/data/catalog-visibility";
 import { fetchApi } from "@/lib/api-server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -11,7 +12,19 @@ import SkillDetailClient from "./SkillDetailClient";
 import PartPage, { partMetadata } from "@/components/directory/PartPage";
 import { loadPluginPart } from "@/lib/server/plugin-parts";
 import { SoftwareApplicationSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
+import { skillNavigation } from "@/data/studio/catalog-page";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 
+import EvaluatedSkillPage, { generateMetadata as evaluatedMetadata } from "../../studio/[slug]/page";
+import SkillsShell from "../../studio/layout";
+import detailStyles from "../../studio/detail.module.css";
+import studioStyles from "../../studio/studio.module.css";
+import { evaluatedSkills } from "@/data/studio/catalog";
+import { findSkillPack, skillPacks } from "@/data/studio/packs";
+import SkillPackPage from "@/components/skills/SkillPackPage";
+import Header from "@/components/layout/Header";
+
+const evaluatedSlugs = new Set(evaluatedSkills.map(skill => skill.slug));
 const SITE_URL = "https://www.claudeai.directory";
 
 export const revalidate = 300;
@@ -20,7 +33,7 @@ export const revalidate = 300;
 // demand, and ISR refreshes existing pages without blocking a reader.
 export async function generateStaticParams() {
   const skills = await loadSkills();
-  return skills.map(skill => ({ id: skill.id }));
+  return [...new Set([...skills.map(skill => skill.id), ...evaluatedSlugs, ...skillPacks.map(pack => pack.slug)])].filter(id => !hiddenSkillSlugs.has(id)).map(id => ({ id }));
 }
 
 export async function generateMetadata({
@@ -29,6 +42,10 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  if (hiddenSkillSlugs.has(id)) return {};
+  const pack = findSkillPack(id);
+  if (pack) return { title: { absolute: `${pack.name} | Claude Directory` }, description: pack.description, alternates: { canonical: `/skills/${id}` }, openGraph: { title: pack.name, description: pack.description, url: `/skills/${id}`, images: [DEFAULT_OG_IMAGE] } };
+  if (evaluatedSlugs.has(id)) return evaluatedMetadata({ params: Promise.resolve({ slug: id }) });
   const skill = await loadSkill(id);
 
   if (!skill) {
@@ -63,20 +80,33 @@ export async function generateMetadata({
 }
 
 export default async function SkillDetailPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ example?: string; checkout?: string }>;
 }) {
   const { id } = await params;
+  if (hiddenSkillSlugs.has(id)) notFound();
+  if (findSkillPack(id)) return <><Header /><SkillPackPage slug={id} checkoutCancelled={(await searchParams).checkout === "cancelled"} /></>;
+  if (evaluatedSlugs.has(id)) {
+    const detail = <EvaluatedSkillPage params={Promise.resolve({ slug: id })} searchParams={searchParams} />;
+    return directoryLayoutEnabled ? (
+      <DirectoryShell skills={skillNavigation}>
+        <div className={`${studioStyles.studio} ${detailStyles.builderDetail}`}>{detail}</div>
+      </DirectoryShell>
+    ) : <SkillsShell>{detail}</SkillsShell>;
+  }
   const skill = await loadSkill(id);
   if (!skill) {
     const fromPlugin = await loadPluginPart("skills", id);
     if (!fromPlugin) notFound();
-    return <PartPage part={fromPlugin.part} plugin={fromPlugin.plugin} kind="skills" />;
+    const page = <PartPage part={fromPlugin.part} plugin={fromPlugin.plugin} kind="skills" builderPreview={directoryLayoutEnabled} />;
+    return directoryLayoutEnabled ? <DirectoryShell skills={skillNavigation}>{page}</DirectoryShell> : page;
   }
   const [registry, plugin] = await Promise.all([loadRegistryIndex(3000), fetchApi<{ id: string }>(`/plugins/${id}`)]);
   const source = skill ? skillSource(skill) : null;
   const resolution = resolvePluginInstall({
+    install: skill.install,
     match: source ? registry.get(source.repo, source.path) : null,
     sourceUrl: source?.url ?? skill?.github_url,
   });

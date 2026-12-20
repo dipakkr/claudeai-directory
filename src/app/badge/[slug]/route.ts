@@ -1,12 +1,13 @@
-// Embeddable launch badges: /badge/{slug}?style=launched|upvotes|minimal&theme=light|dark
+// Embeddable launch badges: /badge/{slug}?style=launched|upvotes|minimal|weekly&theme=light|dark
 // Served as SVG so makers can drop an <img> on their site or a README. The
 // surrounding link (not this image) is what badge verification looks for.
 
 import { fetchApi } from "@/lib/api-server";
+import { formatLaunchWeek } from "@/lib/launch-weeks";
+import { weeklyAwardRank } from "@/lib/weekly-badge";
 import type { ShowcaseProject } from "@/types";
 
 type Theme = "light" | "dark";
-type Style = "launched" | "upvotes" | "minimal";
 
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif";
 
@@ -63,15 +64,69 @@ function minimalSvg(theme: Theme) {
 </svg>`;
 }
 
+const MEDALS = {
+  1: { glint: "#FFF4C6", metal: "#EFB342", edge: "#A35F09", ink: "#6C3703" },
+  2: { glint: "#F5FAFF", metal: "#BCCADE", edge: "#697E9D", ink: "#37455F" },
+  3: { glint: "#FFE3C2", metal: "#E59963", edge: "#A05029", ink: "#6B2D12" },
+};
+
+function weeklySvg(theme: Theme, rank: 1 | 2 | 3, week: string) {
+  const t = THEMES[theme];
+  const m = MEDALS[rank];
+  const dates = formatLaunchWeek(week);
+  // Keep both years in the accessible label. The visible range needs just the end year.
+  const period = dates.replace(/(?:, \d{4})? – /, "–");
+  const muted = theme === "dark" ? "#CAC3BC" : "#615B56";
+  const laurel = `<path d="M34 65C15 58 10 35 21 21" stroke="url(#metal)" stroke-width="1.3" fill="none"/>
+    <path fill="url(#metal)" d="M20 23Q20 15 28 13Q27 20 20 23M17 31Q10 26 15 19Q19 25 17 31M17 34Q17 26 24 24Q24 30 17 34M16 42Q9 38 10 30Q16 34 16 42M17 44Q15 37 22 32Q23 39 17 44M19 52Q11 50 9 42Q17 45 19 52M20 52Q17 47 22 42Q25 48 20 52M25 60Q15 60 13 53Q19 53 25 60M27 60Q21 55 25 49Q31 55 27 60M35 65Q26 70 20 63Q27 62 35 65M35 65Q29 62 30 56Q37 59 35 65"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="288" height="80" viewBox="0 0 288 80" role="img" aria-label="Built with Claude · Weekly #${rank} · ${dates} · claudeai.directory">
+  ${DEFS}
+  <defs>
+    <linearGradient id="metal" x2="0.45" y2="1">
+      <stop stop-color="${m.edge}"/><stop offset=".24" stop-color="${m.metal}"/>
+      <stop offset=".45" stop-color="${m.glint}"/><stop offset=".69" stop-color="${m.metal}"/><stop offset="1" stop-color="${m.edge}"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="44" cy="40" r="75">
+      <stop stop-color="${m.metal}" stop-opacity=".22"/><stop offset="1" stop-color="${m.metal}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="287" height="79" rx="12" fill="${t.bg}" stroke="${t.border}"/>
+  <rect x=".5" y=".5" width="287" height="79" rx="12" fill="url(#glow)"/>
+  ${laurel}<g transform="translate(88 0) scale(-1 1)">${laurel}</g>
+  <circle cx="44" cy="40" r="20" fill="url(#metal)" stroke="${m.edge}"/>
+  <circle cx="44" cy="40" r="17.5" fill="none" stroke="${m.edge}" stroke-opacity=".6"/>
+  <g font-family="${FONT}">
+    <text x="44" y="48" font-size="23" font-weight="800" text-anchor="middle" fill="${m.ink}">${rank}</text>
+    <text x="90" y="26" font-size="18" font-weight="700" letter-spacing="-.5" fill="${t.text}">Built with Claude</text>
+    <text x="90" y="45" font-size="11.5" fill="${muted}"><tspan font-weight="700" fill="${t.text}">Weekly #${rank}</tspan> · ${period}</text>
+    ${mark(90, 54, 14)}
+    <text x="109" y="65" font-size="12" font-weight="600" fill="${muted}">claudeai.directory</text>
+  </g>
+</svg>`;
+}
+
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const url = new URL(request.url);
   const theme: Theme = url.searchParams.get("theme") === "dark" ? "dark" : "light";
-  const styleParam = url.searchParams.get("style");
-  const style: Style = styleParam === "upvotes" || styleParam === "minimal" ? styleParam : "launched";
+  const style = url.searchParams.get("style");
 
   let svg: string;
-  if (style === "minimal") {
+  if (style === "weekly") {
+    // Never accept an award, a launch date, or an SVG label from the query string.
+    const unavailable = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
+    if (!slug || slug === "." || slug === ".." || /[\\/]/.test(slug)) return unavailable(404);
+    let project: ShowcaseProject | null;
+    try {
+      project = await fetchApi<ShowcaseProject>(`/showcase/${encodeURIComponent(slug)}`, { revalidate: 0, throwOnError: true });
+    } catch {
+      return unavailable(503);
+    }
+    if (!project?.launch_week || project.id !== slug) return unavailable(404);
+    const rank = weeklyAwardRank(project);
+    if (!rank) return unavailable(404);
+    svg = weeklySvg(theme, rank, project.launch_week);
+  } else if (style === "minimal") {
     svg = minimalSvg(theme);
   } else if (style === "upvotes") {
     // Unknown or unreachable launch: still render a valid badge (with 0), never a broken image.
@@ -84,7 +139,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   return new Response(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
+      "Cache-Control": style === "weekly" ? "public, max-age=60" : "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
+      ...(style === "weekly" && url.searchParams.get("download") === "1"
+        ? { "Content-Disposition": 'attachment; filename="built-with-claude-weekly.svg"' } : {}),
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
     },

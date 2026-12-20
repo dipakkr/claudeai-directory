@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Catalog from "./Catalog";
+import type { CatalogParams } from "@/data/studio/catalog-query";
+import CatalogPage from "./CatalogPage";
 
 export const metadata: Metadata = {
-  title: "Skills marketplace | Claude Directory Studio",
+  title: { absolute: "Skills marketplace | Claude Directory" },
   description: "Browse outputs from skills tested by Claude Directory. Explore the generated work, workflow, dependencies and testing notes.",
-  alternates: { canonical: "/studio" },
+  alternates: { canonical: "/skills" },
 };
 
-export default function StudioPage() {
-  return <Catalog />;
+export default function StudioPage({ searchParams }: { searchParams: Promise<CatalogParams> }) {
+  return <CatalogPage searchParams={searchParams} />;
 }

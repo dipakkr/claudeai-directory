@@ -536,7 +536,7 @@ export default function GeneratorClient() {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex h-11 flex-[2] items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background"
+            className="inline-flex h-11 flex-[2] items-center justify-center gap-2 rounded-full cad-primary-action text-sm font-medium"
           >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copied ? "Copied" : "Copy CLAUDE.md"}

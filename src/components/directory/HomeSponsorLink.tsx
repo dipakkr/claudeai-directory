@@ -1,0 +1,143 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ArrowUpRight, Info, Plus, X } from "lucide-react";
+import * as Popover from "@radix-ui/react-popover";
+import * as Tooltip from "@radix-ui/react-tooltip";
+import SponsorLogo from "@/components/advertise/SponsorLogo";
+import { useSponsorTracking, useSponsorView } from "@/hooks/useSponsorTracking";
+import { openAdvertiseDialog } from "@/lib/advertise";
+import type { SponsorCampaign } from "@/lib/sponsors";
+import styles from "./home-sponsor-slot.module.css";
+
+const desktopQuery = "(min-width: 1024px)";
+
+function subscribeViewport(notify: () => void) {
+  const query = window.matchMedia(desktopQuery);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
+
+export function SponsorButton({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <button type="button" className={className} aria-haspopup="dialog" onClick={() => openAdvertiseDialog()}>
+      {children}
+    </button>
+  );
+}
+
+type SponsorLinkProps = {
+  campaign: SponsorCampaign;
+  view?: ReturnType<typeof useSponsorView>;
+  placement?: "guide" | "wall" | "floating";
+};
+
+export default function HomeSponsorLink({ campaign, view, placement = "guide" }: SponsorLinkProps) {
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  useEffect(() => {
+    if (!descriptionOpen) return;
+    const dismiss = () => setDescriptionOpen(false);
+    window.addEventListener("blur", dismiss);
+    return () => window.removeEventListener("blur", dismiss);
+  }, [descriptionOpen]);
+  const desktop = useSyncExternalStore(subscribeViewport, () => window.matchMedia(desktopQuery).matches, () => true);
+  const tracking = useSponsorTracking(campaign.campaign_id, campaign.position, desktop ? "desktop" : "mobile", view);
+  const hostname = new URL(campaign.website).hostname;
+  const tagline = campaign.tagline?.trim() || hostname;
+  // The advertiser's linked homepage publishes this square Focus AI brand mark.
+  const focusAiPlacement = placement !== "guide" && campaign.campaign_id === "spr_b4585e06441d4772ab65"
+    && (hostname === "focusai.co.uk" || hostname === "www.focusai.co.uk");
+  const link = (
+    <a {...tracking} className={styles.row} href={campaign.website} target="_blank" rel="sponsored noopener noreferrer"
+      title={placement === "wall" ? undefined : `${campaign.product} · ${tagline}`}>
+      <span className="sr-only">Sponsored </span>
+      <SponsorLogo src={campaign.logo_url} fallback={focusAiPlacement ? "/brands/focus-ai.png" : undefined} className={styles.mark} />
+      <span className={styles.info}>
+        <strong>{campaign.product}{placement === "guide" && <> <ArrowUpRight size={13} aria-hidden /></>}</strong>
+        {placement !== "wall" && <span>{tagline}</span>}
+      </span>
+    </a>
+  );
+  if (placement !== "wall" || !campaign.tagline?.trim()) return link;
+  return (
+    <>
+    <Tooltip.Root delayDuration={180} open={descriptionOpen}
+      onOpenChange={open => setDescriptionOpen(open && document.hasFocus())}>
+      <Tooltip.Trigger asChild>{link}</Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content side="bottom" sideOffset={5} collisionPadding={8} className={styles.descriptionTip}>
+          {tagline}
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <button type="button" className={styles.touchDescription} aria-label={`Description for ${campaign.product}`}>
+          <Info size={14} aria-hidden />
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content className={styles.descriptionTip} side="bottom" sideOffset={5} collisionPadding={8}
+          aria-label={`Description for ${campaign.product}`}>
+          {tagline}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+    </>
+  );
+}
+
+const dismissedKey = "cad:hide-home-sponsor";
+
+export function SponsorWall({ campaigns }: { campaigns: SponsorCampaign[] }) {
+  const wall = useRef<HTMLUListElement>(null);
+  const view = useSponsorView();
+  const [floatingId, setFloatingId] = useState<string>();
+  const floating = campaigns.find(campaign => campaign.campaign_id === floatingId);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    const element = wall.current;
+    if (!element || !campaigns.length || dismissed || typeof IntersectionObserver === "undefined") return;
+    try { if (sessionStorage.getItem(dismissedKey)) return; } catch { /* Private browsing */ }
+    const index = Math.floor(Math.random() * campaigns.length);
+    const observer = new IntersectionObserver(([entry]) => {
+      const pastWall = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+      const campaign = campaigns[index];
+      const active = !campaign.ends_at || Date.parse(campaign.ends_at) > Date.now();
+      setFloatingId(pastWall && active ? campaign.campaign_id : undefined);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [campaigns, dismissed]);
+
+  function dismiss() {
+    setDismissed(true);
+    try { sessionStorage.setItem(dismissedKey, "1"); } catch { /* Keep the in-page dismissal. */ }
+  }
+
+  return <>
+    <ul className={styles.wall} ref={wall}>
+      {Array.from({ length: 10 }, (_, position) => {
+        const campaign = campaigns[position];
+        return <li key={position}>
+          {campaign ? <HomeSponsorLink campaign={campaign} view={view} placement="wall" /> : (
+            <SponsorButton className={styles.openSpot}>
+              <Plus size={17} strokeWidth={1.5} aria-hidden />
+              <span>Advertise here<span className="sr-only">, sponsor spot {position + 1}</span></span>
+            </SponsorButton>
+          )}
+        </li>;
+      })}
+    </ul>
+    {floating && !dismissed && (
+      <div className={styles.floating} data-floating-sponsor>
+        <span className={styles.adTag} aria-hidden>Ad</span>
+        <HomeSponsorLink campaign={floating} view={view} placement="floating" />
+        <button type="button" className={styles.close} aria-label="Dismiss sponsor" onClick={dismiss}>
+          <X size={15} aria-hidden />
+        </button>
+      </div>
+    )}
+  </>;
+}

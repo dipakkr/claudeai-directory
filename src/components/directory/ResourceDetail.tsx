@@ -121,7 +121,7 @@ export function ResourceDetail({
                     ))}
                   </div>
                 ) : f.href ? (
-                  <a href={f.href} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[13.5px] text-[var(--cad-link)] underline underline-offset-[3px]">
+                  <a href={f.href} target="_blank" rel="nofollow ugc noopener noreferrer" className="mt-1 inline-block text-[13.5px] text-[var(--cad-link)] underline underline-offset-[3px]">
                     {f.value}
                   </a>
                 ) : (
@@ -138,7 +138,7 @@ export function ResourceDetail({
                       <a
                         href={l.href}
                         target="_blank"
-                        rel="noopener noreferrer"
+                        rel="nofollow ugc noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[13.5px] text-[var(--cad-link)] underline underline-offset-[3px]"
                       >
                         {l.label}

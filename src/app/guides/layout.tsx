@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function GuidesLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return directoryLayoutEnabled ? <DirectoryShell>{children}</DirectoryShell> : children;
 }

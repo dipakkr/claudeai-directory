@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,12 +39,10 @@ export default function PublicProfilePage({
 }: {
   initialProfile: PublicProfile | null;
 }) {
-  const { user } = useAuth();
+  const { user, viewOnly } = useAuth();
 
   if (!initialProfile) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Header />
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <p className="text-lg font-medium text-foreground mb-2">User not found</p>
@@ -61,14 +57,12 @@ export default function PublicProfilePage({
             </Button>
           </div>
         </main>
-        <Footer />
-      </div>
     );
   }
 
   const profile = initialProfile;
-  const isOwnProfile = user?.username === profile.username;
-  const displayName = profile.name ?? profile.username;
+  const isOwnProfile = !viewOnly && user?.username === profile.username;
+  const displayName = profile.name?.trim() || profile.username;
   const initials = displayName.slice(0, 2).toUpperCase();
   const memberSince = new Date(profile.created_at).toLocaleDateString("en-US", {
     month: "long",
@@ -80,8 +74,6 @@ export default function PublicProfilePage({
   const listedApps = profile.apps ?? [];
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Header />
       <main className="flex-1">
 
         {/* Banner */}
@@ -103,7 +95,7 @@ export default function PublicProfilePage({
             <div className="flex items-center gap-2 mb-1">
               {isOwnProfile ? (
                 <Button variant="outline" size="sm" asChild>
-                  <Link href="/dashboard">
+                  <Link href="/dashboard?tab=profile">
                     <Pencil className="h-3.5 w-3.5" />
                     Edit profile
                   </Link>
@@ -141,7 +133,7 @@ export default function PublicProfilePage({
                 <a
                   href={profile.website}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow ugc noopener noreferrer"
                   className="flex items-center gap-1.5 hover:text-foreground transition-colors"
                 >
                   <Globe className="h-4 w-4 shrink-0" />
@@ -152,7 +144,7 @@ export default function PublicProfilePage({
                 <a
                   href={`https://github.com/${profile.github}`}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow ugc noopener noreferrer"
                   className="flex items-center gap-1.5 hover:text-foreground transition-colors"
                 >
                   <Github className="h-4 w-4 shrink-0" />
@@ -163,7 +155,7 @@ export default function PublicProfilePage({
                 <a
                   href={`https://x.com/${profile.twitter}`}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="nofollow ugc noopener noreferrer"
                   className="flex items-center gap-1.5 hover:text-foreground transition-colors"
                 >
                   <Twitter className="h-4 w-4 shrink-0" />
@@ -239,7 +231,7 @@ export default function PublicProfilePage({
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <Button variant="outline" size="sm" asChild>
-                    <Link href="/dashboard">
+                    <Link href="/dashboard?tab=profile">
                       Complete profile
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -258,7 +250,5 @@ export default function PublicProfilePage({
 
         </div>
       </main>
-      <Footer />
-    </div>
   );
 }

@@ -25,6 +25,10 @@ export function MakerPhoto({ src, name, size = "base" }: { src?: string | null; 
         referrerPolicy="no-referrer"
         loading="lazy"
         onError={() => setFailed(true)}
+        ref={(image) => {
+          // A cached failure can precede hydration and the error handler.
+          if (image?.complete && !image.naturalWidth) setFailed(true);
+        }}
         className={`shrink-0 rounded-full border border-border object-cover ${dimension}`}
       />
     );

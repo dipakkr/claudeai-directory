@@ -3,8 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import ResourceFrame from "@/components/directory/ResourceFrame";
+import IntegrationLinks from "@/components/directory/IntegrationLinks";
 import { CopyButton } from "@/components/directory/detail";
 import { BreadcrumbSchema, JsonLd } from "@/components/seo/JsonLd";
 import { connectorGuides, findGuide, liveGuides } from "@/data/connector-guides";
@@ -25,7 +25,7 @@ import { fetchApi } from "@/lib/api-server";
 import GuideDiscussion from "./GuideDiscussion";
 
 const SITE_URL = "https://www.claudeai.directory";
-const CONTACT = "claudeai.directory@gmail.com";
+const CONTACT = "hello@claudeai.directory";
 
 export const dynamicParams = false;
 
@@ -96,7 +96,7 @@ export default async function ConnectorGuidePage({ params }: { params: Promise<{
   const tally = tallyReports(reports);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <ResourceFrame>
       <BreadcrumbSchema
         items={[
           { name: "Home", url: SITE_URL },
@@ -143,8 +143,7 @@ export default async function ConnectorGuidePage({ params }: { params: Promise<{
           mainEntity: g.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
         }}
       />
-      <Header />
-      <main className="flex-1 px-4 md:px-6">
+      <main className="min-w-0 flex-1 px-4 [overflow-wrap:anywhere] md:px-6">
         <article className="mx-auto max-w-[860px] pb-24">
           {gaps.length > 0 || g.status === "draft" ? (
             <div className="mt-6 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-[14px] text-amber-200">
@@ -336,6 +335,8 @@ export default async function ConnectorGuidePage({ params }: { params: Promise<{
             </ul>
           </section>
 
+          <IntegrationLinks from="connectors" />
+
           <section className="mt-16" aria-labelledby="troubleshooting">
             <h2 id="troubleshooting" className={`${heading} scroll-mt-24`}>Troubleshooting</h2>
             <dl className="mt-5 divide-y divide-border border-y border-border">
@@ -417,7 +418,6 @@ export default async function ConnectorGuidePage({ params }: { params: Promise<{
           </footer>
         </article>
       </main>
-      <Footer />
-    </div>
+    </ResourceFrame>
   );
 }

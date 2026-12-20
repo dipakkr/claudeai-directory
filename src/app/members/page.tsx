@@ -1,11 +1,15 @@
+import ResourceFrame from "@/components/directory/ResourceFrame";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { serverFetch } from "@/lib/server/api";
 import MembersClient from "./MembersClient";
-import type { MembersResponse } from "@/hooks/use-members";
-import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { memberPreview, MEMBER_PREVIEW_PARAMS, MEMBERS_SEARCH_LIMIT, type MemberFilters, type MembersResponse } from "@/hooks/use-members";
+import { DEFAULT_OG_IMAGE, listingRobots } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const dynamic = "force-dynamic";
+
+const metadata: Metadata = {
   title: "Claude Community Members",
   description:
     "Meet the Claude AI community: builders, researchers, and enthusiasts. Browse member profiles, find collaborators, and discover what people are building.",
@@ -14,7 +18,7 @@ export const metadata: Metadata = {
     title: "Members: Claude Directory Community",
     description:
       "Meet the people building with Claude AI. Browse member profiles and connect with the community.",
-    url: "https://www.claudeai.directory/members",
+    url: "/members",
     siteName: "Claude Directory",
     type: "website",
   },
@@ -27,14 +31,28 @@ export const metadata: Metadata = {
   alternates: { canonical: "/members" },
 };
 
-export default async function MembersPage() {
-  const data = (await serverFetch("/users?per_page=12").catch(
+type SearchParams = { search?: string | string[]; sort?: string | string[] };
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  return { ...metadata, robots: listingRobots(await searchParams) };
+}
+
+export default async function MembersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { search, sort } = await searchParams;
+  const initialFilters: MemberFilters = {
+    search: (Array.isArray(search) ? search[0] : search)?.trim().slice(0, MEMBERS_SEARCH_LIMIT) ?? "",
+    sort: sort === "name" ? "name" : "recent",
+  };
+  const query = new URLSearchParams(MEMBER_PREVIEW_PARAMS);
+  const data = (await serverFetch(`/users?${query}`, { cache: "no-store" }).catch(
     () => null
   )) as MembersResponse | null;
 
   return (
-    <Suspense>
-      <MembersClient initialData={data} />
-    </Suspense>
+    <ResourceFrame className="min-h-screen bg-background">
+      <Suspense>
+        <MembersClient initialData={data && memberPreview(data)} initialFilters={initialFilters} builderPreview={directoryLayoutEnabled} />
+      </Suspense>
+    </ResourceFrame>
   );
 }

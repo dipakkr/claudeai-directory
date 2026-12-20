@@ -1,6 +1,6 @@
 export { OverviewSection } from "./OverviewSection";
 export { GalleryCarousel } from "./GalleryCarousel";
-export { DemoVideoSection } from "./DemoVideoSection";
+export { launchDemoSlides } from "./DemoVideoSection";
 export { SimilarProductsCarousel } from "./SimilarProductsCarousel";
 export { FaviconBox } from "./FaviconBox";
 export { LaunchSection, Chip } from "./LaunchSection";

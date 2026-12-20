@@ -77,7 +77,7 @@ const McpCta = ({ initialServers = [] }: { initialServers?: MCPServer[] }) => {
             )}
             <Link
               href="/mcp"
-              className="inline-flex min-h-12 items-center justify-center rounded-[9px] bg-foreground px-7 text-sm font-semibold text-background hover:bg-foreground/85"
+              className="inline-flex min-h-12 items-center justify-center rounded-[9px] cad-primary-action px-7 text-sm font-semibold"
             >
               Explore MCP servers
             </Link>

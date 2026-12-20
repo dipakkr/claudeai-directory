@@ -1,35 +1,17 @@
 import type { Metadata } from "next";
-import { loadSkills } from "@/lib/server/skills";
-import { loadOrders } from "@/lib/server/rankings";
-import { loadPluginParts } from "@/lib/server/plugin-parts";
-import { partsToItems } from "@/lib/directory";
-import { listingRobots } from "@/lib/seo";
-import SkillsClient from "./SkillsClient";
+import { skillNavigation } from "@/data/studio/catalog-page";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import type { CatalogParams } from "@/data/studio/catalog-query";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import CatalogPage from "../studio/CatalogPage";
+import { metadata as catalogMetadata } from "../studio/page";
+import SkillsShell from "../studio/layout";
 
-type ListingParams = Promise<{ category?: string; search?: string }>;
-
-export async function generateMetadata({ searchParams }: { searchParams: ListingParams }): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: { searchParams: Promise<CatalogParams> }): Promise<Metadata> {
   const params = await searchParams;
-  return { robots: listingRobots(params) };
+  return { ...catalogMetadata, robots: { index: !Object.values(params).some(Boolean), follow: true }, openGraph: { title: "Skills marketplace | Claude Directory", description: catalogMetadata.description ?? undefined, url: "/skills", images: [DEFAULT_OG_IMAGE] } };
 }
-
-export default async function SkillsPage({
-  searchParams,
-}: {
-  searchParams: ListingParams;
-}) {
-  const params = await searchParams;
-  // Whole index; filtering happens client-side in the ranked list.
-  // Rankings are optional; an unavailable ranking endpoint must not hold the
-  // whole catalog behind a 15-second loader. buildOrders supplies the fallback.
-  const [initialData, ranked, parts] = await Promise.all([loadSkills(), loadOrders("skill", 1500), loadPluginParts("skills")]);
-
-  return (
-    <SkillsClient
-      initialData={initialData}
-      initialParams={{ category: params.category, search: params.search }}
-      ranked={ranked}
-      pluginSkills={partsToItems(parts)}
-    />
-  );
+export default function SkillsPage({ searchParams }: { searchParams: Promise<CatalogParams> }) {
+  if (directoryLayoutEnabled) return <DirectoryShell skills={skillNavigation}><CatalogPage searchParams={searchParams} preview /></DirectoryShell>;
+  return <SkillsShell><CatalogPage searchParams={searchParams} /></SkillsShell>;
 }

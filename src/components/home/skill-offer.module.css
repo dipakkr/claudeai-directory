@@ -1,0 +1,24 @@
+.shade {position:fixed;inset:0;z-index:90;background:rgb(0 0 0 / .7);backdrop-filter:blur(5px)}
+.offer {
+  position:fixed;z-index:91;isolation:isolate;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(42rem,calc(100% - 1.5rem));max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+  text-align:center;border:1px solid #ffcb9f;border-radius:1.65rem;color:#fff9f2;padding:3rem 1rem 1.75rem;
+  background:radial-gradient(ellipse at 50% 112%,#f59443,transparent 64%),linear-gradient(165deg,#2b120f,#682811 59%,#b95323);
+  box-shadow:0 25px 75px #0007
+}
+.offer::before {content:"";position:absolute;inset:0;z-index:-2;opacity:.6;background:radial-gradient(circle at 9% 42%,#fff 1px,transparent 1.6px),radial-gradient(circle at 79% 26%,#fff 1px,transparent 1.5px),radial-gradient(circle at 38% 14%,#ffffff80 .6px,transparent 1px);background-size:261px 191px,397px 263px,90px 105px}
+.stars {position:absolute;inset:0;width:100%;height:100%;fill:#ffcf8b;z-index:-1;pointer-events:none}
+.scene {position:absolute;z-index:-1;bottom:0;left:0;width:100%;height:33%;pointer-events:none}
+.close {position:absolute;right:.6rem;top:.6rem;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;background:#ffffff12;border:1px solid #ffffff36}
+.close:hover {background:#ffffff2b}
+.clock,.clock span,.explore {display:flex;align-items:center;justify-content:center;gap:.65rem}
+.clock span {color:#ffdac3;gap:.3rem;font-size:.8rem}
+.clock strong {color:white;font-size:clamp(1rem,4vw,1.35rem);font-variant-numeric:tabular-nums;line-height:1;padding:.6rem;border-radius:.7rem;background:linear-gradient(#ffffff24,#ffffff0c);border:1px solid #ffffff38}
+.label {display:flex;align-items:center;gap:.75rem;justify-content:center;margin:2.1rem 0 .5rem;color:#ffcb9f;font-size:.92rem;font-weight:500}
+.title {font:inherit;font-size:clamp(1.72rem,7.9vw,4.3rem);font-weight:700;letter-spacing:-.055em;line-height:1.06;text-wrap:balance}
+.terms {margin:1.1rem auto 1.6rem;color:#fff2e6;font-size:clamp(.87rem,2.4vw,1.05rem);line-height:1.55}
+.explore {margin:auto;width:fit-content;background:#ffcb91;color:#361609;padding:.85rem 2rem;border-radius:3rem;font-weight:650;box-shadow:0 10px 35px #ffae5a55}
+.explore:hover {background:#ffe1bf}
+.offer :focus-visible {outline:2px solid white;outline-offset:3px}
+.fine {margin-top:1.35rem;color:#ffe6d5;font-size:.78rem}
+@media(max-width:480px){.offer{padding-top:3.5rem}.clock{gap:.42rem}.clock strong{padding:.5rem}.label{margin-top:1.65rem}}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import ResourceFrame from "@/components/directory/ResourceFrame";
+import indexStyles from "@/components/directory/directory-index.module.css";
 import { CopyButton } from "@/components/directory/detail";
 import { BreadcrumbSchema, JsonLd } from "@/components/seo/JsonLd";
 import docs from "@/data/claude-code-commands.json";
@@ -116,7 +117,7 @@ export default function ClaudeCodeCommandsPage() {
   const firstSentence = (s: string) => s.split(/(?<=\.)\s/)[0].replace(/\.$/, "");
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <ResourceFrame>
       <BreadcrumbSchema
         items={[
           { name: "Home", url: SITE_URL },
@@ -141,9 +142,9 @@ export default function ClaudeCodeCommandsPage() {
           isBasedOn: docs.sources.commands,
         }}
       />
-      <Header />
       <main className="flex-1">
         <CommandsExplorer
+          preview={directoryLayoutEnabled}
           groups={groups}
           start={[{ id: "top-commands", label: `Top ${top.length} to learn first` }]}
           reference={[
@@ -154,16 +155,18 @@ export default function ClaudeCodeCommandsPage() {
           ]}
           intro={
             <>
-              <section className="pb-4 pt-10 md:pt-12">
+              <section className={directoryLayoutEnabled ? "pb-2" : "pb-4 pt-10 md:pt-12"}>
                 <nav aria-label="Breadcrumb" className="text-[13px] text-muted-foreground">
                   <Link href="/" className="hover:text-foreground">Home</Link>
                   <span className="px-2">/</span>
                   <span className="text-foreground">Claude Code Commands</span>
                 </nav>
-                <h1 className="mt-5 max-w-[760px] text-[clamp(34px,4.6vw,52px)] font-normal leading-[1.05] text-foreground">
-                  Claude Code commands
-                </h1>
-                <p className="mt-4 max-w-[680px] text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[17px]">
+                <div className={directoryLayoutEnabled ? "mt-3" : "mt-5"}>
+                  <h1 className={directoryLayoutEnabled ? indexStyles.title : "max-w-[760px] text-[clamp(34px,4.6vw,52px)] font-normal leading-[1.05] text-foreground"}>
+                    Claude Code commands
+                  </h1>
+                </div>
+                <p className={directoryLayoutEnabled ? indexStyles.description : "mt-4 max-w-[680px] text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[17px]"}>
                   Every slash command in Claude Code, explained in plain words. Start with the {top.length} commands most people
                   use every day, then look up the other {active.length - top.length} by category, along with CLI flags and
                   keyboard shortcuts.
@@ -334,7 +337,6 @@ export default function ClaudeCodeCommandsPage() {
           }
         />
       </main>
-      <Footer />
-    </div>
+    </ResourceFrame>
   );
 }

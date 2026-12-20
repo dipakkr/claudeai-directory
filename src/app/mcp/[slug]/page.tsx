@@ -7,6 +7,7 @@ import MCPServerDetail from "./McpDetailClient";
 import { resolveMcpInstall } from "@/lib/install";
 import { resourceTitle } from "@/lib/seo";
 import { SoftwareApplicationSchema, BreadcrumbSchema } from "@/components/seo/JsonLd";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 
 const SITE_URL = "https://www.claudeai.directory";
 
@@ -62,13 +63,18 @@ export default async function MCPDetailPage({
   if (!server) notFound();
   const resolution = resolveMcpInstall({
     install: server?.install,
-    slug: server?.slug || slug,
-    connectionUrl: server?.connection?.url,
-    transport: server?.connection?.transport,
-    isAuthless: server?.connection?.is_authless,
     setupUrl: server?.links?.documentation || server?.documentation_url,
     sourceUrl: server?.links?.repository || server?.github_url,
   });
+  const detail = (
+    <MCPServerDetail
+      server={server}
+      slug={slug}
+      resolution={resolution}
+      pluginHref={plugin ? `/plugins/${plugin.id}` : null}
+      builderPreview={directoryLayoutEnabled}
+    />
+  );
 
   return (
     <>
@@ -90,7 +96,7 @@ export default async function MCPDetailPage({
           />
         </>
       )}
-      <MCPServerDetail server={server} slug={slug} resolution={resolution} pluginHref={plugin ? `/plugins/${plugin.id}` : null} />
+      {directoryLayoutEnabled ? <DirectoryShell>{detail}</DirectoryShell> : detail}
     </>
   );
 }

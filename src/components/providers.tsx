@@ -1,11 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/lib/auth";
+import { AuthProvider, useAuth } from "@/lib/auth";
 import { SignInProvider } from "@/components/auth/SignInDialog";
-import OnboardingModal from "@/components/onboarding/OnboardingModal";
 import VisitorInvitation from "@/components/engagement/VisitorInvitation";
 import AdvertiseDialog from "@/components/advertise/AdvertiseDialog";
 import { CommandMenuProvider } from "@/components/layout/CommandMenu";
@@ -14,6 +14,13 @@ import { ThemeProvider } from "next-themes";
 import type { Reach } from "@/components/advertise/SponsorReach";
 import { useState } from "react";
 import type { SponsorPlacements } from "@/lib/sponsors";
+
+const OnboardingModal = dynamic(() => import("@/components/onboarding/OnboardingModal"), { ssr: false });
+
+function AccountOnboarding() {
+    const { user } = useAuth();
+    return user ? <OnboardingModal /> : null;
+}
 
 export default function Providers({ children, initialReach, initialSponsors }: { children: React.ReactNode; initialReach?: Reach | null; initialSponsors?: SponsorPlacements | null }) {
     const [queryClient] = useState(() => {
@@ -37,7 +44,7 @@ export default function Providers({ children, initialReach, initialSponsors }: {
                             <CommandMenuProvider>
                                 {children}
                             </CommandMenuProvider>
-                            <OnboardingModal />
+                            <AccountOnboarding />
                             <AdvertiseDialog />
                             <VisitorInvitation />
                             <Toaster />

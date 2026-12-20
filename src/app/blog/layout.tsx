@@ -1,3 +1,5 @@
+import ResourceFrame from "@/components/directory/ResourceFrame";
+
 export default function BlogLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <ResourceFrame className="cad-shell flex flex-col">{children}</ResourceFrame>;
 }

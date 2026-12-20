@@ -12,9 +12,9 @@ Ensure you have Node.js 18.17.0+ installed. This project uses `npm` for package 
 
 ### Running Development Server
 
-```bash
-npm run dev
-```
+The current development environment connects directly to the production API at `https://api.claudeai.directory/api`. Set `NEXT_PUBLIC_API_URL` to the API base including `/api`. Server reads and rewrites use the same base unless `API_INTERNAL_URL` supplies an origin without `/api`. No companion servers are needed.
+
+Run `npm run dev` from `fe/`. Sign-ins, submissions, purchases, votes and downloads use the configured account and database. Use isolated tests for write workflows. Development sessions are stored separately per API.
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 

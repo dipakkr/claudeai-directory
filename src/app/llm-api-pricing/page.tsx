@@ -1,7 +1,8 @@
+import ResourceFrame from "@/components/directory/ResourceFrame";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import indexStyles from "@/components/directory/directory-index.module.css";
 import Link from "next/link";
 import { Calculator } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { BreadcrumbSchema, JsonLd } from "@/components/seo/JsonLd";
 import { apiPricing, blendedPrice, pricingUpdatedAt, type APIPricing } from "@/data/apiPricing";
 import { CLAUDE_PRICING_CHECKED_AT, claudeModels } from "@/data/claudeModels";
@@ -180,7 +181,7 @@ export default function LlmApiPricingPage() {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <ResourceFrame>
       <BreadcrumbSchema
         items={[
           { name: "Home", url: SITE_URL },
@@ -194,18 +195,17 @@ export default function LlmApiPricingPage() {
           mainEntity: faqs.map(f => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
         }}
       />
-      <Header />
-      <main className="flex-1">
-        <section className="mx-auto max-w-[1180px] px-4 pb-10 pt-12 md:px-8 md:pt-16">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-muted-foreground">
+      <main className={directoryLayoutEnabled ? indexStyles.pricing : "flex-1"}>
+        <section className={directoryLayoutEnabled ? indexStyles.toolIntro : "mx-auto max-w-[1180px] px-4 pb-10 pt-12 md:px-8 md:pt-16"}>
+          {!directoryLayoutEnabled && <nav aria-label="Breadcrumb" className="text-[13px] text-muted-foreground">
             <Link href="/" className="hover:text-foreground">Home</Link>
             <span className="px-2">/</span>
             <span className="text-foreground">LLM API Pricing</span>
-          </nav>
-          <div className="mt-5 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          </nav>}
+          <div className={directoryLayoutEnabled ? indexStyles.heading : "mt-5 flex flex-col gap-6 md:flex-row md:items-end md:justify-between"}>
             <div className="max-w-[680px]">
-              <h1 className="text-[clamp(34px,4.6vw,52px)] font-normal leading-[1.05] text-foreground">LLM API Pricing</h1>
-              <p className="mt-4 text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[17px]">
+              <h1 className={directoryLayoutEnabled ? indexStyles.title : "text-[clamp(34px,4.6vw,52px)] font-normal leading-[1.05] text-foreground"}>LLM API Pricing</h1>
+              <p className={directoryLayoutEnabled ? indexStyles.description : "mt-4 text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[17px]"}>
                 Compare input, output and cache prices, context windows and release dates for {apiPricing.length} models
                 from {providers} providers. Claude prices come straight from Anthropic&apos;s official price list.
               </p>
@@ -213,7 +213,7 @@ export default function LlmApiPricingPage() {
             </div>
             <Link
               href="/llm-api-pricing/cost-calculator"
-              className="inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full bg-foreground px-5 text-sm text-background hover:bg-foreground/85 md:self-auto"
+              className={directoryLayoutEnabled ? indexStyles.action : "inline-flex h-10 shrink-0 items-center gap-2 self-start rounded-full cad-primary-action px-5 text-sm md:self-auto"}
             >
               <Calculator className="h-4 w-4" />
               Cost calculator
@@ -365,7 +365,6 @@ export default function LlmApiPricingPage() {
           </div>
         </section>
       </main>
-      <Footer />
-    </div>
+    </ResourceFrame>
   );
 }

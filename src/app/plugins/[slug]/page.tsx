@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import ResourceFrame from "@/components/directory/ResourceFrame";
 import { BreadcrumbSchema, SoftwareApplicationSchema } from "@/components/seo/JsonLd";
 import { fetchApi } from "@/lib/api-server";
 import { agentToItem, mcpToItem, pluginToItem, skillToItem, type DirectoryItem } from "@/lib/directory";
@@ -53,7 +52,7 @@ export default async function PluginPage({ params }: { params: Promise<{ slug: s
   const name = plugin.title || plugin.name;
 
   return (
-    <div className="min-h-screen bg-background">
+    <ResourceFrame className="min-h-screen bg-background">
       <SoftwareApplicationSchema
         name={name}
         description={plugin.description}
@@ -68,8 +67,7 @@ export default async function PluginPage({ params }: { params: Promise<{ slug: s
           { name, url: `${SITE_URL}/plugins/${slug}` },
         ]}
       />
-      <Header />
-      <main>
+      <main className="min-w-0 [overflow-wrap:anywhere]">
         <PluginDetail
           plugin={plugin}
           resolution={resolution}
@@ -78,7 +76,6 @@ export default async function PluginPage({ params }: { params: Promise<{ slug: s
           mcpHref={mcp ? `/mcp/${mcp.slug || slug}` : null}
         />
       </main>
-      <Footer />
-    </div>
+    </ResourceFrame>
   );
 }

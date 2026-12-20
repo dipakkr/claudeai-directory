@@ -13,11 +13,11 @@ const SITE_URL = "https://www.claudeai.directory";
 const STEPS = [
   {
     name: "Pick what you are submitting",
-    text: "Choose Skill, MCP server or Agent. Apps built with Claude go through the launch flow instead, where they get a launch page, upvotes and a badge.",
+    text: "Choose Skill, MCP server or Agent. Choose MCP server for a connector. Weekly launches use a separate form.",
   },
   {
     name: "Paste the GitHub repository URL",
-    text: "We read the repo and fill in the name, description, author, stars, license, the SKILL.md or agent file, and the install method. Nothing to type by hand.",
+    text: "We read the public repository and fill in the details we can find, including the repository owner and any detected install method.",
   },
   {
     name: "Check the details and send it for review",
@@ -37,6 +37,14 @@ const FAQ = [
   {
     q: "Does it cost anything?",
     a: "No. Listing is free and there is no paid placement. Ranking comes from install activity, views and recency, not from payment.",
+  },
+  {
+    q: "How do I share a skill for free?",
+    a: "Publish its SKILL.md in a public GitHub repository, include the license and submit it here as a Skill. After approval, visitors can read the listed instructions and open the repository without a website purchase or subscription. A marketplace install command appears only after its separate review and publication. Any paid tools or services the skill uses should be disclosed in the README.",
+  },
+  {
+    q: "Does submitting a skill change a marketplace package’s price?",
+    a: "No. This form creates a community listing from a public repository. Paid marketplace ZIPs have separate pricing, purchases and subscriptions. This form has no control for setting or changing their prices.",
   },
   {
     q: "How long does review take?",
@@ -82,7 +90,7 @@ export function SubmitGuide() {
         <section>
           <h2 className="text-[22px] font-light leading-tight text-foreground">How to submit to Claude Directory</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-[var(--cad-desc)]">
-            Three steps from a GitHub URL to a listing with a working install command. Most people finish in under a minute.
+            Submit a public repository for review. Install commands appear only after verification.
           </p>
           <ol className="mt-6 space-y-5">
             {STEPS.map((s, i) => (
@@ -103,8 +111,8 @@ export function SubmitGuide() {
           <h2 className="text-[22px] font-light leading-tight text-foreground">What you can list</h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {[
-              { href: "/skills", label: "Skills", body: "Instructions and scripts that teach Claude a task. Installed through the Claude Code plugin marketplace." },
-              { href: "/mcp", label: "MCP servers", body: "Connectors that give Claude a tool, app or data source. Listed with a ready claude mcp add command." },
+              { href: "/skills/community", label: "Community skills", body: "Instructions and scripts that teach Claude a task. Installed through the Claude Code plugin marketplace." },
+              { href: "/mcp", label: "MCP servers", body: "Approved servers appear in MCP servers and Connectors with credit to the GitHub repository owner." },
               { href: "/agents", label: "Agents", body: "Claude Code subagents for a specific job such as reviews, tests or debugging." },
               { href: "/launches/submit", label: "Apps built with Claude", body: "Products made with Claude. A launch page, upvotes and a badge for your site." },
             ].map((t) => (

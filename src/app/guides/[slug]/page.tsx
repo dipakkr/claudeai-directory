@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import indexStyles from "@/components/directory/directory-index.module.css";
 import { fetchApi } from "@/lib/api-server";
 import type { GuideDetail } from "@/types";
 import GuideDetailPage from "./GuideRedirectClient";
@@ -54,7 +57,19 @@ export default async function GuidePage({
           ]}
         />
       )}
-      <GuideDetailPage guide={guide} slug={slug} />
+      {directoryLayoutEnabled ? (
+        <main className={indexStyles.index}>
+          <div className={indexStyles.heading}>
+            <div>
+              <h1 className={indexStyles.title}>{guide?.title ?? "Guide not found"}</h1>
+              {guide && <p className={indexStyles.description}>Lessons for this guide are unavailable.</p>}
+            </div>
+            <Link href="/guides" className={indexStyles.action}>Browse guides</Link>
+          </div>
+        </main>
+      ) : (
+        <GuideDetailPage guide={guide} slug={slug} />
+      )}
     </>
   );
 }

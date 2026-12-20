@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4ed">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Launchline · Release checklist</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f3f4ed;
+      --paper: #fdfdf8;
+      --ink: #192b23;
+      --muted: #59675d;
+      --line: #dbe0d4;
+      --forest: #203c30;
+      --lime: #d7f387;
+      --focus: #426452;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; background: var(--page); color: var(--ink); }
+
+    button, input, select { font: inherit; }
+    button, select, label[for] { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .skip-link, .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .skip-link:focus {
+      z-index: 1;
+      top: 8px;
+      left: 8px;
+      width: auto;
+      height: auto;
+      padding: 10px;
+      margin: 0;
+      clip-path: none;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .wrap { width: min(100% - 48px, 1100px); margin-inline: auto; }
+
+    body:has(#catalog-thumb:target) { width: 1100px; overflow: hidden; }
+    body:has(#catalog-thumb:target) .wrap { margin-inline: 24px auto; }
+
+    .top { border-bottom: 1px solid var(--line); background: var(--paper); }
+
+    .top-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 62px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 19px;
+      font-weight: 750;
+      letter-spacing: -.055em;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 27px;
+      height: 27px;
+      overflow: hidden;
+      border-radius: 7px;
+      background: var(--forest);
+    }
+
+    .brand-mark::before, .brand-mark::after {
+      position: absolute;
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--lime);
+      content: "";
+      transform: rotate(39deg);
+    }
+
+    .brand-mark::before { top: 5px; left: 9px; }
+    .brand-mark::after { top: 3px; left: 16px; height: 12px; }
+
+    .storage-note {
+      margin: 0;
+      color: var(--muted);
+      text-align: end;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    main { padding-block: 38px 48px; }
+
+    .page-heading { margin: 0 0 25px; }
+
+    .page-heading h1 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 61px);
+      font-family: Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -.06em;
+      line-height: 1;
+    }
+
+    .page-heading p {
+      max-width: 49ch;
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 304px;
+      align-items: start;
+      gap: 16px;
+    }
+
+    .checklist, .readiness { border-radius: 14px; }
+    .checklist { min-width: 0; overflow: hidden; border: 1px solid var(--line); background: var(--paper); }
+
+    .checklist-head { padding: 15px 16px 12px; }
+
+    .checklist h2, .readiness h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.025em; }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-block: 12px 9px;
+    }
+
+    .filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 4px 9px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .filter:hover { background: var(--page); color: var(--ink); }
+    .filter[aria-pressed="true"] { border-color: var(--line); background: #ebf1df; color: var(--ink); }
+
+    .filter-count {
+      color: var(--muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 7px;
+      margin: 0;
+    }
+
+    .add-form input, .add-form select, .add-form button {
+      min-width: 0;
+      min-height: 39px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+
+    .add-form input, .add-form select {
+      border: 1px solid var(--line);
+      padding: 7px 9px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .add-form input::placeholder { color: #6b746c; }
+
+    .add-form button {
+      padding: 6px 12px;
+      border: 1px solid var(--forest);
+      background: var(--forest);
+      color: var(--lime);
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .add-form button:hover { background: #152e24; }
+    .form-error { margin: 7px 0 0; color: #992d22; font-size: 12px; }
+
+    .task-list { padding: 0; margin: 0; list-style: none; }
+
+    .task {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 9px;
+      min-height: 46px;
+      padding-inline: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .task:hover { background: #f8f9f2; }
+
+    .task-label {
+      display: flex;
+      align-items: center;
+      min-height: 46px;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .task-check {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--forest);
+      cursor: pointer;
+    }
+
+    .task-title {
+      padding-block: 6px;
+      font-size: 13px;
+      font-weight: 560;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .task-check:checked + .task-title { color: var(--muted); text-decoration: line-through; }
+
+    .stage-badge {
+      padding: 3px 6px;
+      border-radius: 5px;
+      background: #e6efe2;
+      color: #365141;
+      font-size: 10px;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    .stage-badge[data-stage="announce"] { background: #f1ead8; color: #664d25; }
+    .stage-badge[data-stage="follow-up"] { background: #efe8f2; color: #65436d; }
+
+    .empty { padding: 15px 16px; border-top: 1px solid var(--line); margin: 0; color: var(--muted); font-size: 13px; }
+
+    .readiness {
+      padding: 19px;
+      border: 1px solid var(--forest);
+      background: var(--forest);
+      color: #f3f8ee;
+    }
+
+    .readiness h2 { color: #edf4e9; }
+
+    .readiness-overview {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-block: 16px;
+    }
+
+    .readiness-ring {
+      display: grid;
+      flex: 0 0 79px;
+      height: 79px;
+      padding: 6px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--lime) var(--completion, 0%), #486455 0);
+      color: var(--lime);
+    }
+
+    .readiness-percent {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--forest);
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -.065em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readiness-copy { display: grid; align-content: center; gap: 4px; }
+    .readiness-copy strong { color: #f4f7ed; font-size: 15px; font-weight: 680; }
+    .readiness-copy span { color: #c3d0c6; font-size: 12px; }
+
+    .stage-progress { display: grid; gap: 11px; padding: 14px 0 0; border-top: 1px solid #486455; margin: 0; list-style: none; }
+
+    .stage-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      color: #e0eadd;
+      font-size: 12px;
+    }
+
+    .stage-label span:last-child { color: #c3d0c6; font-variant-numeric: tabular-nums; }
+    .stage-track { height: 4px; overflow: hidden; border-radius: 8px; background: #486455; }
+    .stage-fill { display: block; height: 100%; border-radius: inherit; background: var(--lime); }
+
+    @media (max-width: 780px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 240px; gap: 11px; }
+      .readiness { padding: 14px; }
+      .readiness-overview { gap: 11px; }
+      .readiness-ring { flex-basis: 64px; height: 64px; padding: 5px; }
+      .readiness-percent { font-size: 18px; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 26px); }
+      main { padding-block: 25px 37px; }
+      .page-heading { margin-bottom: 17px; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .readiness { grid-row: 1; }
+      .stage-progress { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .stage-label { font-size: 10px; }
+      .readiness-overview { margin-block: 10px 12px; }
+      .checklist-head { padding-inline: 11px; }
+      .task { padding-inline: 11px; }
+      .filter, .add-form input, .add-form select, .add-form button { min-height: 42px; }
+    }
+
+    @media (max-width: 410px) {
+      .add-form { grid-template-columns: minmax(0, 1fr) auto; }
+      .add-form input { grid-column: 1 / -1; }
+      .stage-label { align-items: start; flex-direction: column; gap: 1px; }
+    }
+  </style>
+</head>
+<body>
+  <span id="catalog-thumb" hidden></span>
+  <a class="skip-link" href="#main">Skip to checklist</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Launchline</div>
+      <p class="storage-note" id="storage-note">Saved in this browser</p>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+    <header class="page-heading">
+      <h1>Launch checklist</h1>
+      <p>Prepare the release, publish it, and track the first round of feedback.</p>
+    </header>
+
+    <noscript><p>Enable JavaScript to use and save the checklist.</p></noscript>
+
+    <div class="workspace">
+      <section class="checklist" aria-labelledby="checklist-title">
+        <div class="checklist-head">
+          <h2 id="checklist-title">Release tasks</h2>
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">All <span class="filter-count"></span></button>
+            <button class="filter" type="button" data-filter="open" aria-pressed="false">To do <span class="filter-count"></span></button>
+            <button class="filter" type="button" data-filter="done" aria-pressed="false">Done <span class="filter-count"></span></button>
+          </div>
+          <form class="add-form" id="add-form">
+            <label class="sr-only" for="task-title">New task title</label>
+            <input id="task-title" maxlength="100" placeholder="New release task" aria-describedby="form-error" required>
+            <label class="sr-only" for="task-stage">Task stage</label>
+            <select id="task-stage">
+              <option value="product">Product</option>
+              <option value="announce">Announcement</option>
+              <option value="follow-up">Follow-up</option>
+            </select>
+            <button type="submit">Add task</button>
+          </form>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </div>
+        <ul class="task-list" id="task-list" aria-label="Release tasks"></ul>
+        <p class="empty" id="empty" hidden></p>
+      </section>
+
+      <aside class="readiness" aria-labelledby="readiness-title">
+        <h2 id="readiness-title">Release readiness</h2>
+        <div class="readiness-overview">
+          <div class="readiness-ring" id="readiness-ring" role="progressbar" aria-labelledby="readiness-title" aria-valuenow="0">
+            <span class="readiness-percent" id="readiness-percent" aria-hidden="true">0%</span>
+          </div>
+          <div class="readiness-copy">
+            <strong id="completion-count"></strong>
+            <span id="tasks-remaining"></span>
+          </div>
+        </div>
+        <ul class="stage-progress" id="stage-progress" aria-label="Progress by stage"></ul>
+      </aside>
+    </div>
+    <p class="sr-only" id="status" role="status" aria-atomic="true"></p>
+  </main>
+
+  <template id="task-template">
+    <li class="task">
+      <label class="task-label">
+        <input class="task-check" type="checkbox">
+        <span class="task-title"></span>
+      </label>
+      <span class="stage-badge"></span>
+    </li>
+  </template>
+
+  <template id="stage-template">
+    <li>
+      <div class="stage-label"><span></span><span></span></div>
+      <div class="stage-track" aria-hidden="true"><span class="stage-fill"></span></div>
+    </li>
+  </template>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const storageKey = "launchline.release-checklist.v1";
+      const stages = new Map([
+        ["product", "Product"],
+        ["announce", "Announcement"],
+        ["follow-up", "Follow-up"],
+      ]);
+      const seedTasks = [
+        { id: "scope", title: "Confirm release scope", stage: "product", done: true },
+        { id: "onboarding", title: "Test onboarding with a new account", stage: "product", done: true },
+        { id: "signup", title: "Check pricing and signup links", stage: "product", done: false },
+        { id: "demo", title: "Capture a 30-second product demo", stage: "announce", done: true },
+        { id: "notes", title: "Publish the release notes", stage: "announce", done: false },
+        { id: "directory", title: "Update the product directory listing", stage: "announce", done: false },
+        { id: "monitor", title: "Review signup and error reports", stage: "follow-up", done: false },
+        { id: "feedback", title: "Collect feedback from the first five users", stage: "follow-up", done: false },
+      ];
+
+      const list = document.getElementById("task-list");
+      const taskTemplate = document.getElementById("task-template");
+      const stageTemplate = document.getElementById("stage-template");
+      const stageProgress = document.getElementById("stage-progress");
+      const readinessRing = document.getElementById("readiness-ring");
+      const form = document.getElementById("add-form");
+      const titleInput = document.getElementById("task-title");
+      const stageInput = document.getElementById("task-stage");
+      const formError = document.getElementById("form-error");
+      const filterButtons = [...document.querySelectorAll("[data-filter]")];
+      const empty = document.getElementById("empty");
+      const status = document.getElementById("status");
+      const storageNote = document.getElementById("storage-note");
+
+      let storageAvailable = true;
+      let filter = "all";
+      let tasks = readTasks();
+
+      function unpackTasks(raw) {
+        if (raw === null) return seedTasks.map(task => ({ ...task }));
+
+        try {
+          const stored = JSON.parse(raw);
+          if (!Array.isArray(stored)) return seedTasks.map(task => ({ ...task }));
+
+          const ids = new Set();
+          return stored.filter(task => {
+            if (typeof task?.id !== "string" || ids.has(task.id)) return false;
+            if (typeof task.title !== "string" || !task.title.trim() || task.title.length > 100) return false;
+            if (!stages.has(task.stage) || typeof task.done !== "boolean") return false;
+            ids.add(task.id);
+            return true;
+          });
+        } catch {
+          return seedTasks.map(task => ({ ...task }));
+        }
+      }
+
+      function markStorageUnavailable() {
+        storageAvailable = false;
+        storageNote.textContent = "Changes stay in this tab";
+      }
+
+      function readTasks(fallback = seedTasks) {
+        if (storageAvailable) {
+          try {
+            return unpackTasks(localStorage.getItem(storageKey));
+          } catch {
+            markStorageUnavailable();
+          }
+        }
+        return fallback.map(task => ({ ...task }));
+      }
+
+      function saveTasks() {
+        if (!storageAvailable) return;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(tasks));
+        } catch {
+          markStorageUnavailable();
+        }
+      }
+
+      function renderTasks() {
+        list.replaceChildren();
+        for (const task of tasks) {
+          if (filter === "done" && !task.done) continue;
+          if (filter === "open" && task.done) continue;
+
+          const item = taskTemplate.content.cloneNode(true);
+          const checkbox = item.querySelector("input");
+          checkbox.checked = task.done;
+          checkbox.dataset.id = task.id;
+          item.querySelector(".task-title").textContent = task.title;
+          const stageBadge = item.querySelector(".stage-badge");
+          stageBadge.textContent = stages.get(task.stage);
+          stageBadge.dataset.stage = task.stage;
+          list.append(item);
+        }
+
+        empty.hidden = list.childElementCount > 0;
+        empty.textContent = filter === "done" ? "Completed tasks will appear here."
+          : filter === "open" ? "Everything is checked off."
+          : "Add your first release task to get started.";
+      }
+
+      function renderProgress() {
+        const done = tasks.filter(task => task.done).length;
+        const remaining = tasks.length - done;
+        const percent = tasks.length ? Math.round(done / tasks.length * 100) : 0;
+        const counts = { all: tasks.length, open: remaining, done };
+
+        for (const button of filterButtons) {
+          button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+          button.querySelector("span").textContent = counts[button.dataset.filter];
+        }
+
+        readinessRing.style.setProperty("--completion", percent + "%");
+        readinessRing.setAttribute("aria-valuenow", String(percent));
+        readinessRing.setAttribute("aria-valuetext", done + " of " + tasks.length + " tasks complete");
+        document.getElementById("readiness-percent").textContent = percent + "%";
+        document.getElementById("completion-count").textContent = done + " of " + tasks.length + " complete";
+        document.getElementById("tasks-remaining").textContent = remaining + (remaining === 1 ? " task left" : " tasks left");
+
+        stageProgress.replaceChildren();
+        for (const [stage, label] of stages) {
+          const stageTasks = tasks.filter(task => task.stage === stage);
+          const finished = stageTasks.filter(task => task.done).length;
+          const row = stageTemplate.content.cloneNode(true);
+          const [stageName, stageCount] = row.querySelector(".stage-label").children;
+          stageName.textContent = label;
+          stageCount.textContent = finished + " / " + stageTasks.length;
+          stageCount.setAttribute("aria-label", finished + " of " + stageTasks.length + " tasks complete");
+          row.querySelector(".stage-fill").style.width = (stageTasks.length ? finished / stageTasks.length * 100 : 0) + "%";
+          stageProgress.append(row);
+        }
+      }
+
+      function render() {
+        renderTasks();
+        renderProgress();
+      }
+
+      for (const button of filterButtons) {
+        button.addEventListener("click", () => {
+          filter = button.dataset.filter;
+          render();
+        });
+      }
+
+      list.addEventListener("change", event => {
+        const checkbox = event.target;
+        if (!(checkbox instanceof HTMLInputElement) || !checkbox.matches(".task-check")) return;
+
+        const previousIndex = [...list.querySelectorAll(".task-check")].indexOf(checkbox);
+        if (storageAvailable) tasks = readTasks(tasks);
+        const task = tasks.find(item => item.id === checkbox.dataset.id);
+        if (!task) {
+          render();
+          return;
+        }
+
+        task.done = checkbox.checked;
+        saveTasks();
+        render();
+        status.textContent = task.title + (task.done ? " marked done." : " marked incomplete.");
+
+        const newChecks = [...list.querySelectorAll(".task-check")];
+        const nextFocus = newChecks.find(input => input.dataset.id === task.id)
+          || newChecks[Math.min(previousIndex, newChecks.length - 1)]
+          || filterButtons.find(button => button.dataset.filter === filter);
+        nextFocus?.focus();
+      });
+
+      titleInput.addEventListener("input", () => {
+        formError.hidden = true;
+        titleInput.removeAttribute("aria-invalid");
+      });
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const title = titleInput.value.trim();
+        if (!title || title.length > 100) {
+          formError.textContent = "Enter a task title with up to 100 characters.";
+          formError.hidden = false;
+          titleInput.setAttribute("aria-invalid", "true");
+          titleInput.focus();
+          return;
+        }
+
+        if (storageAvailable) tasks = readTasks(tasks);
+        const id = typeof globalThis.crypto?.randomUUID === "function"
+          ? globalThis.crypto.randomUUID()
+          : "task-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        tasks.push({ id, title, stage: stages.has(stageInput.value) ? stageInput.value : "product", done: false });
+        saveTasks();
+        titleInput.value = "";
+        if (filter === "done") filter = "open";
+        render();
+        status.textContent = title + " added to the checklist.";
+        titleInput.focus();
+      });
+
+      window.addEventListener("storage", event => {
+        if (!storageAvailable || (event.key !== storageKey && event.key !== null)) return;
+        tasks = readTasks(tasks);
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

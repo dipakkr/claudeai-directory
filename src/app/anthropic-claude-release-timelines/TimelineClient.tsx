@@ -1,58 +1,183 @@
 "use client";
 
-// Tiny client islands for the timeline page. Everything else is server-rendered.
-import { useState } from "react";
-import { Check, Link2 } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Link2, Search, Share2, X } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import shell from "@/components/directory/directory-shell.module.css";
+import styles from "./timeline.module.css";
 
-/** Copies a URL to the clipboard. */
-export function CopyLinkButton({ url, label = "Copy link", className = "" }: { url: string; label?: string; className?: string }) {
+export function CopyLinkButton({ url, label = "Copy link", compact = false }: { url: string; label?: string; compact?: boolean }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
       setState("copied");
-    } catch {
-      setState("failed");
-    }
+    } catch { setState("failed"); }
     setTimeout(() => setState("idle"), 1800);
   };
   return (
-    <button type="button" onClick={copy} className={className} aria-label={`${label}: ${url}`}>
-      {state === "copied" ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-      {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}
+    <button type="button" onClick={copy} title={label} aria-label={`${label}: ${url}`}>
+      {state === "copied" ? <Check size={14} /> : <Link2 size={14} />}
+      <span aria-live="polite" className={compact && state === "idle" ? "sr-only" : undefined}>
+        {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}
+      </span>
     </button>
   );
 }
 
-/**
- * Filter chips. Entries are all server-rendered; this only flips data-filter on
- * the list and CSS (rendered by the page) hides non-matching rows.
- */
-export function FilterBar({ targetId, options }: { targetId: string; options: { value: string; label: string; count: number }[] }) {
-  const [active, setActive] = useState("all");
-  const pick = (value: string) => {
-    setActive(value);
-    document.getElementById(targetId)?.setAttribute("data-filter", value);
-  };
-  return (
-    <div role="toolbar" aria-label="Filter timeline" className="flex flex-wrap gap-1.5">
-      {options.map((o) => {
-        const on = active === o.value;
-        return (
-          <button
-            key={o.value}
-            type="button"
-            aria-pressed={on}
-            onClick={() => pick(o.value)}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-[6px] border px-3 text-[13px] transition-colors ${
-              on ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:border-[var(--cad-line-hover)] hover:text-foreground"
-            }`}
-          >
-            {o.label}
-            <span className={`font-mono text-[11px] ${on ? "text-background/70" : "text-muted-foreground"}`}>{o.count}</span>
-          </button>
-        );
-      })}
+export function TimelineActions({ stats, sharing }: { stats: ReactNode; sharing: ReactNode }) {
+  return <>
+    <Dialog>
+      <DialogTrigger><ChartNoAxesColumn size={15} aria-hidden /> Model stats</DialogTrigger>
+      <DialogContent className={`${shell.tokens} ${styles.stats}`}>
+        <div>
+          <DialogTitle>Model release stats</DialogTitle>
+          <DialogDescription>Generally available Claude models, by release date.</DialogDescription>
+        </div>
+        {stats}
+      </DialogContent>
+    </Dialog>
+    <Popover>
+      <PopoverTrigger><Share2 size={14} aria-hidden /> Share</PopoverTrigger>
+      <PopoverContent className={`${shell.tokens} ${styles.share}`} align="start" aria-label="Share timeline">
+        {sharing}
+      </PopoverContent>
+    </Popover>
+  </>;
+}
+
+export function ResourceToggle() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    window.addEventListener("hashchange", close);
+    return () => window.removeEventListener("hashchange", close);
+  }, [open]);
+  return <button className={styles.resourceToggle} aria-expanded={open} aria-controls="current-models release-sources"
+    type="button" onClick={() => setOpen(!open)}>
+    Current models and sources <ChevronDown size={15} aria-hidden />
+  </button>;
+}
+
+type Filters = { category: string; family: string; year: string; search: string };
+const defaults: Filters = { category: "all", family: "", year: "", search: "" };
+type Option = { value: string; label: string };
+type FilterProps = { targetId: string; options: (Option & { count: number })[]; families: Option[]; years: number[] };
+
+// Leave the archive and its source links in server HTML. Only the toolbar needs to hydrate for filtering.
+function filterEntries(timeline: HTMLElement, filters: Filters) {
+  const category = filters.family || filters.category;
+  const terms = filters.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let matches = 0;
+  timeline.dataset.filter = category;
+  for (const section of timeline.querySelectorAll<HTMLElement>("[data-year]")) {
+    const inYear = !filters.year || section.dataset.year === filters.year;
+    let found = false;
+    for (const row of section.querySelectorAll<HTMLElement>("li[data-groups]")) {
+      let show = inYear && (category === "all" || row.dataset.groups?.split(" ").includes(category));
+      if (show && terms.length) {
+        // Match the release itself, regardless of whether its optional X preview has loaded.
+        const text = [row.id, ...Array.from(row.querySelectorAll("h3, h3 ~ p, code, time"), node => node.textContent)].join(" ").toLowerCase();
+        show = terms.every(term => text.includes(term));
+      }
+      row.hidden = !show;
+      if (show) { found = true; matches++; }
+    }
+    section.hidden = !found;
+  }
+  return matches;
+}
+
+export function FilterBar({ targetId, options, families, years }: FilterProps) {
+  const [filters, setFilters] = useState(defaults);
+  const [matches, setMatches] = useState(options[0].count);
+
+  useEffect(() => {
+    const timeline = document.getElementById(targetId);
+    if (!timeline) return;
+    const syncHash = () => {
+      const hash = window.location.hash;
+      const target = document.getElementById(hash.slice(1));
+      const inArchive = target && timeline.contains(target);
+      if (inArchive && target.getClientRects().length) return;
+      if (hash && hash !== "#x-posts" && hash !== "#timeline-filters" && !inArchive) return;
+      const next = hash === "#x-posts" ? { ...defaults, category: "x" } : defaults;
+      setFilters(next);
+      setMatches(filterEntries(timeline, next));
+      if (inArchive) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+      if (hash === "#x-posts") document.getElementById("timeline-filters")?.scrollIntoView({ block: "start" });
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [targetId]);
+
+  function update(change: Partial<Filters>) {
+    const timeline = document.getElementById(targetId);
+    if (!timeline) return;
+    const next = { ...filters, ...change };
+    const bar = document.getElementById("timeline-filters");
+    const wasSticky = bar && bar.getBoundingClientRect().top < 70;
+    setFilters(next);
+    setMatches(filterEntries(timeline, next));
+    const hash = next.category === "x" ? "#x-posts" : "";
+    if (window.location.hash !== hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + hash);
+    }
+    if (wasSticky) bar.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+
+  const refined = filters.search.trim() || filters.year || filters.family;
+  return (<>
+    <div id="timeline-filters" className={styles.filterAnchor} />
+    <div className={styles.filterBar}>
+      <div role="toolbar" aria-label="Filter timeline" className={styles.toolbar}>
+        <div className={styles.tabs}>
+          {options.map(({value, label, count}) => (
+            <button key={value} id={value === "x" ? "x-posts" : undefined} type="button"
+              aria-label={`${label} ${count}`} aria-pressed={filters.category === value} aria-controls={targetId}
+              onClick={() => update({ category: value, family: "" })}>
+              {value === "code" || value === "api" ? <>
+                <span className={styles.longLabel}>{label}</span>
+                <span className={styles.shortLabel} aria-hidden>{value === "code" ? "Code" : "API"}</span>
+              </> : label}
+              {!filters.year && !filters.search.trim() && <span className={styles.count}>{count}</span>}
+            </button>
+          ))}
+        </div>
+        <div className={styles.fields}>
+          <label className={styles.search}>
+            <Search size={15} aria-hidden />
+            <input type="search" placeholder="Search releases…" aria-label="Search releases" maxLength={120}
+              value={filters.search} onChange={e => update({ search: e.target.value })} />
+          </label>
+          <label className={styles.select}>
+            <CalendarDays size={14} aria-hidden />
+            <select aria-label="Filter by year" value={filters.year} onChange={e => update({ year: e.target.value })}>
+              <option value="">All years</option>
+              {years.map(year => <option key={year}>{year}</option>)}
+            </select>
+            <ChevronDown size={13} aria-hidden />
+          </label>
+        </div>
+      </div>
+      {(refined || filters.category === "models" || matches === 0) && (
+        <div className={styles.refine}>
+          {filters.category === "models" && (
+            <label className={styles.select}>
+              <select aria-label="Filter by model family" value={filters.family} onChange={e => update({ family: e.target.value })}>
+                <option value="">All model families</option>
+                {families.map(item => <option value={item.value} key={item.value}>{item.label}</option>)}
+              </select>
+              <ChevronDown size={13} aria-hidden />
+            </label>
+          )}
+          <span role="status">{matches ? `${matches} ${matches === 1 ? "release" : "releases"}` : "No matching releases"}</span>
+          <button type="button" onClick={() => update(defaults)}><X size={13} aria-hidden /> Clear filters</button>
+        </div>
+      )}
     </div>
-  );
+  </>);
 }

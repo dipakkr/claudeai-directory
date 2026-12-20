@@ -73,3 +73,33 @@ export function pulseEventAge(event: PulseTickerEvent, now: number): string {
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
   return `${Math.floor(seconds / 86400)}d ago`;
 }
+
+const VERB: Record<PulseEvent["type"], string> = {
+  joined: "joined the community",
+  launched: "launched",
+  posted: "posted",
+  upvoted: "upvoted",
+  installed: "copied the install command for",
+  copied: "copied the install command for",
+  viewed: "opened",
+  browsing: "browsed",
+};
+
+let countryNames: Intl.DisplayNames | null = null;
+/** "Someone in Toronto, Canada" / "Someone in Australia" / "Someone". */
+function whoWithPlace(e: PulseEvent) {
+  const { city, country } = e.place ?? {};
+  let name = country ?? "";
+  try {
+    countryNames ??= new Intl.DisplayNames(["en"], { type: "region" });
+    if (country) name = countryNames.of(country) ?? country;
+  } catch {
+    // Older browsers: keep the code.
+  }
+  const where = [city, name].filter(Boolean).join(", ");
+  return where ? `${e.who} in ${where}` : e.who;
+}
+
+export function describePulseEvent(event: PulseEvent) {
+  return { who: whoWithPlace(event), verb: VERB[event.type], what: event.what?.replace(/\s+[—–]\s+/g, ": ") };
+}

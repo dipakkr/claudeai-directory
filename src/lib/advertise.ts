@@ -1,14 +1,12 @@
 import { sideAdCollections } from "@/data/sideAdPlacements";
 
 /** One seven-day sponsor campaign across the homepage and sidebars, in USD. */
-export const SPONSOR_WEEKLY_PRICE = 40;
+export const SPONSOR_WEEKLY_PRICE = 49;
 
-export const SPONSOR_PACKAGES = [
-  { weeks: 1, total: 40 },
-  { weeks: 2, total: 80 },
-  { weeks: 3, total: 120 },
-  { weeks: 4, total: 160 },
-] as const;
+export const SPONSOR_PACKAGES = [1, 2, 3, 4].map(weeks => ({
+  weeks,
+  total: weeks * SPONSOR_WEEKLY_PRICE,
+}));
 
 /** "sidebar": a card in one category rail. "launch": the row in the launches list. */
 export type SponsorSlot = "sidebar" | "launch";

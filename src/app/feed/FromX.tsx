@@ -4,6 +4,8 @@ import { ContributeTweetDialog } from "@/components/feed/ContributeTweetDialog";
 import { TweetCard } from "@/components/feed/TweetCard";
 import { fetchApi } from "@/lib/api-server";
 import type { FeedTweetPage } from "@/types";
+import indexStyles from "@/components/directory/directory-index.module.css";
+import styles from "./feed-preview.module.css";
 
 const PAGE_SIZE = 20;
 
@@ -30,7 +32,7 @@ function normalize(params: FromXParams) {
 }
 
 /** The "From X" tab: the best tweets about Claude, curated plus community picks. */
-export async function FromX({ params }: { params: FromXParams }) {
+export async function FromX({ params, compact = false }: { params: FromXParams; compact?: boolean }) {
   const { view, source, page } = normalize(params);
 
   // Top ranks admin-flagged "highly bookmarked" tweets first, then by likes.
@@ -54,14 +56,14 @@ export async function FromX({ params }: { params: FromXParams }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <nav aria-label="Tweet views" className="flex items-center gap-1.5">
+      <div className={compact ? styles.tweetControls : "flex flex-wrap items-center justify-between gap-4"}>
+        <nav aria-label="Tweet views" className={compact ? `${indexStyles.filters} ${styles.tabs}` : "flex items-center gap-1.5"}>
           {VIEWS.map((item) => (
             <Link
               key={item.id}
               href={href({ view: item.id })}
               aria-current={view === item.id ? "page" : undefined}
-              className={`cad-chip px-3.5 text-[13px] ${view === item.id ? "cad-chip-active" : "bg-card hover:text-foreground"}`}
+              className={compact ? indexStyles.filter : `cad-chip px-3.5 text-[13px] ${view === item.id ? "cad-chip-active" : "bg-card hover:text-foreground"}`}
             >
               {item.label}
             </Link>

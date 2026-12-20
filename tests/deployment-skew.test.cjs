@@ -66,3 +66,16 @@ test("static assets and API endpoints are excluded even with RSC headers", () =>
     assert.equal(guard("release-b")({ rsc: "1" }, "GET", path).headers.get("x-middleware-next"), "1");
   }
 });
+
+test("retired public ZIP routes are blocked for GET, HEAD and Flight requests", () => {
+  for (const path of ["/downloads/studio-skills/test/hash/test.zip", "/downloads/studio-profiles/test.zip"]) {
+    for (const method of ["GET", "HEAD"]) {
+      for (const headers of [{}, {rsc:"1"}]) {
+        const response = guard(undefined)(headers, method, path);
+        assert.equal(response.status, 410);
+        assert.equal(response.headers.get("cache-control"), "private, no-store");
+      }
+    }
+  }
+  assert.equal(guard(undefined)({}, "GET", "/downloads/studio-examples/preview.pdf").headers.get("x-middleware-next"), "1");
+});

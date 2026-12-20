@@ -14,6 +14,7 @@ import { Search, Wrench, Server, FileText, Briefcase, Rocket, BookOpen, Bot, Puz
 import { useSearch } from "@/hooks/use-search";
 import { useDebounce } from "@/hooks/use-debounce";
 import { track } from "@/lib/analytics";
+import { guideEntries, searchDirectory } from "@/lib/directory-search";
 
 const typeIcons: Record<string, React.ReactNode> = {
   skill: <Wrench className="mr-2 h-4 w-4 text-muted-foreground" />,
@@ -82,6 +83,7 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
     };
   }, []);
 
+  const guides = searchDirectory(guideEntries, query);
   const grouped = (results ?? []).reduce<Record<string, typeof results>>((acc, r) => {
     const type = r._type;
     if (!acc[type]) acc[type] = [];
@@ -90,12 +92,10 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
   }, {});
 
   const handleSelect = useCallback(
-    (result: { _type: string; id?: string; _id?: string; slug?: string }) => {
+    (href: string) => {
       setOpen(false);
       setQuery("");
-      const base = typeRoutes[result._type] ?? "/";
-      const itemSlug = result.slug || result._id || result.id;
-      router.push(`${base}/${itemSlug}`);
+      router.push(href);
     },
     [router]
   );
@@ -117,6 +117,17 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
               ? "Type to search across all content..."
               : "No results found."}
           </CommandEmpty>
+          {guides.length > 0 && (
+            <CommandGroup heading="Guides">
+              {/* Keep task-based matches when cmdk filters the visible titles. */}
+              {guides.map(({ title, href }) => (
+                <CommandItem key={href} value={title} keywords={[query]} onSelect={() => handleSelect(href)}>
+                  <BookOpen className="mr-2 h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm">{title}</span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
           {Object.entries(grouped).map(([type, items]) => (
             <CommandGroup key={type} heading={typeLabels[type] ?? type}>
               {items?.map((item) => {
@@ -125,7 +136,7 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
                   <CommandItem
                     key={itemSlug}
                     value={`${item.title ?? item.name ?? ""} ${item.description}`}
-                    onSelect={() => handleSelect(item)}
+                    onSelect={() => handleSelect(`${typeRoutes[type] ?? "/"}/${itemSlug}`)}
                   >
                     {typeIcons[type] ?? <Search className="mr-2 h-4 w-4 text-muted-foreground" />}
                     <div className="flex flex-col">

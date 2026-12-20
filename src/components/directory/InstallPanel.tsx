@@ -67,7 +67,7 @@ function SourceLink({ href, kind, resourceId, label = "View source" }: { href: s
     <a
       href={href}
       target="_blank"
-      rel="noopener noreferrer"
+      rel="nofollow ugc noopener noreferrer"
       onClick={() => track("source_clicked", { resource_type: kind, resource_id: resourceId })}
       className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border px-4 text-sm text-foreground transition-colors hover:border-[var(--cad-line-hover)]"
     >
@@ -110,7 +110,7 @@ export function InstallActions({
               track("install_clicked", { resource_type: kind, resource_id: resourceId });
               onInstall();
             }}
-            className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-primary px-3.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[var(--cad-accent-hover)] dark:hover:bg-primary/90"
+            className="inline-flex h-9 cursor-pointer items-center rounded-lg cad-primary-action px-3.5 text-[13.5px] font-medium"
           >
             {CTA_LABEL[kind]}
           </button>
@@ -118,7 +118,7 @@ export function InstallActions({
           <button
             type="button"
             onClick={onInstall}
-            className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-primary px-3.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[var(--cad-accent-hover)] dark:hover:bg-primary/90"
+            className="inline-flex h-9 cursor-pointer items-center rounded-lg cad-primary-action px-3.5 text-[13.5px] font-medium"
           >
             How to install
           </button>
@@ -133,7 +133,7 @@ export function InstallActions({
         <a
           href="#install"
           onClick={() => track("install_clicked", { resource_type: kind, resource_id: resourceId })}
-          className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+          className="inline-flex h-10 items-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium transition-colors"
         >
           <Terminal className="h-4 w-4" />
           {CTA_LABEL[kind]}

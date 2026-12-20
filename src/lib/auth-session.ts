@@ -1,5 +1,9 @@
 /** Resolve admin handoffs before the regular account, with tab-scoped storage. */
-export const VIEW_TOKEN_KEY = "cad_view_token";
+// Isolate development sessions by API origin. Never send a token issued by a
+// different backend to the configured API. Public session keys stay unchanged.
+const scope = process.env.NODE_ENV === "development" ? `:${process.env.NEXT_PUBLIC_API_URL}` : "";
+export const VIEW_TOKEN_KEY = "cad_view_token" + scope;
+export const TOKEN_KEY = "cc_token" + scope;
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
@@ -14,7 +18,7 @@ export function resolveAuthSession(
     if (incoming) tab.setItem(VIEW_TOKEN_KEY, incoming);
     const viewToken = tab.getItem(VIEW_TOKEN_KEY);
     if (landing || viewToken) return { token: viewToken, view: true };
-    return { token: persistent.getItem("cc_token"), view: false };
+    return { token: persistent.getItem(TOKEN_KEY), view: false };
   } catch {
     return { token: null, view: true };
   }

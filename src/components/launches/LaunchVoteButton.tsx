@@ -21,8 +21,11 @@ import {
 } from "@/hooks/use-showcase";
 import { track } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
+import { hasDofollow } from "@/lib/launch-options";
 import { markLaunchVisited } from "@/lib/launch-visits";
 import type { ShowcaseProject } from "@/types";
+
+export type LaunchVoteState = { voted: boolean; count: number; pending?: boolean };
 
 /**
  * Upvote a launch right from a list (homepage, MCP tab, related). Same rules as the launches page:
@@ -32,20 +35,35 @@ import type { ShowcaseProject } from "@/types";
 export function LaunchVoteButton({
   project,
   placement,
+  compact = false,
+  tabIndex,
+  voteState,
+  onVoteStateChange,
+  onGateOpenChange,
 }: {
   project: ShowcaseProject;
   placement: string;
+  compact?: boolean;
+  tabIndex?: number;
+  voteState?: LaunchVoteState;
+  onVoteStateChange?: (state: LaunchVoteState) => void;
+  onGateOpenChange?: (open: boolean) => void;
 }) {
   const { requireAuth } = useSignIn();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const upvote = useUpvoteShowcase();
   const { data: mine } = useMyLaunchUpvotes(isAuthenticated);
-  const [state, setState] = useState<{ voted: boolean; count: number } | null>(
+  const [state, setState] = useState<LaunchVoteState | null>(
     null,
   );
-  const voted = state?.voted ?? Boolean(mine?.includes(project.id));
-  const count = state?.count ?? project.upvotes ?? 0;
+  const current = voteState ?? state;
+  const updateState = (next: LaunchVoteState) => {
+    setState(next);
+    onVoteStateChange?.(next);
+  };
+  const voted = current?.voted ?? Boolean(mine?.includes(project.id));
+  const count = current?.count ?? project.upvotes ?? 0;
   const website = project.app_url || project.demo_url;
   const visited = useLaunchVisited(project.id);
   const locked = Boolean(website) && !visited && !voted;
@@ -53,6 +71,10 @@ export function LaunchVoteButton({
   const [shake, setShake] = useState(0);
   // "Try it first" sits next to the button, not in a corner toast.
   const [gateOpen, setGateOpen] = useState(false);
+  const changeGateOpen = (open: boolean) => {
+    setGateOpen(open);
+    onGateOpenChange?.(open);
+  };
 
   const vote = () =>
     void requireAuth(`upvote ${project.title}`, async ({ resumed }) => {
@@ -63,17 +85,18 @@ export function LaunchVoteButton({
           project.id,
         )
       ) {
-        setState({ voted: true, count });
+        updateState({ voted: true, count });
         toast.success(`You already upvoted ${project.title}`);
         return;
       }
       const before = { voted, count };
-      setState({ voted: !voted, count: count + (voted ? -1 : 1) });
-      setBump((n) => n + 1);
+      updateState({ voted: !voted, count: Math.max(0, count + (voted ? -1 : 1)), pending: true });
+      if (!compact) setBump((n) => n + 1);
       upvote.mutate(project.id, {
         onSuccess: (updated) => {
+          if (compact) setBump((n) => n + 1);
           const nowVoted = updated.voted !== false;
-          setState({
+          updateState({
             voted: nowVoted,
             count: updated.upvotes ?? before.count + (nowVoted ? 1 : -1),
           });
@@ -84,7 +107,7 @@ export function LaunchVoteButton({
           });
         },
         onError: () => {
-          setState(before);
+          updateState(before);
           toast.error("Could not save your upvote");
         },
       });
@@ -96,22 +119,23 @@ export function LaunchVoteButton({
     event.stopPropagation();
     if (locked && website) {
       setShake((n) => n + 1);
-      setGateOpen(true);
+      changeGateOpen(true);
       track("launch_upvote_gated", { slug: project.id });
       return;
     }
-    setGateOpen(false);
+    changeGateOpen(false);
     vote();
   };
 
   return (
-    <Popover open={gateOpen} onOpenChange={setGateOpen}>
+    <Popover open={gateOpen} onOpenChange={changeGateOpen}>
       <PopoverAnchor asChild>
         <button
           key={`shake-${shake}`}
           type="button"
           onClick={onClick}
-          disabled={upvote.isPending}
+          disabled={upvote.isPending || current?.pending}
+          tabIndex={tabIndex}
           aria-pressed={voted}
           aria-label={
             voted
@@ -125,7 +149,7 @@ export function LaunchVoteButton({
                 ? "Try the product first"
                 : "Upvote this launch"
           }
-          className={`relative shrink-0 cursor-pointer active:scale-95 ${upvotePillClass(voted)} ${locked && shake ? "upvote-shake" : ""} disabled:opacity-70`}
+          className={`relative shrink-0 cursor-pointer active:scale-95 ${compact ? `inline-flex h-[34px] min-w-[42px] flex-col items-center justify-center gap-1 rounded-[6px] border px-2 font-mono text-[10px] transition-colors ${voted ? "border-primary/70 bg-primary/10 text-primary" : "border-border bg-transparent text-foreground hover:border-primary/50"}` : upvotePillClass(voted)} ${locked && shake ? "upvote-shake" : ""} disabled:opacity-70`}
         >
           {voted && bump > 0 && (
             <span
@@ -172,7 +196,7 @@ export function LaunchVoteButton({
               <button
                 type="button"
                 onClick={() => {
-                  setGateOpen(false);
+                  changeGateOpen(false);
                   vote();
                 }}
                 className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[6px] bg-primary text-sm font-medium text-primary-foreground hover:opacity-90"
@@ -193,10 +217,10 @@ export function LaunchVoteButton({
               <a
                 href={website}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel={hasDofollow(project) ? "noopener noreferrer" : "nofollow ugc noopener noreferrer"}
                 data-launch-click={project.id}
                 onClick={() => markLaunchVisited(project.id)}
-                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[6px] bg-foreground text-sm font-medium text-background hover:bg-foreground/85"
+                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[6px] cad-primary-action text-sm font-medium"
               >
                 Visit website
                 <ExternalLink className="h-3.5 w-3.5" />

@@ -6,12 +6,20 @@ import { usePathname } from "next/navigation";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 const sections = new Set(["skills", "mcp", "agents", "plugins", "launches"]);
 
-/** Private first-party measurement. Do not send sponsor delivery to public analytics. */
-export function useSponsorTracking(campaignId: string, position: number, surface: "desktop" | "mobile") {
+type SponsorView = { pathname: string; id: string; seen: Set<string> };
+
+// The logo wall and the floating card are two views of the same placement.
+export function useSponsorView(shared?: SponsorView) {
   const pathname = usePathname();
+  return useMemo(() => shared ?? { pathname, id: crypto.randomUUID(), seen: new Set<string>() }, [pathname, shared]);
+}
+
+/** Private first-party measurement. Do not send sponsor delivery to public analytics. */
+export function useSponsorTracking(campaignId: string, position: number, surface: "desktop" | "mobile", shared?: SponsorView) {
+  const view = useSponsorView(shared);
   const ref = useRef<HTMLAnchorElement>(null);
-  const view = useMemo(() => ({ pathname, id: crypto.randomUUID(), seen: new Set<string>() }), [pathname]);
   const send = useCallback((event: "impressions" | "clicks") => {
+    if (process.env.NODE_ENV === "development") return;
     const key = `${campaignId}:${position}:${surface}:${event}`;
     if (view.seen.has(key)) return;
     view.seen.add(key);

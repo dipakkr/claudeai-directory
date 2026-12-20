@@ -134,7 +134,7 @@ export default function PartDetail({
         <DetailSection title={label.body}>
           <div className="rounded-[11px] border border-border p-5 sm:p-6">
             <article className="guide-prose guide-prose-compact">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: "h2" }} urlTransform={repoUrlTransform(part.url)}>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: "h2", a: ({ href, children }) => <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">{children}</a> }} urlTransform={repoUrlTransform(part.url)}>
                 {part.body}
               </ReactMarkdown>
             </article>

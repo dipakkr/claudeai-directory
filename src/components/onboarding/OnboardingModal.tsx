@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { COMMUNITY_LABEL } from "@/lib/community-count";
 import { COUNTRY_CODES, PROFESSIONS } from "@/lib/profile-options";
 
 // Where the step must never block: signing in, legal pages, the old setup page.
@@ -203,12 +204,7 @@ export default function OnboardingModal() {
             {faces.length > 0 && (
               <div className="flex items-center gap-3">
                 <Avatars members={faces} />
-                {community && (
-                  <p className="text-xs text-muted-foreground">
-                    {/* Product decision: show "1k+" until the real count passes it. */}
-                    {community.total >= 1000 ? community.total.toLocaleString() : "1k+"} builders are already here
-                  </p>
-                )}
+                <p className="text-xs text-muted-foreground">{COMMUNITY_LABEL}</p>
               </div>
             )}
             <h2 id="onboarding-title" className="mt-5 text-2xl font-semibold text-foreground">
@@ -283,7 +279,7 @@ export default function OnboardingModal() {
               type="button"
               disabled={!professionReady}
               onClick={() => setStep(1)}
-              className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-40"
+              className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full cad-primary-action text-sm font-medium transition-colors disabled:opacity-40"
             >
               Continue
               <ArrowRight className="h-4 w-4" />
@@ -349,7 +345,7 @@ export default function OnboardingModal() {
                 type="button"
                 disabled={saving || !bioReady}
                 onClick={() => save()}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-60"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full cad-primary-action text-sm font-medium transition-colors disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {error ? "Try again" : "Join the community"}
@@ -425,12 +421,12 @@ function WelcomeStep({
           onClick={onDone}
           className="inline-flex h-11 flex-1 items-center justify-center rounded-full border border-border text-sm font-medium text-foreground hover:border-[var(--cad-line-hover)]"
         >
-          See all members
+          Browse public profiles
         </Link>
         <button
           type="button"
           onClick={onDone}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background hover:bg-foreground/85"
+          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full cad-primary-action text-sm font-medium"
         >
           Start exploring
           <ArrowRight className="h-4 w-4" />

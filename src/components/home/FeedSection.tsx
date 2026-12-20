@@ -59,7 +59,7 @@ function FeedRow({ item, rank }: { item: FeedItem; rank: number }) {
             <a
               href={titleHref}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="nofollow ugc noopener noreferrer"
               className="text-sm font-medium text-foreground hover:underline truncate min-w-0 flex-1"
             >
               {item.title}

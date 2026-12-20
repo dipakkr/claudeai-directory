@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
-import { DOMAIN_RATING } from "@/lib/domain-rating";
+import { DOMAIN_AUTHORITY } from "@/lib/domain-rating";
 import { api } from "@/lib/api";
 import { Stat } from "@/components/stats/Stat";
 import type { Pulse } from "@/components/home/HomePulse";
@@ -80,14 +80,14 @@ export function SponsorReach() {
         {[...topCountries, ...moreEuCountries].map(country => <CountryRow key={country.code} country={country} />)}
       </ul> : <p className="text-[11px] text-muted-foreground">{days === 1 ? "Country breakdown is available for 7d, 14d and 30d." : "Country data is not available yet."}</p>}
     </> : <p role="status" className="py-5 text-xs leading-5 text-muted-foreground">{isPending ? "Loading audience statistics…" : "Audience statistics are temporarily unavailable."}</p>}
-    <div className="mt-5 flex min-h-24 flex-1 items-center justify-center gap-3 border-t border-border py-4" aria-label={`Ahrefs Domain Rating: ${DOMAIN_RATING} out of 100`}>
+    <div className="mt-5 flex min-h-24 flex-1 items-center justify-center gap-3 border-t border-border py-4" aria-label={`Domain Authority: ${DOMAIN_AUTHORITY} out of 100`}>
       <svg viewBox="0 0 44 44" className="h-14 w-14 shrink-0 -rotate-90" aria-hidden="true">
         <circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" strokeWidth="8" className="text-foreground/10" />
-        <circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" strokeWidth="8" pathLength="100" strokeDasharray={`${DOMAIN_RATING} ${100 - DOMAIN_RATING}`} className="text-primary" />
+        <circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" strokeWidth="8" pathLength="100" strokeDasharray={`${DOMAIN_AUTHORITY} ${100 - DOMAIN_AUTHORITY}`} className="text-primary" />
       </svg>
       <div>
-        <p className="text-[12px] font-medium">Domain Rating <span className="font-normal text-muted-foreground">· Ahrefs</span></p>
-        <p className="mt-1 text-[28px] font-medium leading-none tabular-nums">{DOMAIN_RATING}<span className="ml-1 text-[10px] font-normal text-muted-foreground">/ 100</span></p>
+        <p className="text-[12px] font-medium">Domain Authority</p>
+        <p className="mt-1 text-[28px] font-medium leading-none tabular-nums">{DOMAIN_AUTHORITY}<span className="ml-1 text-[10px] font-normal text-muted-foreground">/ 100</span></p>
       </div>
     </div>
     <a href={days === 1 ? "/stats#live" : days === 7 ? "/stats" : `/stats?range=${days}d`} target="_blank" rel="noopener noreferrer" className="inline-flex self-center items-center justify-center gap-1 text-[11px] text-muted-foreground hover:text-foreground">View full stats<ArrowUpRight className="h-3 w-3" /><span className="sr-only"> (opens in a new tab)</span></a>

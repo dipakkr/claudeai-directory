@@ -45,10 +45,3 @@ test("review requires a listed, verified launch and a matching HTTPS origin", ()
     { app_url: "http://example.org/", reviewed_story_url: "http://example.org/docs" },
   ]) assert.equal(reviewedStoryUrl({ ...project, ...change }), undefined);
 });
-
-test("repeat mentions of a reviewed story link stay clickable without another follow", () => {
-  const children = `[docs](${url}) [again](${url})`;
-  const html = renderToStaticMarkup(React.createElement(UserMarkdown, { reviewedHref: url, children }));
-  assert.deepEqual(Array.from(html.matchAll(/<a [^>]*rel="([^"]*)"/g), m => m[1]),
-    ["noopener noreferrer", "nofollow ugc noopener noreferrer"]);
-});

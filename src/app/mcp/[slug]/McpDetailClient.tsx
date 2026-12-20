@@ -32,12 +32,14 @@ export default function MCPServerDetail({
   slug,
   resolution,
   pluginHref = null,
+  builderPreview = false,
 }: {
   server: MCPServer | null;
   slug: string;
   resolution: InstallResolution;
   /** Our page for the same vendor's Claude Code plugin, when there is one. */
   pluginHref?: string | null;
+  builderPreview?: boolean;
 }) {
   const { data: fetchedServer } = useMCPServer(initialServer ? "" : slug);
   const server = initialServer ?? fetchedServer ?? null;
@@ -46,8 +48,8 @@ export default function MCPServerDetail({
 
   if (!server) {
     return (
-      <div className="flex min-h-screen flex-col bg-background">
-        <Header />
+      <div className={builderPreview ? "flex min-h-[45vh] flex-col" : "flex min-h-screen flex-col bg-background"}>
+        {!builderPreview && <Header />}
         <main className="flex flex-1 items-center justify-center px-4">
           <div className="text-center">
             <h1 className="mb-4 text-3xl text-foreground">MCP server not found</h1>
@@ -56,7 +58,7 @@ export default function MCPServerDetail({
             </Link>
           </div>
         </main>
-        <Footer />
+        {!builderPreview && <Footer />}
       </div>
     );
   }
@@ -104,9 +106,9 @@ export default function MCPServerDetail({
   const serverUrl = resolution.method === "mcp_http" ? resolution.url : server.connection?.url;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main>
+    <div className={builderPreview ? undefined : "min-h-screen bg-background"}>
+      {!builderPreview && <Header />}
+      <main className={builderPreview ? "min-w-0 [overflow-wrap:anywhere]" : undefined}>
         <ResourceDetail
           backHref="/mcp"
           backLabel="MCP servers"
@@ -139,7 +141,7 @@ export default function MCPServerDetail({
           <div>
             {!guide && server.description && server.description !== server.one_liner ? (
               <div className="prose prose-sm max-w-none text-[14px] leading-[1.65] text-foreground dark:prose-invert prose-p:text-foreground prose-a:text-[var(--cad-link)] prose-strong:text-foreground prose-li:text-foreground">
-                <ReactMarkdown urlTransform={repoUrlTransform(server.links?.repository ?? server.github_url)}>
+                <ReactMarkdown components={{ a: ({ href, children }) => <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">{children}</a> }} urlTransform={repoUrlTransform(server.links?.repository ?? server.github_url)}>
                   {server.description.replace(/\s*•\s*/g, "\n- ").replace(/\*\*Note:\*\*/g, "\n\n**Note:**")}
                 </ReactMarkdown>
               </div>
@@ -231,9 +233,15 @@ export default function MCPServerDetail({
           <DetailSection title="Discussion">
             <ResourceReplies resourceType="mcp" resourceId={slug} />
           </DetailSection>
+          <p className="mt-8 border-t border-border pt-5 text-sm text-muted-foreground">
+            Have another MCP server?{" "}
+            <Link href="/submit?type=mcp" className="underline underline-offset-4 hover:text-foreground">
+              Submit it to MCP servers and Connectors
+            </Link>
+          </p>
         </ResourceDetail>
       </main>
-      <Footer />
+      {!builderPreview && <Footer />}
     </div>
   );
 }

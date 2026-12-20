@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Header from "@/components/layout/Header";
 import { Skeleton } from "@/components/ui/skeleton";
+import styles from "./lesson-preview.module.css";
 
 // Shared reading layout for guide lessons and course lessons: sticky left
 // sidebar (outline + progress), centered article, optional right-hand TOC,
@@ -11,12 +12,31 @@ export function LessonLayout({
   sidebar,
   children,
   bottomBar,
+  builderPreview = false,
 }: {
   /** Sidebar content, or null while it is still loading. */
   sidebar: ReactNode | null;
   children: ReactNode;
   bottomBar?: ReactNode;
+  builderPreview?: boolean;
 }) {
+  if (builderPreview) {
+    return (
+      <div className={styles.preview}>
+        <main className={styles.reader}>
+          {sidebar && (
+            <details className={styles.outline}>
+              <summary>Guide lessons</summary>
+              <div className={styles.outlineBody}>{sidebar}</div>
+            </details>
+          )}
+          <div className={styles.article}>{children}</div>
+        </main>
+        {bottomBar && <div className={styles.bottomBar}>{bottomBar}</div>}
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />

@@ -21,7 +21,7 @@ export default function FavoriteButton({
   targetType,
   targetId,
   label = "Favorite",
-  compact = false,
+  compact = true,
   className,
 }: {
   targetType: FavoriteTargetType;

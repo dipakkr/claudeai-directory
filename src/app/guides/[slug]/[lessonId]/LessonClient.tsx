@@ -15,9 +15,10 @@ import type { GuideDetail, GuideLesson } from "@/types";
 interface LessonPageProps {
   initialLesson?: GuideLesson;
   initialGuide?: GuideDetail;
+  builderPreview?: boolean;
 }
 
-export default function LessonPage({ initialLesson, initialGuide }: LessonPageProps) {
+export default function LessonPage({ initialLesson, initialGuide, builderPreview = false }: LessonPageProps) {
   const { slug, lessonId } = useParams<{ slug: string; lessonId: string }>();
   const { user, isAuthenticated } = useAuth();
 
@@ -65,6 +66,7 @@ export default function LessonPage({ initialLesson, initialGuide }: LessonPagePr
 
   return (
     <LessonLayout
+      builderPreview={builderPreview}
       sidebar={
         guideLoading || !guide ? null : (
           <GuideSidebar

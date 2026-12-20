@@ -10,7 +10,7 @@ import {
 
 import type { User } from "@/types";
 import { api } from "./api";
-import { VIEW_TOKEN_KEY, resolveAuthSession } from "./auth-session";
+import { TOKEN_KEY, VIEW_TOKEN_KEY, resolveAuthSession } from "./auth-session";
 import { clearUser, identifyUser, track } from "./analytics";
 
 interface AuthContextType {
@@ -42,11 +42,11 @@ export interface ProfileUpdate {
   country?: string;
   email_notifications?: boolean;
   weekly_digest?: boolean;
+  profile_hidden?: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const TOKEN_KEY = "cc_token";
 /** Admin "view as" token: this tab only, never written to localStorage. */
 export { VIEW_TOKEN_KEY } from "./auth-session";
 

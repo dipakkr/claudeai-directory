@@ -1,0 +1,55 @@
+[
+  {
+    "slug": "product-visuals-pack",
+    "name": "Product Visuals Pack",
+    "category": "For ecommerce teams",
+    "description": "Create a coordinated set of product images, feature callouts, lifestyle scenes and shopping Pins.",
+    "amount": 3900,
+    "skills": [
+      "shopify-product-hero",
+      "product-feature-callouts",
+      "product-lifestyle-scene",
+      "product-bundle-flatlay",
+      "shopify-collection-banner",
+      "pinterest-product-pin"
+    ],
+    "requirements": "An agent with image generation and your product photos. Model or image-generation usage is billed separately.",
+    "limits": "Examples use conceptual products. Check product fidelity, claims and destination crops before publishing. No store publishing or sales results are included."
+  },
+  {
+    "slug": "business-presentations-pack",
+    "name": "Business Presentations Pack",
+    "category": "For founders and consultants",
+    "description": "Turn your brief into a launch deck, proposal, investor pitch, brand strategy, case study or article briefing.",
+    "amount": 3900,
+    "skills": [
+      "product-launch-deck",
+      "services-proposal-deck",
+      "investor-pitch-deck",
+      "brand-strategy-deck",
+      "case-study-results-deck",
+      "article-briefing-deck"
+    ],
+    "requirements": "An agent and Python 3. PowerPoint export uses python-pptx and Pillow. Illustrated slides need supplied artwork or an image tool.",
+    "limits": "HTML is the visually reviewed reference. Full Microsoft PowerPoint visual validation has not been completed. Supply your own facts; example companies and results are illustrative."
+  },
+  {
+    "slug": "product-motion-pack",
+    "name": "Product Motion Pack",
+    "category": "For product marketers",
+    "description": "Make product demos, device handoffs, launch promos and supporting motion graphics from your own brief.",
+    "amount": 4900,
+    "skills": [
+      "motion-product-demo",
+      "motion-device-handoff",
+      "motion-kinetic-promo",
+      "motion-logo-reveal",
+      "motion-process-flow",
+      "motion-comparison-cards",
+      "motion-timeline",
+      "motion-interactive-end-cards"
+    ],
+    "requirements": "A coding agent, Node 22+, Python 3.10+, Pillow and FFmpeg/FFprobe. Some skills use pinned Remotion dependencies; check their licensing for your use.",
+    "limits": "Each skill has its own supported formats and timing. New choreography may require source edits. Follow bundled font and music credits; some examples require separately sourced music."
+  }
+]

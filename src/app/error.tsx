@@ -13,7 +13,7 @@ export default function PageError() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-full bg-foreground px-5 py-2 text-sm text-background"
+          className="rounded-full cad-primary-action px-5 py-2 text-sm"
         >
           Reload page
         </button>

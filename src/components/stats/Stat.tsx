@@ -16,14 +16,27 @@ function Change({ now, prev }: { now: number; prev?: number }) {
 }
 
 export function Stat({ label, value, sub, now, prev }: { label: string; value: string; sub?: string; now?: number; prev?: number }) {
+  const change = now !== undefined && <Change now={now} prev={prev} />;
+  if (sub) {
+    return (
+      <div className="bg-card p-3 @min-[420px]:p-4">
+        <p className="text-xs font-medium text-muted-foreground @min-[420px]:text-[13px]">{label}</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap">
+          <p className="text-[21px] font-semibold leading-tight tracking-tight tabular-nums text-foreground @min-[420px]:text-2xl">{value}</p>
+          {change}
+        </div>
+        <p className="mt-1 text-[11px] text-muted-foreground @min-[420px]:text-xs">{sub}</p>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="font-mono text-[11px] text-muted-foreground">{label}</p>
-        {now !== undefined && <Change now={now} prev={prev} />}
+        {change}
       </div>
       <p className="mt-1.5 text-[22px] font-semibold tabular-nums leading-none text-foreground">{value}</p>
-      {sub && <p className="mt-1.5 font-mono text-[11px] text-muted-foreground">{sub}</p>}
     </div>
   );
 }

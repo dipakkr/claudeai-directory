@@ -21,6 +21,7 @@ export interface User {
   email_notifications?: boolean;
   /** Weekly plain-text digest of launches, new resources and discussions. On unless false. */
   weekly_digest?: boolean;
+  profile_hidden?: boolean;
   created_at: string;
 }
 
@@ -39,6 +40,8 @@ export interface PublicProfile {
   country?: string;
   created_at: string;
   apps?: ShowcaseProject[];
+  launch_count?: number;
+  latest_launch?: { id: string; title: string };
 }
 
 export interface TokenResponse {
@@ -224,7 +227,7 @@ export interface Job {
 }
 
 export interface ShowcaseProject {
-  /** Optional editorial restriction. Each listed URL may be followed once on this page. */
+  /** Optional list of editorially approved destinations. */
   followed_external_urls?: string[];
   id: string;
   title: string;
@@ -243,6 +246,8 @@ export interface ShowcaseProject {
   topics?: string[];
   /** Optional: how the maker used Claude to build it. Markdown. */
   built_with_claude?: string | null;
+  claude_stack?: string[];
+  claude_prompt?: string | null;
   tech_stack: string[];
   skills_used: string[];
   use_cases?: string[];
@@ -259,13 +264,20 @@ export interface ShowcaseProject {
   reviewed_story_url?: string;
   upvotes: number;
   featured: boolean;
-  status?: "pending_badge" | "listed" | "rejected" | string;
-  /** The owner's draft must be paid for before publication. */
-  payment_required?: boolean;
+  status?: "pending_badge" | "queued" | "listed" | "rejected" | string;
+  queued_at?: string | null;
+  scheduled_at?: string | null;
+  /** The Wednesday UTC date for launches that entered a weekly vote. */
+  launch_week?: string | null;
+  weekly_upvotes?: number | null;
+  /** The final rank and winner flag are set when voting closes. */
+  weekly_rank?: number | null;
+  weekly_winner?: boolean | null;
   badge_verified?: boolean;
+  entry_required?: boolean;
   /** Admin-reviewed listing with a tick and dofollow link, independent of payment/backlink checks. */
   admin_verified?: boolean;
-  /** Listed by paying the one-time fee instead of adding the badge. */
+  /** Includes existing paid listings and one-time website link upgrades. */
   paid_listing?: boolean;
   /** Paid perk: pinned to the top of launch lists until this time. */
   featured_until?: string | null;
@@ -297,7 +309,7 @@ export interface ShowcaseProject {
 }
 
 export interface BlogPost {
-  /** Optional editorial restriction. Each listed URL may be followed once on this page. */
+  /** Optional list of editorially approved destinations. */
   followed_external_urls?: string[];
   id: string;
   title: string;
@@ -431,6 +443,8 @@ export interface PluginComponents {
 /** A feed post (formerly a forum thread). Quick posts have no title. */
 export interface Thread {
   id: string;
+  /** Filled by the API when a maker shares their listing on the feed. */
+  launch_id?: string | null;
   title?: string | null;
   /** Title, or the post's first words when it has none. */
   display_title?: string;

@@ -1,12 +1,16 @@
+import ResourceFrame from "@/components/directory/ResourceFrame";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import styles from "./timeline.module.css";
+import ReleaseChart from "./ReleaseChart";
 import { ldJson } from "@/lib/jsonld";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Braces, Flag, Newspaper, Orbit, PanelsTopLeft, Share2, SquareTerminal } from "lucide-react";
 
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import PageBreadcrumb from "@/components/layout/PageBreadcrumb";
-import { CopyLinkButton, FilterBar } from "./TimelineClient";
+import { CopyLinkButton, FilterBar, ResourceToggle, TimelineActions } from "./TimelineClient";
+import XPostPreview from "./XPostPreview";
+import { RELEASE_POSTS, releaseXLink } from "./release-posts";
 import {
   CHRONO,
   CORRECTIONS_EMAIL,
@@ -56,110 +60,157 @@ function entryShareText(e: TimelineEntry) {
   return e.kind === "model" ? `${e.title} came out on ${when}. Every Claude model release, dated:` : `${e.title}: ${when}. The full Claude release timeline:`;
 }
 
-const btn =
-  "inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-border px-3 text-[13px] font-medium text-foreground transition-colors hover:border-[var(--cad-line-hover)] hover:bg-card";
-const action = "inline-flex items-center gap-1 text-[12px] text-muted-foreground transition-colors hover:text-primary";
+const tabs = [
+  ["all", "All"],
+  ["models", "Models"],
+  ["code", "Claude Code"],
+  ["products", "Apps"],
+  ["api", "API & SDKs"],
+  ["x", "X posts"],
+] as const;
+const families = GROUPS.filter((group) => !["code", "products", "api"].includes(group));
 
-// CSS-only filtering: the client island flips data-filter on #timeline.
-const FILTER_CSS = GROUPS.map(
-  (g) =>
-    `#timeline[data-filter="${g}"] [data-group]:not([data-group="${g}"]),#timeline[data-filter="${g}"] [data-groups]:not([data-groups~="${g}"]){display:none}`,
-).join("");
-
-function SectionLabel({ children, aside }: { children: React.ReactNode; aside?: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-3">
-      <h2 className="shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{children}</h2>
-      <span className="h-px flex-1 bg-border" />
-      {aside && <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{aside}</span>}
-    </div>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div className="bg-background p-4">
-      <p className="font-mono text-[11px] text-muted-foreground">{label}</p>
-      <p className="mt-1.5 text-[22px] font-semibold tabular-nums leading-none text-foreground">{value}</p>
-      {sub && <p className="mt-1.5 text-[12px] leading-5 text-muted-foreground">{sub}</p>}
-    </div>
-  );
+function entryGroups(entry: TimelineEntry) {
+  return [groupOf(entry), ...(entry.kind === "model" ? ["models"] : []), ...(RELEASE_POSTS[entry.id] ? ["x"] : [])];
 }
 
 function ShareBar() {
   return (
-    <div className="flex flex-wrap gap-2">
-      <CopyLinkButton url={PAGE_URL} className={btn} />
-      <a href={shareX(PAGE_SHARE_TEXT, PAGE_URL)} target="_blank" rel="noopener noreferrer" className={btn}>
-        Share on X
-      </a>
-      <a href={shareReddit(`Every Claude model release, dated (${STATS.models} models since March 2023)`, PAGE_URL)} target="_blank" rel="noopener noreferrer" className={btn}>
-        Reddit
-      </a>
-      <a href={shareLinkedIn(PAGE_URL)} target="_blank" rel="noopener noreferrer" className={btn}>
-        LinkedIn
-      </a>
-    </div>
+    <>
+      <CopyLinkButton url={PAGE_URL} />
+      <a href={shareX(PAGE_SHARE_TEXT, PAGE_URL)} target="_blank" rel="noopener noreferrer">Share on X <ArrowUpRight size={14} /></a>
+      <a href={shareReddit(`Every Claude model release, dated (${STATS.models} models since March 2023)`, PAGE_URL)} target="_blank" rel="noopener noreferrer">Reddit <ArrowUpRight size={14} /></a>
+      <a href={shareLinkedIn(PAGE_URL)} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={14} /></a>
+    </>
   );
+}
+
+function Statistics() {
+  const s = STATS;
+  const max = Math.max(...s.perYear.map((item) => item.count));
+  const stats = [
+    ["Public models", s.models, `Excludes ${s.restricted} restricted models`],
+    ["Average gap", `${s.avgGap} days`, `Across ${s.releaseDays} release dates`],
+    ["Shortest gap", `${s.fastest.days} days`, `${names(s.fastest.from)} to ${names(s.fastest.to)}`],
+    ["Longest gap", `${s.longest.days} days`, `${names(s.longest.from)} to ${names(s.longest.to)}`],
+    ["Opus versions", s.opus, `${s.opusLastYear} in the last 12 months`],
+    ["Sonnet versions", s.sonnet, "Across all generations"],
+    ["Haiku versions", s.haiku, "Includes Claude Instant"],
+    ["Busiest year", s.busiestYear.year, `${s.busiestYear.count} models`],
+  ];
+  return <>
+    <dl className={styles.metrics}>
+      {stats.map(([label, value, note]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}<small>{note}</small></dd>
+        </div>
+      ))}
+    </dl>
+    <div className={styles.bars}>
+      <h3>Public models by year</h3>
+      {s.perYear.map(({ year, count }) => (
+        <div key={year}>{year}<span><i style={{ width: `${100 * count / max}%` }} /></span>{count}</div>
+      ))}
+    </div>
+    <p className={styles.note}>Gaps count days between distinct release dates. Models released on the same day count as one date.</p>
+  </>;
+}
+
+const feeds = [
+  ["Anthropic news", "https://www.anthropic.com/news", Newspaper],
+  ["Claude app", "https://claude.com/changelog", PanelsTopLeft],
+  ["API & SDKs", "https://platform.claude.com/docs/en/release-notes/overview", Braces],
+  ["Claude Code", "https://code.claude.com/docs/en/changelog", SquareTerminal],
+] as const;
+
+const marks = {
+  fable: { petals: 8, rx: 5, ry: 11, offset: 3 },
+  opus: { petals: 12, rx: 2.2, ry: 6.5, offset: 7.2 },
+  sonnet: { petals: 5, rx: 6.8, ry: 9.5, offset: 4.3 },
+  haiku: { petals: 4, rx: 5.6, ry: 6.2, offset: 7.3 },
+};
+
+function ModelMark({ family }: { family: string }) {
+  const { petals, rx, ry, offset } = marks[family as keyof typeof marks] ?? marks.fable;
+  return (
+    <svg width="28" height="28" viewBox="-16 -16 32 32" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.45" data-family={family}>
+      {Array.from({ length: petals }, (_, i) => (
+        <ellipse key={i} cy={-offset} rx={rx} ry={ry} transform={`rotate(${360 * i / petals})`} />
+      ))}
+    </svg>
+  );
+}
+
+function Sidebar() {
+  return <aside className={styles.side} aria-label="Release resources">
+    <ResourceToggle />
+    <section id="current-models" className={styles.models}>
+      <h2>Current models</h2>
+      {CURRENT_MODELS.map((m) => (
+        <a key={m.id} href={`#${m.id}`} title={`Released ${formatDate(m.date)}${m.context ? ' · ' + m.context + ' context' : ''}`}>
+          <ModelMark family={m.family!} />
+          <span>{m.title}</span>
+          <time dateTime={m.date}>{formatDate(m.date, { month: "short", day: "numeric" })}</time>
+          <ArrowDownRight size={14} aria-hidden />
+        </a>
+      ))}
+    </section>
+    <section className={styles.feeds} id="release-sources">
+      <h2 id="official-feeds">Official sources</h2>
+      {feeds.map(([label, href, Icon]) => (
+        <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+          <Icon size={15} aria-hidden /> {label}<ArrowUpRight size={14} aria-hidden />
+        </a>
+      ))}
+    </section>
+  </aside>;
 }
 
 function Entry({ e }: { e: TimelineEntry }) {
   const url = `${PAGE_URL}#${e.id}`;
   const gap = GAP_BEFORE[e.id];
-  const isModel = e.kind === "model";
-  const dot = !isModel
-    ? "border border-muted-foreground bg-background"
-    : e.restricted
-      ? "border border-primary bg-background"
-      : "bg-primary";
-  const kindLabel = isModel ? FAMILY_LABELS[e.family!] : e.channel ? GROUP_LABELS[e.channel] : e.kind === "product" ? "Product" : "Milestone";
+  const post = RELEASE_POSTS[e.id];
+  const xLink = releaseXLink(e);
+  const type = e.channel ?? e.kind;
+  const Icon = { model: Orbit, milestone: Flag, product: PanelsTopLeft, code: SquareTerminal, api: Braces }[type];
+  const label = e.family ? FAMILY_LABELS[e.family] : e.channel ? GROUP_LABELS[e.channel] : e.kind === "product" ? "Apps" : "Milestone";
   return (
-    <li id={e.id} data-group={groupOf(e)} className="group relative scroll-mt-24 pb-7 pl-6 last:pb-0">
-      <span className={`absolute left-0 top-[5px] h-[9px] w-[9px] rounded-full ${dot}`} aria-hidden />
-      <div className="-mx-2 rounded-[6px] px-2 py-2 transition-colors group-target:bg-card group-target:ring-1 group-target:ring-primary/40">
-        <p className="font-mono text-[11px] text-muted-foreground">
-          <time dateTime={e.date}>{formatDate(e.date)}</time>
-          <span className="mx-1.5">·</span>
-          <span className={isModel ? "text-primary" : ""}>{kindLabel}</span>
-          {gap !== undefined && (
-            <>
-              <span className="mx-1.5">·</span>
-              {`${gap} day${gap === 1 ? "" : "s"} after the previous release`}
-            </>
+    <li id={e.id} data-groups={entryGroups(e).join(" ")} className={styles.entry} data-type={type}>
+      <div className={styles.date}>
+        <time dateTime={e.date} title={formatDate(e.date)}>{formatDate(e.date, {month: "short", day: "numeric"})}</time>
+        <span>{label}</span>
+      </div>
+      <span className={styles.marker} aria-hidden><Icon size={15} strokeWidth={1.8} /></span>
+      <div className={styles.body}>
+        <div className={styles.summary}>
+          <h3><a href={`#${e.id}`}>{e.title}</a></h3>
+          {e.current && <span className={styles.current}>Current</span>}
+          {e.restricted && <span className={styles.restricted}>Restricted access</span>}
+          <p>{e.description}</p>
+          {(e.modelId || e.context || gap !== undefined) && (
+            <div className={styles.specs}>
+              {e.modelId && <code>{e.modelId}</code>}
+              {e.context && <span>{e.context} context</span>}
+              {gap !== undefined && <span>{gap} day{gap === 1 ? "" : "s"} since previous release</span>}
+            </div>
           )}
-        </p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <h3 className="font-sans text-[16px] font-semibold leading-snug text-foreground">
-            <a href={`#${e.id}`} className="hover:text-primary">
-              {e.title}
+          <div className={styles.actions}>
+            <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer" title={e.sourceLabel}>
+              Source <ArrowUpRight size={13} aria-hidden />
             </a>
-          </h3>
-          {e.current && <span className="rounded-[4px] bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">Current</span>}
-          {e.restricted && (
-            <span className="rounded-[4px] border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Restricted access</span>
-          )}
-        </div>
-        <p className="mt-1 max-w-[62ch] text-[14px] leading-6 text-muted-foreground">{e.description}</p>
-        {(e.modelId || e.context) && (
-          <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px] text-muted-foreground">
-            {e.modelId && <code className="rounded-[4px] border border-border px-1.5 py-0.5">{e.modelId}</code>}
-            {e.context && <span className="rounded-[4px] border border-border px-1.5 py-0.5">{e.context} context</span>}
+            <a href={xLink.href} target="_blank" rel="noopener noreferrer"
+              aria-label={`${xLink.label} for ${e.title}`} title={xLink.description}>
+              {xLink.label} <ArrowUpRight size={13} aria-hidden />
+            </a>
+            {e.related && <Link href={e.related.href}>{e.related.label}</Link>}
+            <CopyLinkButton url={url} compact />
+            <a href={shareX(entryShareText(e), url)} target="_blank" rel="noopener noreferrer" aria-label={`Share ${e.title} on X`} title="Share on X">
+              <Share2 size={13} aria-hidden />
+            </a>
           </div>
-        )}
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-          <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer" className={action} title={e.sourceLabel}>
-            Source <ArrowUpRight className="h-3 w-3" />
-          </a>
-          <CopyLinkButton url={url} className={action} />
-          <a href={shareX(entryShareText(e), url)} target="_blank" rel="noopener noreferrer" className={action}>
-            Share on X
-          </a>
-          {e.related && (
-            <Link href={e.related.href} className={action}>
-              {e.related.label}
-            </Link>
-          )}
         </div>
+        {post && <XPostPreview post={post} releaseTitle={e.title} />}
       </div>
     </li>
   );
@@ -201,164 +252,54 @@ function jsonLd() {
   return ldJson(data);
 }
 
+
 export default function TimelinePage() {
-  const s = STATS;
-  const latestCode = NEWEST.find((entry) => entry.channel === "code");
-  const maxPerYear = Math.max(...s.perYear.map((y) => y.count));
-  const filterOptions = [
-    { value: "all", label: "All", count: ENTRIES.length },
-    ...GROUPS.map((g) => ({ value: g, label: GROUP_LABELS[g], count: ENTRIES.filter((e) => groupOf(e) === g).length })),
-  ];
   const citation = `Claude AI Directory, "Claude Release Timeline", updated ${formatDate(LAST_UPDATED, { month: "long", day: "numeric", year: "numeric" })}. ${PAGE_URL}`;
-
+  const options = tabs.map(([value, label]) => ({
+    value, label, count: value === "all" ? ENTRIES.length : ENTRIES.filter(e => entryGroups(e).includes(value)).length,
+  }));
+  const familyOptions = families.map(value => ({ value, label: GROUP_LABELS[value] }));
+  const xCount = options.find(option => option.value === "x")!.count;
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <ResourceFrame>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd() }} />
-      <style>{FILTER_CSS}</style>
-      <Header />
-      <main className="flex-1">
-        <div className="mx-auto max-w-[920px] px-4 pb-20 pt-8 md:px-8">
-          <PageBreadcrumb items={[{ label: "Claude release timeline" }]} />
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Claude release timeline</p>
-          <h1 className="mt-2 text-[clamp(30px,4.5vw,44px)] font-semibold leading-tight tracking-tight text-foreground">Claude releases, dated and tracked</h1>
-          <p className="mt-3 max-w-[64ch] text-[15px] leading-7 text-muted-foreground">
-            {s.models} generally available models in {Math.round(s.spanDays / 30.44)} months, from {s.first.title} on {formatDate(s.first.date)} to {s.last.title} on{" "}
-            {formatDate(s.last.date)}. Plus Claude app, API, SDK, Claude Code, MCP and Skills updates. Each entry links to an official announcement or changelog.
-          </p>
-          <p className="mt-3 font-mono text-[11px] text-muted-foreground">
-            Last reviewed <time dateTime={LAST_UPDATED}>{formatDate(LAST_UPDATED)}</time> · {ENTRIES.length} entries · {s.products} product updates and milestones
-          </p>
-          <div className="mt-5">
-            <ShareBar />
+      <main className={styles.page}>
+        {!directoryLayoutEnabled && <PageBreadcrumb items={[{ label: "Claude release timeline" }]} />}
+        <header className={styles.hero}>
+          <div>
+            <h1><span>Claude</span> release timeline</h1>
+            <p>Track Claude models, apps, Claude Code and API updates since {formatDate(STATS.first.date, {month: "long", year: "numeric"})}.</p>
+            <div className={styles.meta}>
+              <span>Updated <time dateTime={LAST_UPDATED}>{formatDate(LAST_UPDATED)}</time></span>
+              <TimelineActions stats={<Statistics />} sharing={<ShareBar />} />
+            </div>
           </div>
+          <div className={styles.chart}><ReleaseChart /></div>
+        </header>
 
-          <section className="mt-8 rounded-[6px] border border-border bg-card p-4" aria-labelledby="official-feeds">
-            <h2 id="official-feeds" className="text-sm font-semibold text-foreground">Follow the official release feeds</h2>
-            <p className="mt-1 text-[13px] leading-6 text-muted-foreground">
-              Reviewed through {formatDate(LAST_UPDATED)}. Latest verified model release: {formatDate(s.last.date)}.
-              {latestCode && ` Latest Claude Code release: ${formatDate(latestCode.date)}.`}{" "}
-              This curated timeline highlights releases and material changes. The feeds include every patch and fix.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-              {[
-                ["Anthropic announcements", "https://www.anthropic.com/news"],
-                ["Claude app", "https://support.claude.com/en/articles/12138966-release-notes"],
-                ["API & SDKs", "https://platform.claude.com/docs/en/release-notes/overview"],
-                ["Claude Code", "https://code.claude.com/docs/en/changelog"],
-              ].map(([label, href]) => (
-                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={action}>
-                  {label} <ArrowUpRight className="h-3 w-3" />
-                </a>
-              ))}
-            </div>
-          </section>
-
-          {/* By the numbers */}
-          <section className="mt-12">
-            <SectionLabel aside={`as of ${formatDate(LAST_UPDATED)}`}>By the numbers</SectionLabel>
-            <div className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-border bg-border md:grid-cols-4">
-              <Stat label="models_released" value={String(s.models)} sub={`plus ${s.restricted} restricted Mythos models`} />
-              <Stat label="avg_gap" value={`${s.avgGap} days`} sub={`between ${s.releaseDays} release days`} />
-              <Stat label="fastest_gap" value={`${s.fastest.days} days`} sub={`${names(s.fastest.from)} to ${names(s.fastest.to)}`} />
-              <Stat label="longest_wait" value={`${s.longest.days} days`} sub={`${names(s.longest.from)} to ${names(s.longest.to)}`} />
-              <Stat label="opus_versions" value={String(s.opus)} sub={`${s.opusLastYear} in the last 12 months`} />
-              <Stat label="sonnet_versions" value={String(s.sonnet)} sub="the most of any tier" />
-              <Stat label="haiku_versions" value={String(s.haiku)} sub="counting Claude Instant" />
-              <Stat label="busiest_year" value={String(s.busiestYear.year)} sub={`${s.busiestYear.count} models${s.busiestYear.year === yearOf(LAST_UPDATED) ? " so far" : ""}`} />
-            </div>
-
-            <div className="mt-6">
-              <p className="font-mono text-[11px] text-muted-foreground">models per year</p>
-              <ul className="mt-2 space-y-1.5">
-                {s.perYear.map((y) => (
-                  <li key={y.year} className="flex items-center gap-3 text-[13px]">
-                    <span className="w-10 shrink-0 font-mono text-muted-foreground">{y.year}</span>
-                    <span className="h-2 rounded-[2px] bg-primary/85" style={{ width: `${(y.count / maxPerYear) * 70}%` }} />
-                    <span className="font-mono tabular-nums text-foreground">{y.count}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-
-          {/* Current lineup */}
-          <section className="mt-12">
-            <SectionLabel aside="per Anthropic's models overview">Current lineup</SectionLabel>
-            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-              {CURRENT_MODELS.map((m) => (
-                <a key={m.id} href={`#${m.id}`} className="block rounded-[6px] border border-border bg-card p-4 transition-colors hover:border-[var(--cad-line-hover)]">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-primary">{FAMILY_LABELS[m.family!]}</span>
-                  <span className="mt-1 block font-sans text-[15px] font-semibold text-foreground">{m.title}</span>
-                  <span className="mt-1 block font-mono text-[11px] text-muted-foreground">
-                    {formatDate(m.date)}
-                    {m.context ? ` · ${m.context}` : ""}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </section>
-
-          {/* Timeline */}
-          <section className="mt-12">
-            <SectionLabel aside="newest first">Timeline</SectionLabel>
-            <div className="mt-4">
-              <FilterBar targetId="timeline" options={filterOptions} />
-            </div>
-            <div id="timeline" data-filter="all" className="mt-8">
-              {YEARS.map((year) => {
-                const items = NEWEST.filter((e) => yearOf(e.date) === year);
-                const groups = [...new Set(items.map(groupOf))].join(" ");
-                const models = items.filter((e) => e.kind === "model" && !e.restricted).length;
-                return (
-                  <section key={year} data-groups={groups} className="mb-10" aria-labelledby={`y${year}`}>
-                    <div className="mb-5 flex items-baseline gap-3">
-                      <h2 id={`y${year}`} className="text-[26px] font-semibold leading-none text-foreground">
-                        {year}
-                      </h2>
-                      <span className="font-mono text-[11px] text-muted-foreground">
-                        {models} model{models === 1 ? "" : "s"}
-                      </span>
-                    </div>
-                    <ol className="relative ml-1 border-l border-border pl-0 [&>li]:-ml-[5px]">
-                      {items.map((e) => (
-                        <Entry key={e.id} e={e} />
-                      ))}
-                    </ol>
-                  </section>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Cite and corrections */}
-          <section className="mt-6 grid gap-3 md:grid-cols-2">
-            <div className="rounded-[6px] border border-border bg-card p-4">
-              <p className="font-sans text-sm font-semibold text-foreground">Cite or link this timeline</p>
-              <p className="mt-1 text-[13px] leading-6 text-muted-foreground">
-                Free to quote and link. Every entry has its own anchor, so you can point to a single release.
-              </p>
-              <code className="mt-3 block break-words rounded-[4px] border border-border bg-background p-2.5 font-mono text-[11px] leading-5 text-muted-foreground">{citation}</code>
-              <CopyLinkButton url={citation} label="Copy citation" className={`${action} mt-2.5`} />
-            </div>
-            <div className="rounded-[6px] border border-border bg-card p-4">
-              <p className="font-sans text-sm font-semibold text-foreground">Spot a mistake or a missing release?</p>
-              <p className="mt-1 text-[13px] leading-6 text-muted-foreground">
-                Email <span className="font-mono text-foreground">{CORRECTIONS_EMAIL}</span> with a link to the official source and we will update the page.
-              </p>
-              <a href={`mailto:${CORRECTIONS_EMAIL}?subject=${enc("Claude timeline correction")}`} className={`${action} mt-2.5`}>
-                Suggest a correction <ArrowUpRight className="h-3 w-3" />
-              </a>
-            </div>
-          </section>
-
-          <p className="mt-6 max-w-[70ch] text-[12px] leading-5 text-muted-foreground">
-            Dates follow Anthropic&apos;s announcements and official changelogs. Stats count generally available model releases only; the
-            restricted Mythos models are listed but not counted. Gaps are measured between distinct release days, so models launched together count once.
-            Claude AI Directory is a community site and is not affiliated with Anthropic.
-          </p>
+        <FilterBar targetId="timeline" options={options} families={familyOptions} years={YEARS} />
+        <div className={styles.layout}>
+          <div className={styles.timeline} id="timeline" data-filter="all">
+            {YEARS.map((year) => (
+              <section key={year} data-year={year} aria-labelledby={`y${year}`}>
+                <h2 id={`y${year}`}>{year}</h2>
+                <ol>
+                  {NEWEST.filter(e => yearOf(e.date) === year).map(e => <Entry key={e.id} e={e} />)}
+                </ol>
+              </section>
+            ))}
+          </div>
+          <Sidebar />
         </div>
+        <footer className={styles.footer}>
+          <h2>About this timeline</h2>
+          <p>Dates follow official announcements and changelogs. <a href="#x-posts">{xCount} releases have a matching post on X</a>. Other releases link to a search for the announcement. Claude AI Directory is an independent community site.</p>
+          <div className={styles.actions}>
+            <CopyLinkButton url={citation} label="Copy citation" />
+            <a href={`mailto:${CORRECTIONS_EMAIL}?subject=${enc("Claude timeline correction")}`}>Suggest a correction <ArrowUpRight size={13} aria-hidden /></a>
+          </div>
+        </footer>
       </main>
-      <Footer />
-    </div>
+    </ResourceFrame>
   );
 }

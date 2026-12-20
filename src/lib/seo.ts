@@ -29,7 +29,7 @@ export function resourceTitle(name: string, useText?: string | null): string {
 }
 
 /** Filtered or searched listing URLs are not indexed (CLAUDE.md "Technical SEO"). */
-export function listingRobots(params: Record<string, string | undefined>) {
+export function listingRobots(params: Record<string, string | string[] | undefined>) {
   const filtered = Object.values(params).some(Boolean);
   return filtered ? { index: false, follow: true } : undefined;
 }

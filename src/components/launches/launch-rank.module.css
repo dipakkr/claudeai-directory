@@ -1,0 +1,14 @@
+.rank {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--rank-color, var(--metal, var(--builder-muted, var(--color-muted-foreground))));
+}
+.rank svg { position: absolute; width: 100%; }
+.rank[data-place="1"] { --metal: #996511; }
+.rank[data-place="2"] { --metal: #626b7d; }
+.rank[data-place="3"] { --metal: #a34e27; }
+:global(.dark) .rank[data-place="1"] { --metal: #f7c660; }
+:global(.dark) .rank[data-place="2"] { --metal: #bec8db; }
+:global(.dark) .rank[data-place="3"] { --metal: #e19467; }

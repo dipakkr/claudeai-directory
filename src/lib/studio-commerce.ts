@@ -3,7 +3,7 @@ import { API_BASE, ApiError, api } from "./api";
 export interface StudioConfig {
   enabled: boolean;
   currency: string;
-  products: { slug: string; name: string; amount: number | null; purchasable: boolean }[];
+  products: { slug: string; name: string; amount: number | null; free_until?: string | null; purchasable: boolean }[];
   subscription: { amount: number | null; interval: "month"; purchasable: boolean };
 }
 export interface StudioLibrary {
@@ -65,6 +65,25 @@ export async function downloadSkill(slug: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function skillInstallPrompt(slug: string, name: string) {
-  return `Help me set up ${name} from ${slug}.zip for this project. Inspect SKILL.md and the bundled setup instructions, explain its dependencies, and run a small test using my brief. Ask before using paid generation services.`;
+export function skillInstallPrompt(slug: string, name: string, target?: { agent: string; folder: string }) {
+  if (target) return `Set up ${name} for ${target.agent} from ~/Downloads/${slug}.zip in this project. Ask for the file if missing. Inspect the archive first, reject unsafe paths and links, and copy the full skill folder to ${target.folder}/ without overwriting or running scripts. Verify ${target.folder}/SKILL.md and ask for my brief.`;
+  const destination = "Keep each skill folder together and use the project skills directory for this agent.";
+  return `Help me set up ${name} from ${slug}.zip. Ask me for the local archive or extracted folder if needed. Inspect SKILL.md and any bundled setup notes first. Explain the dependencies and ask before overwriting files, running scripts or using paid services. ${destination} Then suggest a small test using my brief.`;
+}
+
+// Only produce a local command for a known package and digest. The downloaded
+// bytes are verified in memory before extraction into a new project directory.
+export function skillInstallCommand(slug: string, folder: string, digest?: string) {
+  if (!digest || !/^[a-f0-9]{64}$/.test(digest) || !/^[a-z0-9-]+$/.test(slug) ||
+      !/^\.(claude|cursor|agents)\/skills\/[a-z0-9-]+$/.test(folder)) return null;
+  const steps = [
+    'import hashlib,io,zipfile,sys', 'from pathlib import Path',
+    `d=Path("${folder}")`, `b=(Path.home()/"Downloads/${slug}.zip").read_bytes()`,
+    `hashlib.sha256(b).hexdigest()=="${digest}" or sys.exit("Wrong ZIP version. Download again.")`,
+    'z=zipfile.ZipFile(io.BytesIO(b))',
+    'd.resolve()==Path.cwd()/d and not d.is_symlink() or sys.exit("Unexpected install path")',
+    'd.name+"/SKILL.md" in z.namelist() and all(n.startswith(d.name+"/") and ".." not in Path(n).parts for n in z.namelist()) or sys.exit("Unexpected ZIP layout")',
+    'd.mkdir(parents=True)', 'z.extractall(d.parent)', 'print(d/"SKILL.md")',
+  ];
+  return `python3 -c '${steps.join(";")}'`;
 }

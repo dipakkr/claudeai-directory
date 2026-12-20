@@ -12,3 +12,12 @@ deploy.sh
 docker-compose.yml
 
 public/email-preview
+
+# Retired public skill packages must never enter a frontend image.
+public/downloads/studio-skills
+public/downloads/studio-profiles
+
+public/studio
+public/downloads/studio-examples
+public/__local-creative-qa
+*.archive.gz

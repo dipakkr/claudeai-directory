@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 const SITE_URL = "https://www.claudeai.directory";
 
 interface LaunchComment {
-  _id: string;
+  id: string;
   parent_id?: string | null;
   body: string;
   author: string;
@@ -37,7 +37,7 @@ export default function LaunchDiscussion({ slug, title, intro }: { slug: string;
       title="Comments"
       // The maker's first comment leads the conversation, like a launch post.
       comments={pinMakerFirst(data ?? []).map(c => ({
-        id: c._id,
+        id: c.id,
         parentId: c.parent_id,
         author: c.author,
         authorUsername: c.author_username ?? undefined,

@@ -1,3 +1,4 @@
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 };
 
 export default function PromptsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return directoryLayoutEnabled ? <DirectoryShell>{children}</DirectoryShell> : children;
 }

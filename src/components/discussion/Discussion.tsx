@@ -228,7 +228,7 @@ function Composer({
                 <button
                   type="submit"
                   disabled={posting || !body.trim()}
-                  className="inline-flex h-8 items-center rounded-full bg-foreground px-4 text-xs font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-40"
+                  className="inline-flex h-8 items-center rounded-full cad-primary-action px-4 text-xs font-medium transition-colors disabled:opacity-40"
                 >
                   {posting ? "Posting..." : parentId ? "Reply" : "Comment"}
                 </button>

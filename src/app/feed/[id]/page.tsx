@@ -7,6 +7,7 @@ import { BreadcrumbSchema, DiscussionForumPostingSchema } from "@/components/seo
 import { pageTitle, plainText, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { isIndexable, postTitle as titleOf } from "@/lib/feed";
 import { ViewTracker } from "@/components/tracking/ViewTracker";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 
@@ -33,7 +34,7 @@ export default async function FeedPostPage({ params }: { params: Promise<{ id: s
     fetchApi<Reply[]>(`/community/threads/${id}/replies`),
   ]);
   // Not visible to the public: let a signed-in author try with their own token before a 404.
-  if (!thread) return <OwnPostGate id={id} />;
+  if (!thread) return <OwnPostGate id={id} builderPreview={directoryLayoutEnabled} />;
 
   // Sidebar context: the author's public profile, and related posts that
   // share a tag (falling back to the newest posts).
@@ -72,6 +73,7 @@ export default async function FeedPostPage({ params }: { params: Promise<{ id: s
       <ViewTracker type="thread" id={id} />
       <ThreadDetail
         id={id}
+        builderPreview={directoryLayoutEnabled}
         initialThread={thread}
         initialReplies={replies ?? undefined}
         authorProfile={authorProfile}

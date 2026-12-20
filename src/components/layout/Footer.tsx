@@ -5,7 +5,9 @@ import { DiscordIcon } from "@/components/icons/DiscordIcon";
 import { Logo } from "@/components/layout/Logo";
 import { ThemeSwitcher } from "@/components/layout/ThemeSwitcher";
 import { FooterSubscribe } from "@/components/layout/FooterSubscribe";
+import IndependenceNotice from "./IndependenceNotice";
 import { SOCIAL_LINKS } from "@/lib/social";
+import { topics } from "@/data/claude-for/topics";
 
 const footerLinks = [
   {
@@ -30,6 +32,10 @@ const footerLinks = [
     ],
   },
   {
+    title: "Use cases",
+    links: topics.map(({ slug, title }) => ({ label: title, href: "/claude-for-" + slug })),
+  },
+  {
     title: "Resources",
     links: [
       { label: "Guides", href: "/guides" },
@@ -52,15 +58,14 @@ const footerLinks = [
       { label: "About", href: "/about" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
-      { label: "Support", href: "mailto:claudeai.directory@gmail.com" },
+      { label: "Contact us", href: "/contact" },
     ],
   },
 ];
 
 const isExternal = (href: string) => /^(https?:|mailto:)/.test(href);
 
-const Footer = ({ nofollowExternal = false }: { nofollowExternal?: boolean }) => {
-  const externalRel = nofollowExternal ? "nofollow noopener noreferrer" : "noopener noreferrer";
+const Footer = () => {
   return (
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto max-w-[1180px] px-4 md:px-8">
@@ -74,7 +79,7 @@ const Footer = ({ nofollowExternal = false }: { nofollowExternal?: boolean }) =>
           <FooterSubscribe />
         </div>
 
-        <div className="grid grid-cols-2 gap-10 py-12 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 py-12 md:grid-cols-3 lg:grid-cols-5">
           {footerLinks.map((column) => (
             <div key={column.title} className="flex min-w-0 flex-col gap-4">
               <h3 className="font-sans text-sm font-medium text-foreground">{column.title}</h3>
@@ -85,7 +90,7 @@ const Footer = ({ nofollowExternal = false }: { nofollowExternal?: boolean }) =>
                       key={link.label}
                       href={link.href}
                       target={link.href.startsWith("http") ? "_blank" : undefined}
-                      rel={externalRel}
+                      rel="noopener noreferrer"
                       className="text-sm text-muted-foreground hover:text-foreground"
                     >
                       {link.label}
@@ -104,16 +109,14 @@ const Footer = ({ nofollowExternal = false }: { nofollowExternal?: boolean }) =>
         <div className="flex flex-col gap-5 border-t border-border py-8 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-col gap-1.5">
             <Logo muted />
-            <p className="text-xs text-muted-foreground/80">
-              Independent and community-run. Not affiliated with or endorsed by Anthropic, Claude.ai, or Claude.com.
-            </p>
+            <IndependenceNotice className="text-xs text-muted-foreground/80" />
           </div>
           <div className="flex items-center gap-4">
             <ThemeSwitcher />
             <a
               href={SOCIAL_LINKS.discord}
               target="_blank"
-              rel={externalRel}
+              rel="noopener noreferrer"
               aria-label="Join the community on Discord"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -122,7 +125,7 @@ const Footer = ({ nofollowExternal = false }: { nofollowExternal?: boolean }) =>
             <a
               href={SOCIAL_LINKS.linkedin}
               target="_blank"
-              rel={externalRel}
+              rel="noopener noreferrer"
               aria-label="LinkedIn"
               className="text-muted-foreground transition-colors hover:text-foreground"
             >

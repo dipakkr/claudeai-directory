@@ -1,0 +1,42 @@
+.compatibility {
+  container: compatibility / inline-size;
+  width: 100%;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--builder-muted);
+}
+.compatibility > span:first-child { font-size: 12px; font-weight: 500; }
+.compatibility ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px 16px;
+  margin-block: 9px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--builder-muted) 78%, var(--builder-text));
+}
+.compatibility li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.compatibility img { width: 16px; height: 16px; }
+:global(.dark) .monochrome { filter: invert(1); }
+.compact { line-height: 18px; font-size: 12px; }
+.compact ul { margin: 0; gap: 14px; }
+.compact li { gap: 5px; }
+.compact img { width: 15px; height: 15px; }
+
+@container compatibility (width < 350px) {
+  .compatibility:not(.compact) ul {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
+@container compatibility (width < 320px) {
+  .compact ul::before { content: "Works with"; }
+  .compact li span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

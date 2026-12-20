@@ -40,7 +40,7 @@ export function useLaunchVisited(slug: string) {
   );
 }
 
-export function UpvoteBox({ slug, title, initialCount, websiteUrl, websiteRel = "nofollow noopener noreferrer", compact = false }: UpvoteBoxProps) {
+export function UpvoteBox({ slug, title, initialCount, websiteUrl, websiteRel = "nofollow ugc noopener noreferrer", compact = false }: UpvoteBoxProps) {
   const queryClient = useQueryClient();
   const { requireAuth } = useSignIn();
   const { isAuthenticated } = useAuth();
@@ -167,7 +167,7 @@ export function UpvoteBox({ slug, title, initialCount, websiteUrl, websiteRel = 
                 target="_blank"
                 rel={websiteRel}
                 data-launch-click={slug}
-                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[6px] bg-foreground text-sm font-medium text-background hover:bg-foreground/85"
+                className="mt-3 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[6px] cad-primary-action text-sm font-medium"
               >
                 Visit website
                 <ExternalLink className="h-3.5 w-3.5" />

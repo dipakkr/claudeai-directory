@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Bot, CheckCircle2, ExternalLink, Loader2, Plug, Rocket, Sparkles, Star } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { ApiError, api } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { useAuth } from "@/lib/auth";
@@ -56,7 +54,7 @@ const TYPES: { value: ResourceKind; label: string; body: string; source: string;
   },
   {
     value: "mcp",
-    label: "MCP server",
+    label: "MCP server or connector",
     body: "A connector that lets Claude use a tool, app or data source.",
     source: "GitHub repo of the server",
     Icon: Plug,
@@ -102,13 +100,14 @@ export default function SubmitPage() {
     if (isKind(param)) setType(param);
   }, []);
 
-  const choose = (next: ResourceKind) => {
+  const choose = (next: ResourceKind | null) => {
     setType(next);
     setResult(null);
     setError("");
     const qs = new URLSearchParams(window.location.search);
-    qs.set("type", next);
-    window.history.replaceState(null, "", `${window.location.pathname}?${qs}`);
+    if (next) qs.set("type", next);
+    else qs.delete("type");
+    window.history.replaceState(null, "", window.location.pathname + (qs.size ? "?" + qs : ""));
   };
   const [detecting, setDetecting] = useState(false);
   const [error, setError] = useState("");
@@ -132,7 +131,7 @@ export default function SubmitPage() {
 
   const detect = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!type) return;
+    if (!type || detecting || submitting || result) return;
     setError("");
     setResult(null);
     const trimmed = url.trim();
@@ -190,13 +189,20 @@ export default function SubmitPage() {
   const canSubmit = result && !noComponents && form.title.trim() && form.description.trim() && form.category;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <>
       <main className="mx-auto max-w-[680px] px-4 pb-10 pt-16 md:px-8 md:pt-20">
-        <h1 className="text-[clamp(34px,5vw,44px)] font-light leading-[1.05] text-foreground">Submit to Claude Directory</h1>
+        <h1 className="text-[clamp(34px,5vw,44px)] font-light leading-[1.05] text-foreground">
+          {type === "mcp" ? "List an MCP server" : "Submit to Claude Directory"}
+        </h1>
         <p className="mt-3 text-[15.5px] leading-relaxed text-[var(--cad-desc)]">
-          Share something you built for Claude. We read your GitHub repo, you check the details, and we review it before it
-          goes live.
+          {type === "mcp" ? (
+            <>
+              After approval, your server appears in both{" "}
+              <Link className="underline underline-offset-4" href="/connectors">Connectors</Link> and{" "}
+              <Link className="underline underline-offset-4" href="/mcp">MCP servers</Link>.
+              This won’t create a weekly launch.
+            </>
+          ) : "Share something you built for Claude. We read your GitHub repo, you check the details, and we review it before it goes live."}
         </p>
 
         {done ? (
@@ -226,64 +232,84 @@ export default function SubmitPage() {
           </div>
         ) : (
           <>
-            <fieldset className="mt-10">
-              <legend className="mb-3 text-[15px] text-foreground">What are you submitting?</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {TYPES.map(({ value, label, body, source, Icon }) => {
-                  const active = type === value;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => choose(value)}
-                      className={`flex cursor-pointer gap-3.5 rounded-[11px] border p-4 text-left transition-colors ${
-                        active ? "border-foreground bg-[var(--cad-surface)]" : "border-border hover:bg-[var(--cad-surface)]"
-                      }`}
-                    >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--cad-tile)] text-foreground/85">
-                        <Icon className="h-5 w-5" strokeWidth={1.6} />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[15px] font-medium text-foreground">{label}</span>
-                        <span className="mt-0.5 block text-[13px] leading-snug text-[var(--cad-desc)]">{body}</span>
-                        <span className="mt-1 block text-[12.5px] text-muted-foreground">{source}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-                <Link
-                  href="/launches/submit"
-                  className="flex gap-3.5 rounded-[11px] border border-border p-4 transition-colors hover:bg-[var(--cad-surface)]"
-                >
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--cad-tile)] text-foreground/85">
-                    <Rocket className="h-5 w-5" strokeWidth={1.6} />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-[15px] font-medium text-foreground">
-                      App <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+            {type === "mcp" ? (
+              <button type="button" onClick={() => choose(null)} disabled={detecting || submitting}
+                className="mt-4 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                Change resource type
+              </button>
+            ) : (
+              <fieldset disabled={detecting || submitting} className="mt-10">
+                <legend className="mb-3 text-[15px] text-foreground">What are you submitting?</legend>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {TYPES.map(({ value, label, body, source, Icon }) => {
+                    const active = type === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => choose(value)}
+                        className={`flex cursor-pointer gap-3.5 rounded-[11px] border p-4 text-left transition-colors ${
+                          active ? "border-foreground bg-[var(--cad-surface)]" : "border-border hover:bg-[var(--cad-surface)]"
+                        }`}
+                      >
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--cad-tile)] text-foreground/85">
+                          <Icon className="h-5 w-5" strokeWidth={1.6} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[15px] font-medium text-foreground">{label}</span>
+                          <span className="mt-0.5 block text-[13px] leading-snug text-[var(--cad-desc)]">{body}</span>
+                          <span className="mt-1 block text-[12.5px] text-muted-foreground">{source}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                  <Link
+                    href="/launches/submit"
+                    className="flex gap-3.5 rounded-[11px] border border-border p-4 transition-colors hover:bg-[var(--cad-surface)]"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--cad-tile)] text-foreground/85">
+                      <Rocket className="h-5 w-5" strokeWidth={1.6} />
                     </span>
-                    <span className="mt-0.5 block text-[13px] leading-snug text-[var(--cad-desc)]">
-                      A product you built with Claude. Get a launch page, upvotes and a badge.
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-1.5 text-[15px] font-medium text-foreground">
+                        App <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                      </span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-[var(--cad-desc)]">
+                        A product you built with Claude. Get a launch page, upvotes and a badge.
+                      </span>
+                      <span className="mt-1 block text-[12.5px] text-muted-foreground">Your app&apos;s website</span>
                     </span>
-                    <span className="mt-1 block text-[12.5px] text-muted-foreground">Your app&apos;s website</span>
-                  </span>
-                </Link>
-              </div>
-            </fieldset>
+                  </Link>
+                </div>
+              </fieldset>
+            )}
+
+            {type === "skill" && <aside aria-label="Sharing a skill without a website payment" className="mt-5 rounded-lg border border-border bg-card p-4 text-sm leading-6 text-muted-foreground">
+              <p className="font-medium text-foreground">Share a skill from a public repository</p>
+              <p>After approval, visitors can read its instructions and open its source without buying a package from this site.
+                Include the license and disclose any paid tools or services it needs.</p>
+              <p className="mt-2">This submission creates a community listing. It does not set or change the price of a marketplace ZIP.</p>
+              <Link href="/skills/community" className="underline underline-offset-4 hover:text-foreground">Browse community skills</Link>
+            </aside>}
 
             {type && (
             <form onSubmit={detect} className="mt-8 space-y-5">
               <label className="block">
                 <span className="mb-2 block text-sm text-foreground">
-                  GitHub repository of your {TYPES.find((t) => t.value === type)?.label ?? type}
+                  {type === "mcp" ? "Public GitHub repository" : `GitHub repository of your ${TYPES.find(t => t.value === type)?.label ?? type}`}
                 </span>
                 <input
                   type="url"
                   required
-                  autoFocus
+                  autoFocus={type !== "mcp"}
+                  disabled={detecting || submitting}
                   value={url}
-                  onChange={(e) => setUrl(e.target.value)}
+                  onChange={(e) => {
+                    setUrl(e.target.value);
+                    setResult(null);
+                    setError("");
+                  }}
                   placeholder="https://github.com/owner/repo"
                   className={inputClass}
                 />
@@ -292,7 +318,7 @@ export default function SubmitPage() {
                 <button
                   type="submit"
                   disabled={detecting}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background disabled:opacity-60"
+                  className="inline-flex h-10 items-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium disabled:opacity-60"
                 >
                   {detecting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   {detecting ? "Reading repository" : "Continue"}
@@ -303,7 +329,7 @@ export default function SubmitPage() {
             )}
 
             {error && (
-              <p className="mt-5 flex gap-2 text-sm text-destructive">
+              <p role="alert" className="mt-5 flex gap-2 text-sm text-destructive">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 {error}
               </p>
@@ -318,7 +344,7 @@ export default function SubmitPage() {
                   className="flex items-start justify-between gap-4 rounded-xl border border-border p-4 hover:border-[var(--cad-line-hover)]"
                 >
                   <span className="min-w-0">
-                    <span className="flex items-center gap-1.5 text-[15px] text-foreground">
+                    <span className="flex items-center gap-1.5 text-[15px] text-foreground [overflow-wrap:anywhere]">
                       {result.repo.owner}/{result.repo.name}
                       <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
                     </span>
@@ -337,6 +363,13 @@ export default function SubmitPage() {
                   </span>
                 </a>
 
+                {type === "mcp" && result.repo.owner && (
+                  <p role="status" className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                    The listing credits the repository owner{" "}
+                    <a className="text-foreground underline underline-offset-4" href={`https://github.com/${result.repo.owner}`}
+                      target="_blank" rel="noopener noreferrer">@{result.repo.owner}</a>.
+                  </p>
+                )}
                 {noComponents ? (
                   <div className="rounded-xl border border-dashed border-border p-5 text-sm leading-relaxed text-muted-foreground">
                     <p className="text-[15px] text-foreground">We could not find a {type === "skill" ? "SKILL.md" : "agent file"} in this repo</p>
@@ -408,7 +441,7 @@ export default function SubmitPage() {
                         type="button"
                         onClick={submit}
                         disabled={!canSubmit || submitting}
-                        className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background disabled:opacity-50"
+                        className="inline-flex h-10 items-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium disabled:opacity-50"
                       >
                         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                         Submit for review
@@ -416,7 +449,7 @@ export default function SubmitPage() {
                     ) : (
                       <SignInButton
                         reason="submit this resource"
-                        className="inline-flex h-10 cursor-pointer items-center rounded-full bg-foreground px-5 text-sm font-medium text-background"
+                        className="inline-flex h-10 cursor-pointer items-center rounded-full cad-primary-action px-5 text-sm font-medium"
                       >
                         Sign in to submit
                       </SignInButton>
@@ -430,8 +463,7 @@ export default function SubmitPage() {
 
         <SubmitGuide />
       </main>
-      <Footer />
-    </div>
+    </>
   );
 }
 

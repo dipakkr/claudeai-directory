@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import ResourceFrame from "@/components/directory/ResourceFrame";
 import CheatsheetClient from "./CheatsheetClient";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
@@ -26,5 +28,5 @@ export const metadata: Metadata = {
 };
 
 export default function CheatsheetPage() {
-  return <CheatsheetClient />;
+  return <ResourceFrame className="min-h-screen flex flex-col"><CheatsheetClient preview={directoryLayoutEnabled} /></ResourceFrame>;
 }

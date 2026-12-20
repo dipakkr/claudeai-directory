@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Launches: Apps Built with Claude",
+  title: "Weekly Launch Leaderboard | Apps Built with Claude",
   description:
-    "Explore apps launched by Claude community builders. Meet the makers, read their product descriptions and share feedback, or submit your own app.",
+    "Discover new apps built with Claude every Wednesday, upvote your favorites and browse previous launch weeks.",
   alternates: { canonical: "/launches" },
   openGraph: {
     images: [DEFAULT_OG_IMAGE],
-    title: "Launches: Apps Built with Claude",
+    title: "Weekly Launch Leaderboard | Apps Built with Claude",
     description:
       "Explore apps launched by Claude community builders. Meet the makers and share feedback on their products.",
     url: "/launches",

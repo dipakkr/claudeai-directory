@@ -1,3 +1,4 @@
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import Link from "next/link";
 import ListingPage from "@/components/directory/ListingPage";
 import { CollectionPageSchema } from "@/components/seo/JsonLd";
@@ -13,6 +14,8 @@ export default function PromptsClient({
 }) {
   return (
     <ListingPage
+      type="prompt"
+      builderPreview={directoryLayoutEnabled}
       title="Prompts"
       description="Copy-ready prompts for Claude, from code review to cold email."
       items={rankWithinType(initialData.map(promptToItem))}
@@ -36,8 +39,8 @@ export default function PromptsClient({
       <p>
         Browse the library above, open a prompt that matches your task, and copy it. Paste it into Claude and replace any
         placeholder values with your own context. You can also{" "}
-        <Link href="/submit" className="text-foreground underline underline-offset-4 hover:text-primary">
-          submit your own prompts
+        <Link href="/explore/submit" className="text-foreground underline underline-offset-4 hover:text-primary">
+          share an artifact and the prompt behind it
         </Link>
         .
       </p>

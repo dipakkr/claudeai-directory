@@ -1,223 +1,293 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Search, Users } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useMembers, type MembersResponse } from "@/hooks/use-members";
-import { useAuth } from "@/lib/auth";
-import type { PublicProfile } from "@/types";
+import { ArrowRight, ArrowUpRight, LockKeyhole, Rocket, Search, Users } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import gallery from "@/app/explore/builder.module.css";
+import heroStyles from "@/components/directory/directory-hero.module.css";
 import { SignInButton } from "@/components/auth/SignInDialog";
+import indexStyles from "@/components/directory/directory-index.module.css";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useDebounce } from "@/hooks/use-debounce";
+import {
+  MEMBER_PREVIEW_LIMIT, MEMBERS_SEARCH_LIMIT, recentMembersQuery, uniqueMembers, useMembers,
+  type MemberFilters, type MemberSort, type MembersResponse,
+} from "@/hooks/use-members";
+import { useAuth } from "@/lib/auth";
+import { COMMUNITY_LABEL } from "@/lib/community-count";
+import type { PublicProfile } from "@/types";
+import styles from "./members.module.css";
 
-const PAGE_SIZE = 60;
-const PUBLIC_PREVIEW_SIZE = 12;
-
-// Muted, warm-leaning hues for letter avatars; picked by a stable hash of the username.
 const AVATAR_HUES = [14, 32, 48, 95, 160, 195, 225, 265, 320];
 
 function hueFor(key: string) {
-  let h = 0;
-  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-  return AVATAR_HUES[h % AVATAR_HUES.length];
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  return AVATAR_HUES[hash % AVATAR_HUES.length];
 }
 
-function Avatar({ member }: { member: PublicProfile }) {
+function Avatar({ member, portrait = false }: { member: PublicProfile; portrait?: boolean }) {
   const [failed, setFailed] = useState(false);
-  const label = (member.name || member.username).trim();
-  if (member.avatar && !failed) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={member.avatar}
-        alt=""
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        onError={() => setFailed(true)}
-        // Catches images that already failed before this ref attached (e.g. a
-        // cached 404), so onError alone would never fire.
-        ref={(el) => {
-          if (el && el.complete && el.naturalWidth === 0) setFailed(true);
-        }}
-        className="h-10 w-10 shrink-0 rounded-lg border border-border object-cover"
-      />
-    );
-  }
   return (
     <span
       aria-hidden="true"
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-[15px] font-medium text-white"
-      style={{ backgroundColor: `hsl(${hueFor(member.username)} 42% 42%)` }}
+      className={`${styles.avatar} ${styles.avatarFallback}`}
+      style={{ backgroundColor: `hsl(${hueFor(member.username)} 42% 35%)` }}
     >
-      {label[0]?.toUpperCase()}
+      {(member.name?.trim() || member.username)[0]?.toUpperCase()}
+      {member.avatar && !failed && (
+        // eslint-disable-next-line @next/next/no-img-element -- member avatars are remote, user-supplied images
+        <img
+          src={member.avatar}
+          alt=""
+          width={portrait ? 42 : 40}
+          height={portrait ? 42 : 40}
+          loading={portrait ? "eager" : "lazy"}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          ref={(image) => {
+            if (image && image.complete && image.naturalWidth === 0) setFailed(true);
+          }}
+          className={styles.avatar}
+        />
+      )}
     </span>
   );
 }
 
-function MemberCard({ member }: { member: PublicProfile }) {
+function MembersIntro({ preview, canBrowse, onShowAll }: {
+  preview?: MembersResponse;
+  canBrowse: boolean;
+  onShowAll: () => void;
+}) {
+  // Guests use the same nine members in both the portraits and the grid.
+  const recentQuery = useQuery({
+    ...recentMembersQuery,
+    enabled: canBrowse,
+    refetchInterval: 60_000,
+    retry: 1,
+  });
+  const data = canBrowse ? recentQuery.data ?? preview : preview;
+  const members = data?.members ?? [];
+  const portraits = members.filter((person) => person.avatar);
+  const recent = portraits.concat(members.filter((person) => !person.avatar)).slice(0, 10);
+
   return (
-    <Link
-      href={`/u/${member.username}`}
-      className="flex items-center gap-3 rounded-xl border border-border bg-card/40 p-3 transition-colors hover:border-[var(--cad-line-hover)] hover:bg-card"
-    >
-      <Avatar member={member} />
-      <span className="min-w-0">
-        <span className="block truncate text-[14px] text-foreground">{member.name || member.username}</span>
-        <span className="block truncate font-mono text-[12px] text-muted-foreground">@{member.username}</span>
-      </span>
-    </Link>
+    <header className={styles.welcome}>
+      <div className={styles.memberLabel}>
+        <Users size={14} aria-hidden />
+        <span>{COMMUNITY_LABEL}</span>
+      </div>
+      <h1 className={styles.memberHeading}>Meet the <span>community.</span></h1>
+      <nav className={styles.faces} aria-label="Recently joined members">
+        {recent.map((member) => (
+          <Link
+            key={member.username}
+            className={styles.face}
+            href={`/u/${encodeURIComponent(member.username)}`}
+            prefetch={false}
+            aria-label={`${member.name?.trim() || member.username} (@${member.username})`}
+          >
+            <Avatar key={member.avatar} member={member} portrait />
+            <span className={styles.tip} aria-hidden>@{member.username}</span>
+          </Link>
+        ))}
+        {data && data.total > 10 && (
+          <a href="#all-members" onClick={onShowAll} aria-label={`Browse ${data.total.toLocaleString("en-US")} public profiles`} className={`${styles.face} ${styles.seeAll}`}>10+</a>
+        )}
+      </nav>
+    </header>
   );
 }
+
+const MemberCard = memo(function MemberCard({ member }: { member: PublicProfile }) {
+  const name = member.name?.trim() || member.username;
+  const profession = member.profession === "Other" ? member.profession_detail : member.profession;
+  const summary = profession?.trim() || member.bio?.trim() || member.latest_launch?.title;
+  const launchCount = member.launch_count ?? 0;
+  const launchLabel = `${launchCount} ${launchCount === 1 ? "app launched" : "apps launched"}`;
+  return (
+    <Link prefetch={false} href={`/u/${encodeURIComponent(member.username)}`} className={styles.tile}>
+      <Avatar key={member.avatar ?? ""} member={member} />
+      <span className={styles.identity}>
+        <span className={styles.name} title={name}>{name}</span>
+        <span className={styles.details}>
+          <span className={styles.handle}>@{member.username}</span>
+          {summary && <span className={styles.summary} title={summary}>{summary}</span>}
+        </span>
+      </span>
+      {launchCount > 0 ? (
+        <span className={styles.launches} title={member.latest_launch ? `${launchLabel}. Latest: ${member.latest_launch.title}` : launchLabel}>
+          <Rocket size={13} aria-hidden="true" />
+          <span aria-hidden="true">{launchCount}</span>
+          <span className="sr-only">{launchLabel}</span>
+        </span>
+      ) : <ArrowUpRight className={styles.profileArrow} size={15} aria-hidden />}
+    </Link>
+  );
+});
 
 function MemberCardSkeleton() {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border p-3">
-      <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
-      <div className="space-y-1.5">
-        <Skeleton className="h-3.5 w-28" />
-        <Skeleton className="h-2.5 w-20" />
-      </div>
+    <div className={styles.tile} aria-hidden="true">
+      <Skeleton className={styles.avatar} />
+      <span className={styles.identity}>
+        <Skeleton className="h-3 w-3/4" />
+        <Skeleton className="mt-1.5 h-2.5 w-1/2" />
+      </span>
     </div>
   );
 }
 
-type Sort = "recent" | "name";
-
-export default function MembersClient({ initialData }: { initialData: MembersResponse | null }) {
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<Sort>("recent");
-  const [visible, setVisible] = useState(PAGE_SIZE);
+export default function MembersClient({ initialData, initialFilters, builderPreview }: {
+  initialData: MembersResponse | null;
+  initialFilters: MemberFilters;
+  builderPreview: boolean;
+}) {
+  const [searchInput, setSearchInput] = useState(initialFilters.search);
+  const [sort, setSort] = useState<MemberSort>(initialFilters.sort);
+  const search = useDebounce(searchInput.trim(), 250);
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
-  const isPreview = !isAuthenticated;
-  const pageSize = isPreview ? PUBLIC_PREVIEW_SIZE : PAGE_SIZE;
-  const memberQueryParams = useMemo(() => ({ per_page: isPreview ? PUBLIC_PREVIEW_SIZE : 200 }), [isPreview]);
+  const canBrowse = !isAuthLoading && isAuthenticated;
+  const searchPending = canBrowse && search !== searchInput.trim();
+  const {
+    data, fetchNextPage, hasNextPage, isError, isFetchNextPageError,
+    isFetching, isFetchingNextPage, isPending, refetch,
+  } = useMembers({ search, sort }, canBrowse, initialData);
+  const members = useMemo(() => uniqueMembers(data?.pages ?? []), [data]);
+  const total = data?.pages.at(-1)?.total ?? 0;
+  const sentinel = useRef<HTMLDivElement>(null);
+  const manual = typeof IntersectionObserver === "undefined";
+  const initialError = isError && !data;
+  const incomplete = canBrowse && Boolean(data) && !hasNextPage && !isFetching && members.length < total;
+  const locked = !canBrowse && members.length > 0 && members.length < total;
 
-  const { data, isLoading } = useMembers(memberQueryParams, { initialData: isPreview ? initialData ?? undefined : undefined });
-  const members = useMemo(() => data?.members ?? [], [data?.members]);
-  const total = data?.total ?? members.length;
+  useEffect(() => {
+    const target = sentinel.current;
+    if (!canBrowse || !target || searchPending || !hasNextPage || isFetching || isFetchNextPageError) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    let active = true;
+    const observer = new IntersectionObserver((entries) => {
+      if (!active || !entries.some(entry => entry.isIntersecting)) return;
+      active = false;
+      observer.disconnect();
+      void fetchNextPage({ cancelRefetch: false });
+    }, { rootMargin: "0px 0px 600px" });
+    observer.observe(target);
+    return () => { active = false; observer.disconnect(); };
+  }, [canBrowse, searchPending, hasNextPage, isFetching, isFetchNextPageError, fetchNextPage, data?.pages.length]);
 
-  const filtered = useMemo(() => {
-    const q = isPreview ? "" : search.trim().toLowerCase();
-    const list = q
-      ? members.filter(
-          (m) =>
-            m.username.toLowerCase().includes(q) ||
-            m.name?.toLowerCase().includes(q) ||
-            m.bio?.toLowerCase().includes(q),
-        )
-      : members;
-    // The API already returns newest first.
-    return !isPreview && sort === "name"
-      ? [...list].sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username))
-      : list;
-  }, [isPreview, members, search, sort]);
-
-  const shown = filtered.slice(0, isPreview ? PUBLIC_PREVIEW_SIZE : visible);
-
+  const count = (value: number) => value.toLocaleString("en-US");
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      <main className="mx-auto max-w-[1120px] px-5 pb-24 pt-14 sm:px-6 md:px-8 md:pt-16">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="text-[clamp(36px,5vw,52px)] font-normal leading-[1.05] text-foreground">Members</h1>
-            <p className="mt-3 text-[16px] text-muted-foreground">
-              {isPreview
-                ? "Preview a few Claude builders. Sign in to browse the full community."
-                : `${total > 0 ? total.toLocaleString() : "People"} people building with Claude and sharing what they make.`}
-            </p>
+    <main className={`${builderPreview ? gallery.container : styles.standard} ${styles.members}`}>
+      {builderPreview && <MembersIntro
+        preview={canBrowse ? initialData ?? undefined : data?.pages[0]}
+        canBrowse={canBrowse}
+        onShowAll={() => setSearchInput("")}
+      />}
+      <section className={builderPreview ? indexStyles.index : undefined} id="all-members" aria-label="Public profiles">
+        {builderPreview ? (
+          <div className={styles.listHeading}>
+            <h2 className={styles.allTitle}>{canBrowse ? "Public profiles" : "Recently joined"}</h2>
+            <Link href="/feed" className={styles.feedLink}>Community feed <ArrowRight size={14} aria-hidden /></Link>
           </div>
-          {isPreview && !isAuthLoading && (
-            <SignInButton
-              reason="join the community"
-              className="inline-flex h-10 shrink-0 cursor-pointer items-center self-start rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              Join the community
-            </SignInButton>
+        ) : <header className={indexStyles.heading}>
+          <div>
+            <h1 className={indexStyles.title}>Community members</h1>
+            <p className={indexStyles.description}>Meet people building with Claude and see what they’re making.</p>
+          </div>
+          <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+            <Users size={16} aria-hidden />{COMMUNITY_LABEL}
+          </span>
+        </header>}
+
+        {canBrowse && <div className={`${indexStyles.toolbar} ${styles.controls}`}>
+          <label className={indexStyles.search}>
+            <Search className={indexStyles.searchIcon} aria-hidden="true" />
+            <input
+              type="search"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              maxLength={MEMBERS_SEARCH_LIMIT}
+              placeholder="Search by name, handle or role…"
+              aria-label="Search members"
+            />
+          </label>
+          <select
+            aria-label="Sort members"
+            className={indexStyles.select}
+            value={sort}
+            onChange={(event) => setSort(event.target.value === "name" ? "name" : "recent")}
+          >
+            <option value="recent">Recently joined</option>
+            <option value="name">Name A to Z</option>
+          </select>
+        </div>}
+
+        {canBrowse && <p className={styles.resultCount} aria-live="polite">
+          {searchPending ? "Searching for members…" : data && (
+            <>Showing {count(members.length)} of {count(total)} public {total === 1 ? "profile" : "profiles"}</>
+          )}
+        </p>}
+        <div className={styles.results} aria-busy={searchPending || isPending || isFetchingNextPage}>
+          {isPending ? (
+            <div className={styles.grid} role="status" aria-label="Loading members">
+              {Array.from({ length: canBrowse ? 12 : MEMBER_PREVIEW_LIMIT }, (_, index) => <MemberCardSkeleton key={index} />)}
+            </div>
+          ) : initialError ? (
+            <div className={styles.empty} role="alert">
+              <p>Couldn’t load members.</p>
+              <button type="button" className={indexStyles.action} onClick={() => void refetch()}>Try again</button>
+            </div>
+          ) : members.length === 0 ? (
+            <div className={styles.empty}>
+              <Users size={22} aria-hidden="true" />
+              <p>{canBrowse && search ? "No profiles match your search." : "No public profiles yet."}</p>
+              {canBrowse && search && <button type="button" className={indexStyles.action} onClick={() => setSearchInput("")}>Clear search</button>}
+            </div>
+          ) : (
+            <div className={styles.grid}>
+              {members.map((member) => <MemberCard key={member.id || member.username} member={member} />)}
+              {isFetchingNextPage && Array.from({ length: 6 }, (_, index) => <MemberCardSkeleton key={`pending-${index}`} />)}
+            </div>
           )}
         </div>
 
-        {!isPreview && (
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <label className="relative block flex-1 sm:max-w-[520px]">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setVisible(pageSize);
-                }}
-                placeholder={members.length > 0 ? `Search ${members.length.toLocaleString()} members by name...` : "Search members by name..."}
-                aria-label="Search members"
-                className="h-11 w-full rounded-full border border-border bg-card pl-11 pr-4 text-[14px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-[var(--cad-line-hover)]"
-              />
-            </label>
-            <label className="relative block sm:w-44">
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as Sort)}
-                aria-label="Sort members"
-                className="h-11 w-full appearance-none rounded-full border border-border bg-card pl-4 pr-10 text-[14px] text-foreground outline-none transition-colors focus:border-[var(--cad-line-hover)]"
-              >
-                <option value="recent">Recent</option>
-                <option value="name">Name A to Z</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            </label>
+        {locked && (
+          <div className={styles.lock}>
+            <span className={styles.lockIcon}><LockKeyhole size={18} aria-hidden /></span>
+            <div>
+              <h2>See all {count(total)} public profiles</h2>
+              <p>Search by name, username or role and see what people are building.</p>
+            </div>
+            <SignInButton reason="browse public profiles" className={heroStyles.primary}>
+              Sign in to continue <ArrowRight size={15} aria-hidden />
+            </SignInButton>
           </div>
         )}
-
-        <div className={isPreview ? "mt-10" : "mt-6"}>
-          {isLoading && !data ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 18 }).map((_, i) => (
-                <MemberCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : shown.length > 0 ? (
-            <>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {shown.map((member) => (
-                  <MemberCard key={member.id} member={member} />
-                ))}
-              </div>
-              {isPreview && total > shown.length && (
-                <div className="mt-8 flex flex-col items-center gap-3 rounded-xl border border-border bg-card/40 px-4 py-6 text-center">
-                  <p className="max-w-[48ch] text-sm leading-6 text-muted-foreground">
-                    Showing {shown.length} of {total.toLocaleString()} members. Sign in to browse every profile and find collaborators.
-                  </p>
-                  <SignInButton
-                    reason="see all members"
-                    className="inline-flex h-10 cursor-pointer items-center rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                  >
-                    See all members
-                  </SignInButton>
-                </div>
-              )}
-              {!isPreview && filtered.length > visible && (
-                <div className="mt-8 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setVisible((v) => v + pageSize)}
-                    className="h-9 rounded-full border border-border px-5 text-sm text-muted-foreground transition-colors hover:border-[var(--cad-line-hover)] hover:text-foreground"
-                  >
-                    Show more
-                    <span className="ml-2 font-mono text-[11px]">{filtered.length - visible}</span>
-                  </button>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="py-24 text-center">
-              <Users className="mx-auto mb-3 h-10 w-10 text-muted-foreground/30" />
-              <p className="text-sm text-muted-foreground">{search ? "No members match your search." : "No members yet."}</p>
-            </div>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </div>
+        {canBrowse && hasNextPage && (
+          <div className={styles.more} ref={sentinel}>
+            {isFetchNextPageError && <p role="alert">Couldn’t load more members.</p>}
+            {isFetchingNextPage && <span role="status">Loading members…</span>}
+            {(manual || isFetchNextPageError) && !isFetchingNextPage && <button
+              type="button"
+              className={indexStyles.action}
+              disabled={isFetching || searchPending}
+              onClick={() => void fetchNextPage({ cancelRefetch: false })}
+            >
+              {isFetchNextPageError ? "Try loading more" : "Load more members"}
+            </button>}
+          </div>
+        )}
+        {incomplete && (
+          <div className={styles.more}>
+            <p role="status">More members are temporarily unavailable.</p>
+            <button type="button" className={indexStyles.action} onClick={() => void refetch()}>Retry directory</button>
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

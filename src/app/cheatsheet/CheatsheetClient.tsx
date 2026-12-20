@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import indexStyles from "@/components/directory/directory-index.module.css";
 import { Check, Copy, ArrowRight } from "lucide-react";
 
 // ── Inline helpers ─────────────────────────────────────────────────────────
@@ -109,7 +108,7 @@ const sections = [
 
 // ── Main ───────────────────────────────────────────────────────────────────
 
-export default function CheatsheetClient() {
+export default function CheatsheetClient({ preview }: { preview: boolean }) {
   const [activeSection, setActiveSection] = useState("getting-started");
   const observerRef = useRef<IntersectionObserver | null>(null);
 
@@ -132,13 +131,10 @@ export default function CheatsheetClient() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header />
-
       <main className="flex-1 flex">
 
         {/* ── Sidebar — flush to left edge, like cursor.directory ── */}
-        <aside className="hidden lg:block w-52 shrink-0">
+        {!preview && <aside className="hidden lg:block w-52 shrink-0">
           <div className="sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto py-10 px-5">
             <nav>
               {sections.map((s) => {
@@ -162,19 +158,28 @@ export default function CheatsheetClient() {
               })}
             </nav>
           </div>
-        </aside>
+        </aside>}
 
         {/* ── Main content ── */}
-        <div className="flex-1 min-w-0 py-10 px-8">
+        <div className={preview ? `${indexStyles.index} min-w-0` : "flex-1 min-w-0 py-10 px-8"}>
         <div className="max-w-3xl mx-auto">
           <div className="mb-8">
-            <h1 className="text-2xl font-semibold tracking-tight mb-1.5">Claude Code Cheatsheet</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className={preview ? indexStyles.title : "text-2xl font-semibold tracking-tight mb-1.5"}>Claude Code Cheatsheet</h1>
+            <p className={preview ? indexStyles.description : "text-sm text-muted-foreground"}>
               Complete reference for commands, shortcuts, config, MCP servers, and more.
             </p>
+            {preview && <div className={indexStyles.toolbar}>
+              <label htmlFor="cheatsheet-section" className="mr-1 text-sm text-muted-foreground">Jump to section</label>
+              <select id="cheatsheet-section" className={indexStyles.select} value={activeSection} onChange={(event) => {
+                setActiveSection(event.target.value);
+                scrollTo(event.target.value);
+              }}>
+                {sections.map((section) => <option value={section.id} key={section.id}>{section.label}</option>)}
+              </select>
+            </div>}
           </div>
 
-          <div className="space-y-14">
+          <div className={preview ? "space-y-14 [&_section]:scroll-mt-[calc(var(--builder-bar)+1rem)] [&_td]:whitespace-normal [&_td]:break-words [&_table]:w-full [&_table]:table-fixed" : "space-y-14"}>
 
               {/* 1 — Getting Started */}
               <section id="getting-started">
@@ -432,7 +437,5 @@ export default function CheatsheetClient() {
         </div>
       </main>
 
-      <Footer />
-    </div>
   );
 }

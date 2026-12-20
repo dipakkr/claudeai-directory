@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import { BreadcrumbSchema, SoftwareApplicationSchema } from "@/components/seo/JsonLd";
 import { fetchApi } from "@/lib/api-server";
 import { resolvePluginInstall } from "@/lib/install";
@@ -47,17 +48,18 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
   if (!agent) {
     const fromPlugin = await loadPluginPart("agents", slug);
     if (!fromPlugin) notFound();
-    return <PartPage part={fromPlugin.part} plugin={fromPlugin.plugin} kind="agents" />;
+    return <PartPage part={fromPlugin.part} plugin={fromPlugin.plugin} kind="agents" builderPreview={directoryLayoutEnabled} />;
   }
 
   const source = agentSource(agent);
   const resolution = resolvePluginInstall({
+    install: agent.install,
     match: source ? registry.get(source.repo, source.path) : null,
     sourceUrl: source?.url ?? agent.github_url,
   });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className={directoryLayoutEnabled ? undefined : "min-h-screen bg-background"}>
       <SoftwareApplicationSchema
         name={agent.title || agent.name}
         description={agent.description}
@@ -72,11 +74,11 @@ export default async function AgentPage({ params }: { params: Promise<{ slug: st
           { name: agent.title || agent.name, url: `${SITE_URL}/agents/${slug}` },
         ]}
       />
-      <Header />
-      <main>
+      {!directoryLayoutEnabled && <Header />}
+      <main className={directoryLayoutEnabled ? "min-w-0 [overflow-wrap:anywhere]" : undefined}>
         <AgentDetail agent={agent} resolution={resolution} pluginHref={plugin ? `/plugins/${plugin.id}` : null} />
       </main>
-      <Footer />
+      {!directoryLayoutEnabled && <Footer />}
     </div>
   );
 }

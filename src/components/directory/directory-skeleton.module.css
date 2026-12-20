@@ -1,0 +1,183 @@
+.skeleton {
+  min-width: 0;
+  --skeleton-fill: color-mix(in srgb, var(--builder-text, currentColor) 9%, var(--builder-surface, transparent));
+  --skeleton-border: var(--builder-border, var(--color-border));
+}
+
+.placeholders { animation: breathe 2.2s ease-in-out 3; pointer-events: none; }
+
+.block {
+  display: block;
+  max-width: 100%;
+  border-radius: 4px;
+  background: var(--skeleton-fill);
+}
+
+.headingCopy {
+  flex: 1;
+  min-width: min(250px, 100%);
+}
+
+.description { margin-top: 8px; }
+
+.search { flex: 1 1 220px; }
+
+.galleryCopy {
+  container: hero-copy / inline-size;
+  font-size: var(--hero-body);
+}
+
+.galleryTitle {
+  display: grid;
+  align-content: center;
+  gap: .2em;
+  height: 2.08em;
+  margin-top: var(--hero-title-gap);
+  font-size: var(--hero-title);
+}
+
+.titleLine { width: 87%; height: .83em; }
+.titleLine + .titleLine { width: 69%; }
+
+.galleryDescription {
+  display: grid;
+  align-content: center;
+  line-height: var(--hero-leading);
+  min-height: 2lh;
+  gap: 9px;
+  max-width: 47ch;
+  margin-top: var(--hero-body-gap);
+  padding-block: 4px;
+}
+
+/* Reserve a third line where the MCP task links wrap. */
+@container hero-copy (width < 27.4em) {
+  [data-hero="mcp"] .galleryDescription { min-height: 3lh; }
+}
+
+.galleryCaption { min-height: 40px; }
+.galleryTabs { min-height: 49px; }
+
+.launchTitle { height: var(--hero-title); margin-block: var(--hero-title-gap) var(--hero-body-gap); }
+.podium {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: min(100%, 440px);
+  margin-inline: auto;
+  gap: 3px;
+  height: 218px;
+}
+[data-index="launches"] .row { min-height: 100px; }
+
+.galleryViews { column-gap: 11px; padding-inline: 6px; }
+
+.cardLines, .rowLines, .bodyLines {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.cardLines { padding-block: 2px 3px; }
+
+.row {
+  display: grid;
+  grid-template-columns: 17px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding-inline: 5px;
+  border-bottom: 1px solid var(--skeleton-border);
+}
+
+.avatar { border-radius: var(--builder-radius, 6px); }
+.breadcrumb { margin-bottom: 21px; }
+
+.article,
+.tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(15px, 2.4vw, 32px);
+  margin-top: 25px;
+}
+
+.articleMedia {
+  aspect-ratio: 16 / 10;
+  margin-top: 11px;
+  border-radius: var(--builder-media-radius, 8px);
+}
+
+.bodyLines { margin-top: 16px; }
+
+.panel {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid var(--skeleton-border);
+  border-radius: var(--builder-media-radius, 8px);
+}
+
+.feedPost {
+  display: grid;
+  gap: 9px;
+  min-height: 135px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--skeleton-border);
+}
+
+.profileLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profileLine .avatar { flex: none; }
+.feedAside { display: none; }
+
+.tool {
+  max-width: 1100px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1280px) {
+  .feedAside { display: grid; }
+}
+
+@media (max-width: 800px) {
+  .article, .tool { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .podium { height: 200px; }
+  .skeleton .galleryActions > span { min-height: 44px; }
+  .galleryCaption { min-height: 47px; }
+  .galleryTabs { min-height: 47px; }
+  .galleryTabs .block { max-width: 62px; }
+  .galleryViews { column-gap: 7px; }
+}
+
+@media (max-width: 420px) {
+  .galleryActions > span { max-width: 46%; }
+}
+
+@media (max-width: 470px) {
+  .galleryViews .block:first-child { display: none; }
+  .galleryTabs .block { max-width: 52px; }
+}
+
+@media (max-width: 1250px) and (min-width: 721px), (max-width: 482px) {
+  .hostIcons li { width: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placeholders { animation: none; }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .78; }
+}
+
+.memberHeading { display: grid; height: 1lh; place-items: center; }

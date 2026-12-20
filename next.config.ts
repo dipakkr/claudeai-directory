@@ -16,20 +16,42 @@ const courseLessonRedirects = Object.entries(courseRedirects as Record<string, R
   { source: `/courses/${slug}`, destination: `/guides/${slug}`, permanent: true },
 ]);
 
+function apiRewrites() {
+  const base = process.env.API_INTERNAL_URL
+    ? `${process.env.API_INTERNAL_URL.replace(/\/$/, "")}/api`
+    : (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api").replace(/\/$/, "");
+  return [
+    { source: "/api/:path*", destination: `${base}/:path*` },
+    // Existing MCP clients and saved curl commands may not follow redirects.
+    { source: "/websites/mcp", destination: "/web-design-systems/mcp" },
+    { source: "/websites/:slug/:file", destination: "/web-design-systems/:slug/:file" },
+  ];
+}
+
 const nextConfig: NextConfig = {
   output: "standalone",
-  async rewrites() {
-    const apiHost = process.env.API_INTERNAL_URL || "http://localhost:8000";
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${apiHost}/api/:path*`,
-      },
-    ];
-  },
   async redirects() {
     return [
       ...courseLessonRedirects,
+      { source: "/websites", destination: "/web-design-systems", permanent: true },
+      { source: "/websites/:slug((?!mcp$)[^/]+)", destination: "/web-design-systems/:slug", permanent: true },
+      { source: "/websites/:slug/preview", destination: "/web-design-systems/:slug/preview", permanent: true },
+      // Match only former gallery pages. Guide assets under /examples/xlsx/
+      // and /examples/filesystem/ still live at their original URLs.
+      { source: "/examples", destination: "/explore", permanent: true },
+      { source: "/examples/:slug", destination: "/explore/:slug", permanent: true },
+      // Public pages moved to /skills. Match pages explicitly so /studio/media,
+      // standalone demos, host icons and existing download URLs remain intact.
+      { source: "/studio", destination: "/skills", permanent: true },
+      { source: "/studio/for/ecommerce-founder", destination: "/skills/for/ecommerce-founders", permanent: true },
+      { source: "/studio/for/:path*", destination: "/skills/for/:path*", permanent: true },
+      { source: "/studio/membership", destination: "/skills", permanent: true },
+      { source: "/skills/membership", destination: "/skills", permanent: true },
+      { source: "/studio/:slug", destination: "/skills/:slug", permanent: true },
+      { source: "/skills/for/ecommerce-founder", destination: "/skills/for/ecommerce-founders", permanent: true },
+      // Preserve bookmarks that used the community directory's query names.
+      { source: "/skills", has: [{ type: "query", key: "category" }], destination: "/skills/community", permanent: true },
+      { source: "/skills", has: [{ type: "query", key: "search" }], destination: "/skills/community", permanent: true },
       // Junk URLs (stray symbols, "undefined", old index pages) go home. Real unknown pages stay 404.
       { source: "/:junk([^a-zA-Z0-9]+)", destination: "/", permanent: true },
       { source: "/:junk(%2[0-9A-Fa-f].*|%3[A-Fa-f].*|%5[B-Fb-f].*|%7[B-Eb-e].*)", destination: "/", permanent: true },
@@ -81,6 +103,11 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        // Derivative URLs contain a source/recipe hash and are never overwritten.
+        source: "/studio/media/:digest/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       // Share images are renamed when they change, so edges and crawlers can keep them forever.
       {
         source: "/og/:path*",
@@ -114,6 +141,7 @@ export default function config(phase: string): NextConfig {
 
   return {
     ...nextConfig,
+    rewrites: async () => apiRewrites(),
     deploymentId,
     ...(deploymentId ? { generateBuildId: async () => deploymentId } : {}),
   };

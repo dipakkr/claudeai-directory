@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bookmark } from "lucide-react";
 
 import { LinkUpgradeResult } from "@/components/launches/LinkUpgradeResult";
 import Header from "@/components/layout/Header";
@@ -104,14 +104,29 @@ export default function DashboardClient() {
                 {country && ` · ${country}`}
               </p>
             </div>
-            <Link
-              href={`/u/${user.username}`}
-              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-border px-4 text-sm text-foreground transition-colors hover:border-[var(--cad-line-hover)]"
-            >
-              View profile
-              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-            </Link>
+            {user.profile_hidden ? (
+              <span className="text-sm text-muted-foreground">Profile hidden</span>
+            ) : (
+              <Link
+                href={`/u/${user.username}`}
+                prefetch={false}
+                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-border px-4 text-sm text-foreground transition-colors hover:border-[var(--cad-line-hover)]"
+              >
+                View profile
+                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+              </Link>
+            )}
           </header>
+
+          <Link href="/web-design?saved=1" prefetch={false}
+            className="mt-5 flex min-h-11 items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm hover:bg-muted/50 focus-visible:outline-2">
+            <Bookmark size={17} aria-hidden />
+            <span className="flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <span className="font-medium">Saved designs</span>
+              <span className="text-xs text-muted-foreground">Templates and design systems saved in this browser</span>
+            </span>
+            <ArrowUpRight size={16} aria-hidden />
+          </Link>
 
           <nav aria-label="Dashboard sections" className="-mx-4 mt-8 overflow-x-auto px-4 md:mx-0 md:px-0">
             <ul className="flex gap-6 border-b border-border">

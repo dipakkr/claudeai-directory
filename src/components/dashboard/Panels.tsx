@@ -1,11 +1,14 @@
 "use client";
 
-import { hasDofollow, isLaunchLive, LAUNCH_PRICE } from "@/lib/launch-options";
+import { canUpgradeLaunchLink, hasDofollow, isLaunchLive, LAUNCH_LINK_PRICE } from "@/lib/launch-options";
+import { formatLaunchDate, formatLaunchWeek } from "@/lib/launch-weeks";
+import { weeklyAwardRank } from "@/lib/weekly-badge";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Package, Pencil, Rocket } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { LinkUpgradeDialog } from "@/components/launches/LinkUpgradeDialog";
+import { WeeklyLaunchBadge } from "./WeeklyLaunchBadge";
 
 import { faviconFor } from "@/lib/directory";
 import type { MySubmission } from "@/hooks/use-dashboard";
@@ -50,7 +53,7 @@ export function PrimaryAction({ href, children }: { href: string; children: Reac
   return (
     <Link
       href={href}
-      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full cad-primary-action px-4 text-sm font-medium transition-colors"
     >
       {children}
     </Link>
@@ -133,6 +136,28 @@ function LaunchLogo({ app }: { app: ShowcaseProject }) {
   );
 }
 
+function LaunchStatus({ app }: { app: ShowcaseProject }) {
+  if (app.status === "queued") {
+    return <>Scheduled for <time dateTime={app.scheduled_at ?? undefined}>{formatLaunchDate(app.scheduled_at)} at 00:00 UTC</time></>;
+  }
+  if (app.status === "rejected") return <>Edit your listing or contact us for help</>;
+  if (!isLaunchLive(app)) return <>Complete your draft to join the launch queue</>;
+  if (!app.launch_week) return <>Live · {timeAgo(app.listed_at || app.created_at)}</>;
+  return (
+    <>
+      <Link href={`/launches?week=${encodeURIComponent(app.launch_week)}`} className="hover:text-foreground hover:underline">
+        {formatLaunchWeek(app.launch_week)}
+      </Link>
+      {app.weekly_rank ? (
+        <> · Finished #{app.weekly_rank} with {app.weekly_upvotes ?? 0} {app.weekly_upvotes === 1 ? "upvote" : "upvotes"}</>
+      ) : (
+        <> · Voting closes Wednesday at 00:00 UTC</>
+      )}
+      {hasDofollow(app) && <> · Permanent dofollow link active</>}
+    </>
+  );
+}
+
 /** One row per launch: logo, name and status, then what to do next. */
 export function LaunchRows({ apps, loading }: { apps: ShowcaseProject[]; loading: boolean }) {
   if (loading) return <SkeletonRows />;
@@ -151,7 +176,8 @@ export function LaunchRows({ apps, loading }: { apps: ShowcaseProject[]; loading
       {apps.map((app) => {
         const rejected = app.status === "rejected";
         const live = isLaunchLive(app);
-        const needsPayment = !live && !rejected && app.payment_required;
+        const queued = app.status === "queued";
+        const awardRank = weeklyAwardRank(app);
         return (
           <li key={app.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-4">
             <LaunchLogo app={app} />
@@ -160,36 +186,39 @@ export function LaunchRows({ apps, loading }: { apps: ShowcaseProject[]; loading
                 <Link href={live ? `/launches/${app.id}` : `/launches/${app.id}/edit`} className="truncate font-sans text-[15px] font-medium text-foreground hover:underline">
                   {app.title}
                 </Link>
-                {/* Live is the normal state; only flag the ones that are not. */}
-                {rejected ? <StatusPill tone="bad">Not approved</StatusPill> : !live && <StatusPill tone="wait">Draft</StatusPill>}
+                {rejected ? <StatusPill tone="bad">Not approved</StatusPill>
+                  : queued ? <StatusPill tone="wait">Queued</StatusPill>
+                  : !live ? <StatusPill tone="wait">Draft</StatusPill>
+                  : awardRank ? <StatusPill tone="live">Weekly #{awardRank}</StatusPill>
+                  : null}
               </div>
-              <p className="mt-1 truncate text-[13px] text-muted-foreground">
-                {live ? `Live · ${timeAgo(app.listed_at || app.created_at)}` : rejected ? "Edit it and resubmit, or contact us" : needsPayment ? `$${LAUNCH_PRICE} once to publish with a dofollow link` : "Complete the listing to make it public"}
+              <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
+                <LaunchStatus app={app} />
               </p>
             </div>
             <div className="flex w-full items-center gap-4 pl-14 text-sm sm:w-auto sm:pl-0">
-              {(live || rejected || needsPayment) && (
+              {(live || queued || rejected) && (
                 <Link href={`/launches/${app.id}/edit`} className="inline-flex items-center gap-1.5 font-medium text-foreground hover:text-primary">
                   <Pencil className="h-3.5 w-3.5" />
                   Edit
                 </Link>
               )}
-              {!live && !rejected && (
+              {!live && !queued && !rejected && (
                 <Link
-                  href={needsPayment ? `/launches/submit?finish=${encodeURIComponent(app.id)}` : `/launches/${encodeURIComponent(app.id)}/edit`}
+                  href={app.entry_required ? `/launches/submit?finish=${encodeURIComponent(app.id)}` : `/launches/${encodeURIComponent(app.id)}/edit`}
                   className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-primary/40 px-3 text-[13px] font-medium text-primary transition-colors hover:bg-primary/10"
                 >
-                  {needsPayment ? "Review payment" : "Complete listing"}
+                  Complete listing
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               )}
             </div>
-            {/* The website link is nofollow until our badge is on the maker's site; adding it is free. */}
-            {live && !hasDofollow(app) && (
+            {awardRank && <WeeklyLaunchBadge app={app} rank={awardRank} />}
+            {canUpgradeLaunchLink(app) && (
               <div className="flex w-full flex-col gap-2 rounded-[8px] border border-primary/25 bg-primary/[0.05] px-3 py-2.5 sm:ml-14 sm:w-[calc(100%-3.5rem)] sm:flex-row sm:items-center sm:gap-3">
                 <span className="w-fit shrink-0 rounded-[4px] border border-border bg-background px-1.5 py-px font-mono text-[11px] text-muted-foreground">nofollow</span>
                 <p className="min-w-0 flex-1 text-[13px] leading-5 text-muted-foreground">
-                  Your link is nofollow, and launches with our badge rank above yours. Add our badge for free, or upgrade your link for $40.
+                  Your listing stays free. Upgrade your website link to dofollow for a one-time payment of ${LAUNCH_LINK_PRICE}.
                 </p>
                 <LinkUpgradeDialog app={app} />
               </div>

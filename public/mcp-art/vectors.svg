@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 128" fill="none">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 20V0h20" stroke="#ffdad1" stroke-width=".7" opacity=".19"/>
+    </pattern>
+    <rect id="knob" x="-3" y="-3" width="6" height="6" fill="#ffeadc" stroke="#ff9b78"/>
+    <path id="pointer" d="m0 0 6 21 4-8 8-3Z" stroke="#fff2dd" stroke-width="1.5" stroke-linejoin="round"/>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h400v128H0z"/>
+  <g transform="rotate(-13 84 65)">
+    <rect x="34" y="26" width="90" height="68" stroke="#ff9574" stroke-width="1"/>
+    <path d="M53 76V45a6 6 0 0 1 6-6h41M53 76h41a10 10 0 0 0 10-10" stroke="#ffbca1" stroke-width="1.5" opacity=".32"/>
+    <use href="#knob" x="34" y="26"/><use href="#knob" x="124" y="26"/><use href="#knob" x="34" y="94"/><use href="#knob" x="124" y="94"/>
+    <use href="#pointer" x="105" y="71" fill="#ff6b4f"/>
+  </g>
+  <path d="M-18 104C66 142 55 23 155 60S238 133 309 60 356 16 423 35" stroke="#ffae80" stroke-width="2"/>
+  <path d="m260 111 97-101M-10 0l64 128" stroke="#ffdaa2" opacity=".5"/>
+  <circle cx="260" cy="111" r="2.8" fill="#ffbf92"/><circle cx="357" cy="10" r="2.8" fill="#ffbf92"/>
+  <use href="#knob" x="309" y="60"/><use href="#pointer" fill="#789dff" transform="translate(317 66) rotate(9)"/>
+  <path d="M240-10C282 80 362 142 427 89" stroke="#ffbca4" stroke-dasharray="3 4" stroke-opacity=".42"/>
+</svg>

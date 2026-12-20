@@ -1,3 +1,4 @@
+import ResourceFrame from "@/components/directory/ResourceFrame";
 import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function SubmitLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <ResourceFrame className="min-h-screen bg-background">{children}</ResourceFrame>;
 }

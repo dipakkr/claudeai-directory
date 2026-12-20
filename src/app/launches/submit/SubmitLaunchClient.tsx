@@ -1,12 +1,14 @@
 "use client";
 
-import { DofollowBanner } from "../DofollowBanner";
+import { FinalPreview, FormSection, LaunchPricing, PREVIEW, ReviewSteps, STEPS } from "./LaunchReview";
+import styles from "./launch-submit.module.css";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
   ArrowLeft,
   ArrowRight,
+  CalendarCheck,
   Check,
   Copy,
   ExternalLink,
@@ -15,9 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import { api, ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { faviconFor } from "@/lib/directory";
 import {
@@ -27,29 +27,26 @@ import {
   type LaunchAiDraft,
   useUploadConfig,
   useMyShowcaseProjects,
-  useLaunchQuota,
   useSubmitShowcaseProject,
   useVerifyShowcaseBadge,
   type LaunchAutofill,
+  type ShowcaseSubmission,
 } from "@/hooks/use-showcase";
+import { ClaudeBuildFields, claudeBuildPayload, EMPTY_CLAUDE_BUILD } from "@/components/launches/ClaudeBuildFields";
 import { MediaUpload } from "@/components/launches/MediaUpload";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { FormSection, LaunchReading, LaunchStart } from "./LaunchStart";
-import { LaunchAllowance, LaunchPayment } from "./LaunchPayment";
+import { LaunchEntry, LaunchReading } from "./LaunchStart";
 import type { ShowcaseProject } from "@/types";
 
 type Media = { logo: string[]; screenshot: string[]; video: string[] };
 
 const SITE_URL = "https://www.claudeai.directory";
 
-import { CATEGORIES, TOPICS, hasDofollow, isLaunchLive } from "@/lib/launch-options";
+import { LinkUpgradeDialog } from "@/components/launches/LinkUpgradeDialog";
+import { CATEGORIES, TOPICS, LAUNCH_LINK_PRICE, isLaunchLive } from "@/lib/launch-options";
+import { formatLaunchDate } from "@/lib/launch-weeks";
 import { TopicSelect } from "@/components/launches/TopicSelect";
-import { SignInButton } from "@/components/auth/SignInDialog";
 import { track } from "@/lib/analytics";
-
-const STEPS = ["Details", "Publish", "Share"] as const;
-
-type Step = 0 | 1 | 2;
 
 const EMPTY_FORM = {
   app_url: "",
@@ -74,7 +71,7 @@ const EMPTY_FORM = {
   feedback_prompt: "",
   maker_comment: "",
   share_to_feed: true,
-  built_with_claude: "",
+  claudeBuild: EMPTY_CLAUDE_BUILD,
 };
 
 type Form = typeof EMPTY_FORM;
@@ -114,6 +111,63 @@ function socialUrl(value: string, base: string) {
   return `${base}${trimmed.replace(/^@/, "")}`;
 }
 
+function launchPayload(form: Form, media: Media): ShowcaseSubmission {
+  const appUrl = normalizeUrl(form.app_url);
+  const overview = {
+    audience: form.audience.trim() || undefined,
+    problem: form.problem.trim() || undefined,
+    solution: form.solution.trim() || undefined,
+    unique: form.unique.trim() || undefined,
+  };
+  const socials = {
+    twitter: socialUrl(form.twitter, "https://x.com/"),
+    github: socialUrl(form.github, "https://github.com/"),
+    linkedin: socialUrl(form.linkedin, "https://www.linkedin.com/in/"),
+  };
+  return {
+    title: form.title.trim(),
+    tagline: form.tagline.trim() || undefined,
+    description: form.description.trim(),
+    app_url: appUrl,
+    demo_url: appUrl,
+    github_url: form.github_url.trim() || undefined,
+    category: form.category,
+    topics: form.topics,
+    tech_stack: splitList(form.tags),
+    skills_used: [],
+    use_cases: splitList(form.use_cases, /\n/),
+    feedback_prompt: form.feedback_prompt.trim() || undefined,
+    maker_comment: form.maker_comment.trim(),
+    share_to_feed: form.share_to_feed,
+    ...claudeBuildPayload(form.claudeBuild),
+    gallery_images: [...media.screenshot, ...splitList(form.images, /\s*\n\s*/).filter(isValidUrl)].slice(0, 8),
+    logo_url: media.logo[0],
+    video_url: media.video[0],
+    demo_video_url: form.demo_video_url.trim() || undefined,
+    platforms: form.platforms,
+    overview: Object.values(overview).some(Boolean) ? overview : undefined,
+    creator_socials: Object.values(socials).some(Boolean) ? socials : undefined,
+  };
+}
+
+type ReviewIssue = { step: number; field: string; message: string };
+
+function validateBefore(step: number, form: Form): ReviewIssue | null {
+  if (step > 0) {
+    if (!isValidUrl(normalizeUrl(form.app_url))) return { step: 0, field: "app_url", message: "Enter a website URL, such as https://yourapp.com." };
+    if (!form.title.trim()) return { step: 0, field: "title", message: "Enter your app’s name." };
+    if (!form.description.trim()) return { step: 0, field: "description", message: "Describe what your app does." };
+  }
+  if (step === PREVIEW) {
+    const comment = form.maker_comment.trim();
+    if (comment.length < 20) return { step: 2, field: "maker_comment", message: "Write at least 20 characters for your first comment." };
+    if (/because \.\.\.|feedback on \.\.\.|(^|\n)\s*(- )?\.\.\.\s*($|\n)/.test(comment)) {
+      return { step: 2, field: "maker_comment", message: "Replace the ... placeholders with your own words." };
+    }
+  }
+  return null;
+}
+
 function listingUrl(app: ShowcaseProject) {
   return `${SITE_URL}/launches/${app.id}`;
 }
@@ -148,7 +202,8 @@ function badgeSnippet(app: ShowcaseProject, option: BadgeOption, format: "html" 
 
 function errorDetail(error: unknown, fallback: string) {
   if (error instanceof ApiError && error.data && typeof error.data === "object" && "detail" in error.data) {
-    return String((error.data as { detail: unknown }).detail);
+    const detail = error.data.detail;
+    if (typeof detail === "string" && detail.trim()) return detail;
   }
   return fallback;
 }
@@ -218,35 +273,6 @@ function ChipGroup({
   );
 }
 
-function Stepper({ step }: { step: Step }) {
-  return (
-    <ol className="flex items-center gap-2 text-sm" aria-label="Launch progress">
-      {STEPS.map((label, index) => {
-        const done = index < step;
-        const current = index === step;
-        return (
-          <li key={label} className="flex items-center gap-2">
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-medium ${
-                done
-                  ? "border-foreground bg-foreground text-background"
-                  : current
-                    ? "border-primary text-primary"
-                    : "border-border text-muted-foreground"
-              }`}
-              aria-current={current ? "step" : undefined}
-            >
-              {done ? <Check className="h-3 w-3" /> : index + 1}
-            </span>
-            <span className={current ? "font-medium text-foreground" : "text-muted-foreground"}>{label}</span>
-            {index < STEPS.length - 1 && <span className="mx-1 h-px w-6 bg-border sm:w-10" aria-hidden="true" />}
-          </li>
-        );
-      })}
-    </ol>
-  );
-}
-
 function Logo({ url, logoUrl, name, className }: { url?: string; logoUrl?: string | null; name: string; className: string }) {
   const normalized = url ? normalizeUrl(url) : "";
   const src = logoUrl || (normalized && isValidUrl(normalized) ? faviconFor(normalized) : null);
@@ -265,7 +291,7 @@ function Logo({ url, logoUrl, name, className }: { url?: string; logoUrl?: strin
 /* ---------- right column ---------- */
 
 function LivePreview({ form, media }: { form: Form; media: Media }) {
-  const cover = media.screenshot[0] || splitList(form.images)[0];
+  const cover = media.screenshot[0] || splitList(form.images, /\n/).find(isValidUrl);
   const tags = splitList(form.tags).slice(0, 3);
   return (
     <section aria-label="Listing preview" className="overflow-hidden rounded-lg border border-border bg-card">
@@ -330,7 +356,7 @@ function MyLaunches({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-foreground">{app.title}</p>
               <p className={`text-xs ${isLaunchLive(app) ? "text-success" : "text-muted-foreground"}`}>
-                {isLaunchLive(app) ? "Live" : app.status === "rejected" ? "Not approved" : "Draft"}
+                {app.status === "queued" ? `Queued · ${formatLaunchDate(app.scheduled_at)}` : isLaunchLive(app) ? "Live" : app.status === "rejected" ? "Not approved" : "Draft"}
               </p>
             </div>
             <Link href={`/launches/${app.id}/edit`} className="text-xs text-muted-foreground hover:text-foreground">
@@ -347,7 +373,7 @@ function MyLaunches({
                 disabled={app.id === activeId}
                 className="rounded-full border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary/50 disabled:opacity-50"
               >
-                {app.id === activeId ? "Open" : "Complete"}
+                {app.id === activeId ? "Open" : app.status === "queued" ? "Schedule" : "Finish"}
               </button>
             )}
           </li>
@@ -357,16 +383,45 @@ function MyLaunches({
   );
 }
 
-/* ---------- steps ---------- */
+function QueueStep({ app, onAnother }: { app: ShowcaseProject; onAnother: () => void }) {
+  return (
+    <section aria-labelledby="queued-launch" className="rounded-xl border border-border bg-card p-5 sm:p-7">
+      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
+        <CalendarCheck size={16} aria-hidden /> In the launch queue
+      </div>
+      <h1 id="queued-launch" className="mt-3 break-words font-sans text-2xl font-semibold tracking-tight">{app.title} is scheduled</h1>
+      <p role="status" className="mt-3 text-[15px] font-medium">
+        <time dateTime={app.scheduled_at ?? undefined}>{formatLaunchDate(app.scheduled_at)} at 00:00 UTC</time>
+      </p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+        Your listing stays private until launch. You can edit it now, then share the public page from your dashboard when voting opens.
+        {app.paid_listing ? " Your payment is confirmed. Your premium dofollow link goes live with your listing." : " The top three launches after seven days automatically earn a permanent dofollow link."}
+      </p>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/dashboard?tab=submissions" className="inline-flex min-h-11 items-center gap-2 rounded-lg cad-primary-action px-4 text-sm font-medium">
+          View submissions <ArrowRight size={15} aria-hidden />
+        </Link>
+        <Link href={`/launches/${encodeURIComponent(app.id)}/edit`} className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium hover:bg-secondary">
+          Edit listing
+        </Link>
+      </div>
+      <button type="button" onClick={onAnother} className="mt-5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+        Submit another app
+      </button>
+    </section>
+  );
+}
+
+// Legacy drafts still use their original badge-only completion path.
 
 function BadgeStep({
-  app,
+  app, payment, refresh,
   onVerified,
-  onPaymentRequired,
 }: {
   app: ShowcaseProject;
+  payment?: string;
+  refresh: () => void;
   onVerified: (app: ShowcaseProject) => void;
-  onPaymentRequired: () => void;
 }) {
   const verify = useVerifyShowcaseBadge();
   const [badgePage, setBadgePage] = useState(app.badge_page_url || app.app_url || "");
@@ -374,32 +429,8 @@ function BadgeStep({
   const [option, setOption] = useState<BadgeOption>(BADGE_OPTIONS[0]);
   const [format, setFormat] = useState<"html" | "markdown">("html");
   const snippet = badgeSnippet(app, option, format);
-  const [publishing, setPublishing] = useState(false);
-  // Already live without the badge: the only thing left is upgrading the link to dofollow.
-  const live = isLaunchLive(app);
-  const [mode, setMode] = useState<"badge" | "free">("badge");
   // Ask before checking: most failed checks are a badge that isn't on the page yet.
   const [confirmOpen, setConfirmOpen] = useState(false);
-
-  // Another tab can use the last free launch while this draft is open.
-  function handleFailure(error: unknown, fallback: string) {
-    if (!live && error instanceof ApiError && error.status === 402) return onPaymentRequired();
-    toast.error(errorDetail(error, fallback));
-  }
-
-  const publishNow = () => {
-    setPublishing(true);
-    api
-      .post<ShowcaseProject>(`/showcase/${encodeURIComponent(app.id)}/publish`)
-      .then((updated) => {
-        toast.success(`${updated.title} is live`);
-        onVerified(updated);
-      })
-      .catch((error) => {
-        setPublishing(false);
-        handleFailure(error, "Could not publish. Try again in a minute.");
-      });
-  };
 
   const copy = async () => {
     await navigator.clipboard.writeText(snippet);
@@ -419,83 +450,39 @@ function BadgeStep({
       { slug: app.id, badge_page_url: page },
       {
         onSuccess: (updated) => {
-          toast.success(`${updated.title} is live`);
+          toast.success("Badge verified");
           onVerified(updated);
         },
-        onError: (error) => handleFailure(error, "Badge not found yet. Check it is on the page, then try again."),
+        onError: (error) =>
+          toast.error(errorDetail(error, "Badge not found yet. Check it is on the page, then try again.")),
       },
     );
   };
 
-  // One offer at a time; the other one is a text link under it.
-  const OFFERS = {
-    badge: {
-      title: "Add our badge",
-      price: "Free",
-      perks: ["Dofollow link to your site", "Listed with badge launches, ranked by upvotes", "Live as soon as we find the badge"],
-    },
-    free: {
-      title: "List without badge",
-      price: "Free",
-      perks: ["Live right away", "Nofollow link: passes no SEO value", "Listed below every launch with a badge"],
-    },
-  } as const;
-  const offer = OFFERS[mode];
-  // A launch that is already live (nofollow) can only add the badge.
-  const others = (["badge", "free"] as const).filter((m) => m !== mode && !(live && m === "free"));
-  const otherLabel = { badge: "Add our badge and get a dofollow link, free", free: "No badge? Publish with a nofollow link" };
-  const primaryBtn =
-    "inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-primary text-[15px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60";
-
   return (
     <div className="mx-auto max-w-[640px]">
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">{live ? "Dofollow link" : "Complete listing"} · {app.title}</p>
-      <h2 className="mt-3 font-sans text-[28px] font-semibold tracking-tight text-foreground">
-        {live ? "Get a dofollow link to your site" : "Choose how to go live"}
-      </h2>
-      {live && (
-        <p className="mt-2 text-[14px] leading-6 text-muted-foreground">
-          {app.title} is live, but without our badge its link is nofollow and it is listed below launches that have the badge.
-        </p>
-      )}
-
+      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Saved draft · {app.title}</p>
+      <h1 className="mt-3 font-sans text-[28px] font-semibold tracking-tight text-foreground">Choose how to launch</h1>
+      <p className="mt-2 text-[14px] leading-6 text-muted-foreground">
+        Your draft stays private until launch day. Voting opens Wednesday at 00:00 UTC and runs for seven days.
+      </p>
+      {payment === "cancelled" && <p className="mt-3 text-sm" role="status">Checkout cancelled. Your draft is saved.</p>}
+      {app.entry_required && (payment === "success" ?
+        <div className="mt-5 rounded-xl border border-border p-5 text-sm" role="status">
+          Waiting for payment confirmation. Your launch will be scheduled automatically once confirmed.
+          <button type="button" onClick={refresh} className="ml-2 underline">Check status</button>
+        </div> :
+        <section className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-5 sm:p-6">
+          <h2 className="font-sans text-lg font-semibold">Skip the badge · ${LAUNCH_LINK_PRICE} once</h2>
+          <p className="mb-4 mt-1 text-sm leading-6 text-muted-foreground">Includes a premium dofollow link when {app.title} goes live. Your ranking still depends on votes.</p>
+          <LinkUpgradeDialog app={app} entry triggerLabel="Review payment" triggerClassName="inline-flex min-h-11 items-center gap-2 rounded-lg cad-primary-action px-4 text-sm font-medium" />
+        </section>)}
       <div className="mt-6 rounded-[14px] border border-border p-5 sm:p-6">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="font-sans text-[17px] font-medium text-foreground">{offer.title}</h3>
-          <span className="font-sans text-[20px] font-semibold text-foreground">{offer.price}</span>
-        </div>
-        <ul className="mt-3 space-y-1.5">
-          {offer.perks.map((perk) => (
-            <li key={perk} className="flex items-start gap-2 text-[13.5px] leading-5 text-muted-foreground">
-              <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${mode === "free" ? "text-muted-foreground" : "text-primary"}`} />
-              {perk}
-            </li>
-          ))}
-        </ul>
-
-        {/* Forward-looking campaign estimate supplied by the site owner. */}
-        {mode !== "free" ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[8px] bg-foreground/[0.04] px-3 py-3">
-            <span className="text-[13px] text-muted-foreground">Expected reach</span>
-            <p className="flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="text-[20px] font-semibold tracking-tight tabular-nums text-foreground">5K–7.5K</span>
-              <span className="text-xs text-muted-foreground">impressions</span>
-            </p>
-          </div>
-        ) : null}
-
-      {mode === "free" ? (
-        <div className="mt-6">
-          <button type="button" onClick={publishNow} disabled={publishing} className={primaryBtn}>
-            {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {publishing ? "Publishing..." : "Publish with a nofollow link"}
-          </button>
-          <p className="mt-2 text-center text-xs text-muted-foreground">You can add the badge later to get a dofollow link.</p>
-        </div>
-      ) : (
+        <h3 className="font-sans text-[17px] font-medium text-foreground">Add our badge · Free</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Publish the linked image on <span className="break-all">{app.app_url}</span> and verify it below. The top three launches earn a dofollow link when voting closes.</p>
         <div className="mt-6 space-y-5">
           <div>
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-2" role="radiogroup" aria-label="Badge style">
                 {BADGE_OPTIONS.filter((b) => b.style === "launched").map((item) => (
                   <button
@@ -511,7 +498,7 @@ function BadgeStep({
                   </button>
                 ))}
               </div>
-              <div className="hidden gap-3 text-xs sm:flex">
+              <div className="flex gap-3 text-xs">
                 {(["html", "markdown"] as const).map((item) => (
                   <button
                     key={item}
@@ -527,10 +514,8 @@ function BadgeStep({
             </div>
             {/* The badge points at the maker's own launch page, which is also what verification checks for. */}
             <p className="mt-3 text-[12.5px] text-muted-foreground">
-              Links to your launch page:{" "}
-              <a href={listingUrl(app)} target="_blank" rel="noopener noreferrer" className="font-mono text-foreground hover:underline">
-                {listingUrl(app).replace(/^https:\/\/www\./, "")}
-              </a>
+              This link opens your page from launch day onwards.{" "}
+              <span className="break-all font-mono text-foreground">{listingUrl(app).replace(/^https:\/\/www\./, "")}</span>
             </p>
             <div className="relative mt-2">
               <pre className="whitespace-pre-wrap break-all rounded-[10px] bg-foreground/[0.06] p-3 pr-24 font-mono text-[11.5px] leading-5 text-muted-foreground">{snippet}</pre>
@@ -568,13 +553,12 @@ function BadgeStep({
               setConfirmOpen(true);
             }}
             disabled={verify.isPending}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-primary text-[15px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] cad-primary-action text-[15px] font-medium disabled:opacity-60"
           >
             {verify.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            {verify.isPending ? "Checking your page..." : live ? "Verify badge" : "Verify and go live"}
+            {verify.isPending ? "Checking your page..." : "Verify and join the queue"}
           </button>
         </div>
-      )}
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
@@ -604,22 +588,13 @@ function BadgeStep({
             <button
               type="button"
               onClick={handleVerify}
-              className="inline-flex h-10 items-center justify-center rounded-[10px] bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+              className="inline-flex h-10 items-center justify-center rounded-[10px] cad-primary-action px-4 text-sm font-medium"
             >
               Yes, it&apos;s added. Check now
             </button>
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* The other offers, as plain links. */}
-      <div className="mt-5 flex flex-col items-center gap-2 text-[13.5px]">
-        {others.map((m) => (
-          <button key={m} type="button" onClick={() => setMode(m)} className="text-muted-foreground underline-offset-[3px] hover:text-foreground hover:underline">
-            {otherLabel[m]}
-          </button>
-        ))}
-      </div>
 
     </div>
   );
@@ -646,12 +621,12 @@ function ShareStep({ app, onAnother }: { app: ShowcaseProject; onAnother: () => 
       </span>
       <h2 className="mt-4 text-xl font-semibold text-foreground">{app.title} is live</h2>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-        Share your listing to collect upvotes and feedback. Launches with early upvotes rank higher on the launches page.
+        Share your listing with people who can try it, upvote it and leave feedback.
       </p>
 
       <div className="mt-5 flex items-center gap-2 rounded-lg border border-border bg-background p-1.5 pl-3.5">
         <span className="min-w-0 flex-1 truncate text-sm text-foreground">{url}</span>
-        <button type="button" onClick={copy} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-foreground px-3 text-xs font-medium text-background">
+        <button type="button" onClick={copy} className="inline-flex h-8 items-center gap-1.5 rounded-md cad-primary-action px-3 text-xs font-medium">
           <Copy className="h-3.5 w-3.5" />
           Copy
         </button>
@@ -681,33 +656,55 @@ function ShareStep({ app, onAnother }: { app: ShowcaseProject; onAnother: () => 
 /* ---------- page ---------- */
 
 export default function SubmitLaunchClient({
-  finishSlug,
+  finishSlug, payment,
+  nextLaunchAt,
+  countdown,
+  members,
   guide,
-}: { finishSlug?: string; guide?: React.ReactNode } = {}) {
-  const { isAuthenticated, isLoading, user } = useAuth();
+}: {
+  finishSlug?: string;
+  payment?: string;
+  nextLaunchAt?: string;
+  countdown?: React.ReactNode;
+  members?: React.ReactNode;
+  guide?: React.ReactNode;
+} = {}) {
+  const { isAuthenticated, isLoading, user, viewOnly, viewExpired } = useAuth();
+  const readOnly = viewOnly || viewExpired;
+  const canLaunch = isAuthenticated && !readOnly;
   const submit = useSubmitShowcaseProject();
   const autofill = useLaunchAutofill();
   const aiDraft = useLaunchAiDraft();
   const { data: aiConfig } = useAiDraftConfig();
-  const { data: myApps } = useMyShowcaseProjects({ enabled: !isLoading && isAuthenticated });
-  const quota = useLaunchQuota(isAuthenticated ? user?.id : undefined);
-  // Opening a saved launch (?finish=): one loader until it is ready, not the intro and then the empty form.
-  const openingSaved = Boolean(finishSlug) && (isLoading || (isAuthenticated && myApps === undefined));
+  const { data: myApps, isError: appsUnavailable, refetch: retryApps } = useMyShowcaseProjects({ enabled: !isLoading && canLaunch, confirming: payment === "success" ? finishSlug : undefined });
 
   const [form, setForm] = useState<Form>(EMPTY_FORM);
-  const [step, setStep] = useState<Step>(0);
+  const [step, setStep] = useState(0);
+  const [issue, setIssue] = useState<ReviewIssue | null>(null);
+  const previewing = step === PREVIEW;
+  const fieldError = (field: string) => issue?.field === field && (
+    <p role="alert" id="review-error" className="text-sm font-medium text-destructive">{issue.message}</p>
+  );
+  const fieldProps = (field: string) => ({
+    required: true,
+    "aria-invalid": issue?.field === field || undefined,
+    "aria-describedby": issue?.field === field ? "review-error" : undefined,
+  });
   const [finishDismissed, setFinishDismissed] = useState(false);
-  // Step 0 has three stages: the website, reading it, then reviewing the filled-in form.
+  // The website, reading it, then reviewing the filled-in form.
   const [stage, setStage] = useState<"url" | "reading" | "form">("url");
   const [activeApp, setActiveApp] = useState<ShowcaseProject | null>(null);
-  const [filledFrom, setFilledFrom] = useState<string | null>(null);
+  const [lookup, setLookup] = useState<{ url: string; succeeded: boolean } | null>(null);
   const { data: uploadConfig } = useUploadConfig();
   const [media, setMedia] = useState<Media>({ logo: [], screenshot: [], video: [] });
   const [uploading, setUploading] = useState<Record<keyof Media, boolean>>({ logo: false, screenshot: false, video: false });
   const [mediaKey, setMediaKey] = useState(0);
   const anyUploading = Object.values(uploading).some(Boolean);
 
-  const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => ({ ...current, [key]: value }));
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
+    if (issue?.field === key) setIssue(null);
+    setForm((current) => ({ ...current, [key]: value }));
+  };
 
   const apps = useMemo(() => {
     const list = myApps ?? [];
@@ -767,116 +764,85 @@ export default function SubmitLaunchClient({
           },
     );
 
-  // "What are you launching?" -> read the site (at least as long as the progress screen) -> review.
+  // URL entry prepares the review form. Only handleSubmit saves a private draft.
   const startFromUrl = async (raw: string) => {
     const url = normalizeUrl(raw);
     if (!isValidUrl(url)) {
       toast.error("That doesn't look like a website. Try something like yourapp.com");
       return;
     }
+    setFinishDismissed(true);
     set("app_url", url);
     setStage("reading");
     track("launch_url_entered", {});
-    const started = Date.now();
     // With AI on, the same "reading" screen also drafts the whole listing (about 10 seconds).
     const drafting = aiConfig?.enabled ? aiDraft.mutateAsync(url).catch(() => null) : Promise.resolve(null);
-    try {
-      fillFrom(await autofill.mutateAsync(url));
-    } catch {
-      // Reading is a convenience: on failure the form is simply filled in by hand.
-    }
+    const meta = await autofill.mutateAsync(url).catch(() => null);
+    if (meta) fillFrom(meta);
     const draft = await drafting;
     if (draft) fillFromDraft(draft);
-    setFilledFrom(url);
-    await new Promise((resolve) => window.setTimeout(resolve, Math.max(0, 3600 - (Date.now() - started))));
+    setLookup({ url, succeeded: Boolean(meta || draft) });
     draftMakerComment();
     setStage("form");
   };
 
-  const runAutofill = (raw: string) => {
+  const runAutofill = (raw: string, retry = false) => {
     const url = normalizeUrl(raw);
-    if (!isValidUrl(url) || url === filledFrom || autofill.isPending) return;
+    if (!isValidUrl(url) || (!retry && url === lookup?.url) || autofill.isPending) return;
     autofill.mutate(url, {
       onSuccess: (meta) => {
-        setFilledFrom(url);
+        setLookup({ url, succeeded: true });
         fillFrom(meta);
       },
       // Auto-fill is a convenience: on any failure, the form just stays manual.
-      onError: () => setFilledFrom(url),
+      onError: () => setLookup({ url, succeeded: false }),
+    });
+  };
+
+  const navigate = (target: number, field?: string) => {
+    if (submit.isPending) return;
+    if (target === PREVIEW && (anyUploading || autofill.isPending)) {
+      toast.error("Wait for uploads and auto-fill to finish.");
+      return;
+    }
+    const problem = target >= step ? validateBefore(target, form) : null;
+    setIssue(problem);
+    setStep(problem?.step ?? target);
+    requestAnimationFrame(() => {
+      const element = document.getElementById(problem?.field ?? field ?? "review-heading");
+      element?.focus({ preventScroll: true });
+      element?.scrollIntoView({ block: problem || field ? "center" : "start" });
     });
   };
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    const appUrl = normalizeUrl(form.app_url);
-    if (!isValidUrl(appUrl)) {
-      toast.error("Add your app's full URL, like https://yourapp.com");
+    if (!canLaunch || submit.isPending) return;
+    if (step < PREVIEW) {
+      navigate(step + 1);
       return;
     }
-    if (anyUploading) {
-      toast.error("Wait for your uploads to finish");
+    if (anyUploading || autofill.isPending || validateBefore(PREVIEW, form)) {
+      navigate(PREVIEW);
       return;
     }
-    if (!form.title.trim() || !form.description.trim()) {
-      toast.error("Name and description are required");
-      return;
-    }
-    // "..." left on its own line (or as a bullet) means a template part wasn't filled in.
-    if (form.maker_comment.trim().length < 20 || /because \.\.\.|feedback on \.\.\.|(^|\n)\s*(- )?\.\.\.\s*($|\n)/.test(form.maker_comment)) {
-      toast.error("Finish your first comment: replace the ... parts with your own words");
-      document.getElementById("maker_comment")?.focus();
-      return;
-    }
-    const overview = {
-      audience: form.audience.trim() || undefined,
-      problem: form.problem.trim() || undefined,
-      solution: form.solution.trim() || undefined,
-      unique: form.unique.trim() || undefined,
-    };
-    const socials = {
-      twitter: socialUrl(form.twitter, "https://x.com/"),
-      github: socialUrl(form.github, "https://github.com/"),
-      linkedin: socialUrl(form.linkedin, "https://www.linkedin.com/in/"),
-    };
     submit.mutate(
-      {
-        title: form.title.trim(),
-        tagline: form.tagline.trim() || undefined,
-        description: form.description.trim(),
-        app_url: appUrl,
-        demo_url: appUrl,
-        badge_page_url: appUrl,
-        github_url: form.github_url.trim() || undefined,
-        category: form.category,
-        topics: form.topics,
-        tech_stack: splitList(form.tags),
-        skills_used: [],
-        use_cases: splitList(form.use_cases, /\n/),
-        feedback_prompt: form.feedback_prompt.trim() || undefined,
-        maker_comment: form.maker_comment.trim(),
-        share_to_feed: form.share_to_feed,
-        built_with_claude: form.built_with_claude.trim() || undefined,
-        gallery_images: [...media.screenshot, ...splitList(form.images, /\s*\n\s*/).filter(isValidUrl)].slice(0, 8),
-        logo_url: media.logo[0],
-        video_url: media.video[0],
-        demo_video_url: form.demo_video_url.trim() || undefined,
-        platforms: form.platforms,
-        overview: Object.values(overview).some(Boolean) ? overview : undefined,
-        creator_socials: Object.values(socials).some(Boolean) ? socials : undefined,
-      },
+      launchPayload(form, media),
       {
         onSuccess: (project) => {
           track("launch_submitted", { slug: project.id, category: form.category });
           setActiveApp(project);
-          setStep(1);
           window.scrollTo({ top: 0, behavior: "smooth" });
         },
-        onError: (error) =>
-          toast.error(
-            error instanceof ApiError && error.status === 409
-              ? "That app URL is already listed. Check Your launches."
-              : errorDetail(error, "Could not save your launch. Please try again."),
-          ),
+        onError: (error) => {
+          if (error instanceof ApiError && error.status === 409) {
+            toast.error(errorDetail(error, "A launch already uses this URL or name."), {
+              description: <Link href="/dashboard?tab=submissions" target="_blank" rel="noopener" className="underline">View your submissions</Link>,
+            });
+            return;
+          }
+          toast.error(errorDetail(error, "Could not save your launch. Please try again."));
+        },
       },
     );
   };
@@ -884,293 +850,257 @@ export default function SubmitLaunchClient({
   const startOver = () => {
     setFinishDismissed(true);
     setForm(EMPTY_FORM);
+    setStep(0);
+    setIssue(null);
     setMedia({ logo: [], screenshot: [], video: [] });
     setUploading({ logo: false, screenshot: false, video: false });
     setMediaKey((key) => key + 1);
-    setFilledFrom(null);
+    setLookup(null);
     setActiveApp(null);
     setStage("url");
-    setStep(0);
   };
 
   const continueApp = (app: ShowcaseProject) => {
     setActiveApp(app);
-    setStep(1);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Opened from the dashboard with ?finish=<slug>: show that launch's "go live" step until they start over.
-  const finishApp =
-    !activeApp && finishSlug && !finishDismissed ? apps.find((a) => a.id === finishSlug && a.status !== "rejected" && !hasDofollow(a)) : undefined;
-  const shownApp = activeApp ?? finishApp ?? null;
-  const paid = shownApp && !isLaunchLive(shownApp) && (shownApp.payment_required || quota.data?.free_remaining === 0);
-  const shownStep: Step = activeApp ? step : finishApp ? 1 : step;
-  // The details step is a single quiet column, like DevHunt; badge and share keep the stepper and side panel.
-  const focused = isAuthenticated && shownStep === 0;
+  // Restore the current server state when the owner revisits an old finish link.
+  const finishApp = finishSlug && !finishDismissed ? apps.find((a) => a.id === finishSlug && a.status !== "rejected") : undefined;
+  const shownApp = activeApp ?? finishApp;
+  const openingSaved = Boolean(finishSlug) && !finishDismissed && (isLoading || (canLaunch && myApps === undefined && !appsUnavailable && stage === "url"));
+  const showEntry = !openingSaved && (isLoading || !canLaunch || (!shownApp && stage === "url"));
+  const focused = isAuthenticated && !shownApp && stage === "reading";
+  const reviewing = !shownApp && stage === "form";
+  const pendingDraft = shownApp?.status === "pending_badge";
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <Header />
       <main className="flex-1">
-        <div className={`mx-auto px-4 pb-20 pt-8 md:px-8 md:pt-12 ${focused ? "max-w-[680px]" : "max-w-[1080px]"}`}>
+        <div className={`mx-auto px-4 pb-20 md:px-8 ${showEntry ? "max-w-[944px] pt-4 md:pt-5" : focused ? "max-w-[680px] pt-8 md:pt-12" : "max-w-[1080px] pt-8 md:pt-12"}`}>
           <Link href="/launches" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" />
             App launches
           </Link>
-          {!isAuthenticated && !openingSaved && (
-            <>
-              <h1 className="mt-5 font-sans text-3xl font-semibold tracking-tight text-foreground md:text-[40px] md:leading-[1.1]">Launch your app built with Claude</h1>
-              <p className="mt-3 max-w-[62ch] text-[15px] leading-6 text-muted-foreground">
-                Share your app, MCP server, skill or agent with other Claude builders. Get a public launch page, upvotes and feedback.
-              </p>
-              <div className="mt-6 max-w-[760px]">
-                <DofollowBanner cta={false} />
-              </div>
-            </>
-          )}
-
           {openingSaved ? (
             <div className="flex justify-center py-24" aria-label="Loading your launch">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
-          ) : isLoading ? null : !isAuthenticated ? (
-            <div className="mt-8">
-              <SignInButton
-                reason="launch your app"
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90"
-              >
-                Sign in to launch
-                <ArrowRight className="h-4 w-4" />
-              </SignInButton>
-            </div>
-          ) : (
+          ) : showEntry ? (
             <>
-              {!focused && shownStep !== 1 && (
-                <div className="mt-8">
-                  <Stepper step={shownStep} />
+              <LaunchEntry countdown={countdown} members={members} loading={isLoading} signedIn={isAuthenticated}
+                readOnly={readOnly} initialUrl={form.app_url} onContinue={(url) => void startFromUrl(url)} onManual={(url) => {
+                  setFinishDismissed(true);
+                  set("app_url", normalizeUrl(url));
+                  draftMakerComment();
+                  setStage("form");
+                }} />
+              {canLaunch && appsUnavailable && (
+                <p role="status" className="mt-5 text-sm text-muted-foreground">
+                  Couldn’t load your saved launches. <button type="button" className="underline" onClick={() => void retryApps()}>Try again</button>
+                </p>
+              )}
+              {canLaunch && apps.length > 0 && (
+                <div className="mt-10">
+                  <MyLaunches apps={apps} onContinue={continueApp} />
                 </div>
               )}
-
-              <div className={focused || shownStep === 1 ? "mt-10" : "mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start"}>
+              {guide}
+            </>
+          ) : (
+            <>
+              <div className={focused || pendingDraft || reviewing ? "mt-10" : "mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start"}>
                 <div className="min-w-0">
-                  {focused && stage !== "reading" && <div className="mb-5"><LaunchAllowance quota={quota.data} /></div>}
-                  {shownStep === 1 && shownApp && paid ? (
-                    <LaunchPayment key={shownApp.id} app={shownApp} quota={quota} />
-                  ) : shownStep === 1 && shownApp ? (
-                    <BadgeStep
-                      app={shownApp}
-                      onPaymentRequired={() => {
-                        setActiveApp({ ...shownApp, payment_required: true });
-                        setStep(1);
-                        void quota.refetch();
-                      }}
-                      onVerified={(updated) => {
-                        setActiveApp(updated);
-                        setStep(2);
-                        void quota.refetch();
-                      }}
-                    />
-                  ) : step === 2 && activeApp ? (
-                    <ShareStep app={activeApp} onAnother={startOver} />
-                  ) : stage === "url" ? (
-                    <>
-                      <LaunchStart initialUrl={form.app_url} onContinue={(url) => void startFromUrl(url)} onManual={() => {
-                          draftMakerComment();
-                          setStage("form");
-                        }} />
-                      {apps.length > 0 && (
-                        <div className="mt-14">
-                          <MyLaunches apps={apps} onContinue={continueApp} />
-                        </div>
-                      )}
-                    </>
+                  {shownApp?.status === "queued" ? (
+                    <QueueStep app={shownApp} onAnother={startOver} />
+                  ) : shownApp && isLaunchLive(shownApp) ? (
+                    <ShareStep app={shownApp} onAnother={startOver} />
+                  ) : shownApp ? (
+                    <BadgeStep key={shownApp.id} app={shownApp} onVerified={setActiveApp}
+                      payment={shownApp === finishApp ? payment : undefined} refresh={() => void retryApps()} />
                   ) : stage === "reading" ? (
                     <LaunchReading url={form.app_url} />
                   ) : (
-                    <form onSubmit={handleSubmit} noValidate>
-                      <div className="mb-10">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Launch</p>
-                        <h2 className="mt-3 font-sans text-3xl font-semibold tracking-tight text-foreground md:text-4xl">Review your launch</h2>
-                        {autofill.isSuccess && filledFrom ? (
-                          <p className="mt-3 rounded-lg border border-green-500/30 bg-green-500/[0.06] px-3.5 py-2.5 font-mono text-xs text-green-600 dark:text-green-400">
-                            ✓ Filled in from {filledFrom.replace(/^https?:\/\//, "")}. Check everything, then continue.
-                          </p>
-                        ) : filledFrom ? (
-                          <p className="mt-3 text-sm text-muted-foreground">We couldn&apos;t read that page, so fill in the details below.</p>
-                        ) : (
-                          <p className="mt-2 text-sm text-muted-foreground">Tell builders what you made. Only the basics are required.</p>
-                        )}
-                      </div>
+                    <form onSubmit={handleSubmit} noValidate className={styles.review} aria-labelledby="review-heading">
+                      <h1 id="review-heading" tabIndex={-1} className="text-3xl font-semibold tracking-tight">
+                        <span>Review your launch</span>
+                        <span className="sr-only"> · Step {step + 1} of {STEPS.length}, {STEPS[step]}</span>
+                      </h1>
+                      <ReviewSteps current={step} onSelect={navigate} disabled={submit.isPending} />
+                      <div className={styles.reviewLayout}>
+                        <div className={styles.stage}>
+                          <FormSection index={0} current={step}>
+                            {lookup && <p role="status" className="text-sm text-muted-foreground">
+                              {lookup.succeeded ? `Filled in from ${lookup.url}. Check the details before continuing.` : "We couldn't read that page, so fill in the details below."}
+                            </p>}
+                            <Field label="Your app's URL" htmlFor="app_url" required>
+                              <div className="flex gap-2">
+                                <input
+                                  id="app_url" {...fieldProps("app_url")}
+                                  type="url"
+                                  inputMode="url"
+                                  autoFocus
+                                  value={form.app_url}
+                                  onChange={(event) => set("app_url", event.target.value)}
+                                  onBlur={(event) => runAutofill(event.target.value)}
+                                  placeholder="https://yourapp.com"
+                                  className={inputClass}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    runAutofill(form.app_url, true);
+                                  }}
+                                  aria-label="Auto-fill from website"
+                                  disabled={autofill.isPending || !form.app_url.trim()}
+                                  className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-[10px] bg-foreground/[0.06] px-4 text-sm font-medium text-foreground transition-colors hover:bg-foreground/[0.1] disabled:opacity-50"
+                                >
+                                  {autofill.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                                  <span className="hidden sm:inline">{autofill.isPending ? "Reading..." : "Auto-fill"}</span>
+                                </button>
+                              </div>
+                              {autofill.isPending && <p className="text-xs text-muted-foreground" aria-live="polite">Reading your page...</p>}
+                              {fieldError("app_url")}
+                            </Field>
 
-                      <div className="space-y-12">
-                        <FormSection n="01" title="The basics">
-                        <Field label="Your app's URL" htmlFor="app_url" required>
-                          <div className="flex gap-2">
-                            <input
-                              id="app_url"
-                              type="url"
-                              inputMode="url"
-                              autoFocus
-                              value={form.app_url}
-                              onChange={(event) => set("app_url", event.target.value)}
-                              onBlur={(event) => runAutofill(event.target.value)}
-                              placeholder="https://yourapp.com"
-                              className={inputClass}
+                            <div className="space-y-6">
+                              <Field label="Name" htmlFor="title" required>
+                                <input id="title" {...fieldProps("title")} value={form.title} onChange={(e) => set("title", e.target.value)} maxLength={80} placeholder="Claude Desk" className={inputClass} />
+                                {fieldError("title")}
+                              </Field>
+                              <Field label="One-line pitch" htmlFor="tagline" hint={`${form.tagline.length}/140`}>
+                                <input id="tagline" value={form.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={140} placeholder="Turn customer notes into Claude workflows" className={inputClass} />
+                              </Field>
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <p className="text-sm font-medium text-foreground">Type</p>
+                              <ChipGroup label="Type" options={CATEGORIES} value={[form.category]} onToggle={(option) => set("category", option)} />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label htmlFor="topics" className="text-sm font-medium text-foreground">Topics <span className="font-normal text-muted-foreground">· up to 3</span></label>
+                              <TopicSelect id="topics" value={form.topics} onChange={(t) => set("topics", t)} />
+                            </div>
+
+                            <Field label="What does it do?" htmlFor="description" required hint={`${form.description.length}/2000`}>
+                              <textarea
+                                id="description" {...fieldProps("description")}
+                                value={form.description}
+                                onChange={(e) => set("description", e.target.value)}
+                                maxLength={2000}
+                                rows={5}
+                                placeholder="Who is it for, how does it use Claude, and what should people try first?"
+                                className={textareaClass}
+                              />
+                              {fieldError("description")}
+                            </Field>
+                          </FormSection>
+
+                          <FormSection index={1} current={step} optional>
+                            {uploadConfig?.enabled && (
+                              <div key={mediaKey} className="space-y-5 [overflow-wrap:normal]">
+                                <MediaUpload
+                                  kind="logo"
+                                  max={1}
+                                  limits={uploadConfig.limits.logo}
+                                  label="Logo"
+                                  hint="Square PNG, JPG or WEBP, up to 2 MB"
+                                  onChange={(urls) => setMedia((m) => ({ ...m, logo: urls }))}
+                                  onBusyChange={(busy) => setUploading((u) => ({ ...u, logo: busy }))}
+                                />
+                                <MediaUpload
+                                  kind="screenshot"
+                                  max={6}
+                                  limits={uploadConfig.limits.screenshot}
+                                  label="Screenshots"
+                                  hint="Up to 6 at 5 MB each. First image is the cover."
+                                  onChange={(urls) => setMedia((m) => ({ ...m, screenshot: urls }))}
+                                  onBusyChange={(busy) => setUploading((u) => ({ ...u, screenshot: busy }))}
+                                />
+                              </div>
+                            )}
+
+                            {!uploadConfig?.enabled && (
+                              <Field label="Screenshots" htmlFor="images" hint="Image URLs, one per line">
+                                <textarea id="images" value={form.images} onChange={(e) => set("images", e.target.value)} rows={3} placeholder="https://yourapp.com/screenshot.png" className={textareaClass} />
+                              </Field>
+                            )}
+                          </FormSection>
+
+                          <FormSection index={2} current={step} title="Your first comment">
+                            <Field label="Say hi as the maker" htmlFor="maker_comment" required hint={`${form.maker_comment.length}/2000`}>
+                              <p className="text-xs leading-5 text-muted-foreground">
+                                Posted on your launch page under your name, so visitors know you&apos;re around. Say why you built it and what
+                                feedback you want. Write at least 20 characters and replace any ... placeholders.
+                              </p>
+                              <textarea
+                                id="maker_comment" {...fieldProps("maker_comment")}
+                                value={form.maker_comment}
+                                onChange={(e) => set("maker_comment", e.target.value)}
+                                maxLength={2000}
+                                rows={6}
+                                className={textareaClass}
+                              />
+                              {fieldError("maker_comment")}
+                            </Field>
+                            <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+                              <input
+                                type="checkbox"
+                                checked={form.share_to_feed}
+                                onChange={(e) => set("share_to_feed", e.target.checked)}
+                                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                              />
+                              <span>
+                                <span className="text-foreground">Also post it to the community feed</span>
+                                <span className="block text-xs leading-5 text-muted-foreground">
+                                  When your launch goes live, this comment is shared on the feed with a link to your launch page. More people see it.
+                                </span>
+                              </span>
+                            </label>
+                            <h2 className="border-t border-border pt-5 text-xl font-semibold tracking-tight">
+                              Built with Claude <span className="ml-1 text-sm font-normal tracking-normal text-muted-foreground">Optional</span>
+                            </h2>
+                            <ClaudeBuildFields
+                              value={form.claudeBuild}
+                              onChange={(next) => set("claudeBuild", next)}
+                              inputClass={inputClass}
+                              textareaClass={textareaClass}
                             />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFilledFrom(null);
-                                runAutofill(form.app_url);
-                              }}
-                              disabled={autofill.isPending || !form.app_url.trim()}
-                              className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-[10px] bg-foreground/[0.06] px-4 text-sm font-medium text-foreground transition-colors hover:bg-foreground/[0.1] disabled:opacity-50"
-                            >
-                              {autofill.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                              <span className="hidden sm:inline">{autofill.isPending ? "Reading..." : "Auto-fill"}</span>
+                          </FormSection>
+                          {previewing && <FinalPreview draft={launchPayload(form, media)} onEdit={navigate} disabled={submit.isPending} />}
+                          <div className={styles.reviewActions}>
+                            {step > 0 && (
+                              <button type="button" disabled={submit.isPending} onClick={() => navigate(step - 1)}>
+                                <ArrowLeft size={16} aria-hidden /> Back
+                              </button>
+                            )}
+                            <button type="submit" className="cad-primary-action"
+                              disabled={submit.isPending || (step >= 1 && anyUploading) || (step >= PREVIEW - 1 && autofill.isPending)}>
+                              {submit.isPending ? <><Loader2 size={16} className="animate-spin" aria-hidden /> Submitting…</>
+                                : step >= 1 && anyUploading ? "Uploading…"
+                                : previewing ? "Continue to launch options"
+                                : <>{step === PREVIEW - 1 ? "Preview launch" : "Next"} <ArrowRight size={16} aria-hidden /></>}
                             </button>
                           </div>
-                          {autofill.isPending && <p className="text-xs text-muted-foreground" aria-live="polite">Reading your page...</p>}
-                        </Field>
-
-                        <div className="space-y-6">
-                          <Field label="Name" htmlFor="title" required>
-                            <input id="title" value={form.title} onChange={(e) => set("title", e.target.value)} maxLength={80} placeholder="Claude Desk" className={inputClass} />
-                          </Field>
-                          <Field label="One-line pitch" htmlFor="tagline" hint={`${form.tagline.length}/140`}>
-                            <input id="tagline" value={form.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={140} placeholder="Turn customer notes into Claude workflows" className={inputClass} />
-                          </Field>
+                          {previewing && <p className="mt-3 text-sm text-muted-foreground">
+                            The next launch is {formatLaunchDate(nextLaunchAt)} at 00:00 UTC. You can edit your listing while you wait.
+                          </p>}
                         </div>
-
-                        <div className="space-y-1.5">
-                          <p className="text-sm font-medium text-foreground">Type</p>
-                          <ChipGroup label="Type" options={CATEGORIES} value={[form.category]} onToggle={(option) => set("category", option)} />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label htmlFor="topics" className="text-sm font-medium text-foreground">Topics <span className="font-normal text-muted-foreground">· up to 3</span></label>
-                          <TopicSelect id="topics" value={form.topics} onChange={(t) => set("topics", t)} />
-                        </div>
-
-                        <Field label="What does it do?" htmlFor="description" required hint={`${form.description.length}/2000`}>
-                          <textarea
-                            id="description"
-                            value={form.description}
-                            onChange={(e) => set("description", e.target.value)}
-                            maxLength={2000}
-                            rows={5}
-                            placeholder="Who is it for, how does it use Claude, and what should people try first?"
-                            className={textareaClass}
-                          />
-                        </Field>
-                        </FormSection>
-
-                        <FormSection n="02" title="Media" hint="Optional. Screenshots get more upvotes.">
-                      {uploadConfig?.enabled && (
-                        <div key={mediaKey} className="space-y-5">
-                          <MediaUpload
-                            kind="logo"
-                            max={1}
-                            limits={uploadConfig.limits.logo}
-                            label="Logo"
-                            hint="Square PNG, JPG or WEBP, up to 2 MB"
-                            onChange={(urls) => setMedia((m) => ({ ...m, logo: urls }))}
-                            onBusyChange={(busy) => setUploading((u) => ({ ...u, logo: busy }))}
-                          />
-                          <MediaUpload
-                            kind="screenshot"
-                            max={6}
-                            limits={uploadConfig.limits.screenshot}
-                            label="Screenshots"
-                            hint="Up to 6, 5 MB each. The first one is your cover."
-                            onChange={(urls) => setMedia((m) => ({ ...m, screenshot: urls }))}
-                            onBusyChange={(busy) => setUploading((u) => ({ ...u, screenshot: busy }))}
-                          />
-                        </div>
-                      )}
-
-                          {!uploadConfig?.enabled && (
-                            <Field label="Screenshots" htmlFor="images" hint="Image URLs, one per line">
-                              <textarea id="images" value={form.images} onChange={(e) => set("images", e.target.value)} rows={3} placeholder="https://yourapp.com/screenshot.png" className={textareaClass} />
-                            </Field>
-                          )}
-                        </FormSection>
-
-                        <FormSection n="03" title="Your first comment">
-                          <Field label="Say hi as the maker" htmlFor="maker_comment" required hint={`${form.maker_comment.length}/2000`}>
-                            <p className="text-xs leading-5 text-muted-foreground">
-                              Posted on your launch page under your name, so visitors know you&apos;re around. Say why you built it and what
-                              feedback you want. We drafted a start: replace the ... parts.
-                            </p>
-                            <textarea
-                              id="maker_comment"
-                              value={form.maker_comment}
-                              onChange={(e) => set("maker_comment", e.target.value)}
-                              maxLength={2000}
-                              rows={6}
-                              className={textareaClass}
-                            />
-                          </Field>
-                          <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
-                            <input
-                              type="checkbox"
-                              checked={form.share_to_feed}
-                              onChange={(e) => set("share_to_feed", e.target.checked)}
-                              className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                            />
-                            <span>
-                              <span className="text-foreground">Also post it to the community feed</span>
-                              <span className="block text-xs leading-5 text-muted-foreground">
-                                When your launch goes live, this comment is shared on the feed with a link to your launch page. More people see it.
-                              </span>
-                            </span>
-                          </label>
-                        </FormSection>
-
-                        <FormSection n="04" title="How did you use Claude to build it?">
-                          <Field label="Optional" htmlFor="built_with_claude" hint={`${form.built_with_claude.length}/2000`}>
-                            <p className="text-xs leading-5 text-muted-foreground">
-                              Claude Code, the API, Skills, MCP servers, prompts that worked. Builders love this part.
-                            </p>
-                            <textarea
-                              id="built_with_claude"
-                              value={form.built_with_claude}
-                              onChange={(e) => set("built_with_claude", e.target.value)}
-                              maxLength={2000}
-                              rows={4}
-                              placeholder="e.g. Built the backend with Claude Code, used the Claude API for summaries, and an MCP server to read our docs."
-                              className={textareaClass}
-                            />
-                          </Field>
-                        </FormSection>
-                      </div>
-
-                      <div className="mt-12 space-y-3">
-                        <button
-                          type="submit"
-                          disabled={submit.isPending || anyUploading}
-                          className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-primary text-[15px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
-                        >
-                          {submit.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                          {submit.isPending ? "Saving..." : anyUploading ? "Uploading..." : "Save draft and continue"}
-                        </button>
-                        <p className="text-center text-xs text-muted-foreground">Your draft stays private until you publish.</p>
+                        <aside className="min-w-0 space-y-4">
+                          {!previewing && <LivePreview form={form} media={media} />}
+                          <LaunchPricing />
+                        </aside>
                       </div>
                     </form>
                   )}
                 </div>
 
-                {!focused && shownStep !== 1 && <aside className="space-y-4 lg:sticky lg:top-24">
-                  {step === 0 && stage === "form" && <LivePreview form={form} media={media} />}
-                  <MyLaunches apps={apps} onContinue={continueApp} />
+                {shownApp && !pendingDraft && <aside className="space-y-4 lg:sticky lg:top-24">
+                  <MyLaunches apps={apps} activeId={shownApp.id} onContinue={continueApp} />
                 </aside>}
               </div>
             </>
           )}
-          {/* Crawlable guide: shown before sign-in and on the start screen, not while filling the form. */}
-          {guide && !openingSaved && (isLoading || !isAuthenticated || (shownStep === 0 && stage === "url")) && guide}
         </div>
       </main>
-      <Footer />
-    </div>
   );
 }

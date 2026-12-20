@@ -1,15 +1,18 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { Check, Loader2, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
 import { api, ApiError } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth, type ProfileUpdate } from "@/lib/auth";
 import { countryOptions, PROFESSIONS } from "@/lib/profile-options";
 import type { User } from "@/types";
 import { PanelHeader } from "./Panels";
+import { ProfileVisibilityControl } from "./ProfileVisibilityControl";
 
 // Same filled fields as the launch submit and edit forms.
 const inputClass =
@@ -53,7 +56,10 @@ function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: st
 }
 
 export function SettingsPanel({ user }: { user: User }) {
-  const { updateProfile } = useAuth();
+  const { updateProfile, viewOnly } = useAuth();
+  const queries = useQueryClient();
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState(user.name ?? "");
   const [form, setForm] = useState(() => initialForm(user));
   const [availability, setAvailability] = useState<Availability>("idle");
   const [saving, setSaving] = useState(false);
@@ -61,7 +67,10 @@ export function SettingsPanel({ user }: { user: User }) {
   const countries = useMemo(() => countryOptions(), []);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const dirty = JSON.stringify(form) !== JSON.stringify(initialForm(user));
+  const detailsChanged = JSON.stringify(form) !== JSON.stringify(initialForm(user));
+  const nameChanged = displayName !== (user.name ?? "");
+  const emptyName = nameChanged && !displayName.trim();
+  const dirty = nameChanged || detailsChanged;
 
   const checkUsername = useCallback(
     (value: string) => {
@@ -87,17 +96,18 @@ export function SettingsPanel({ user }: { user: User }) {
     [user.username],
   );
 
-  const blocked = ["taken", "invalid", "checking"].includes(availability);
+  const blocked = viewOnly || emptyName || ["taken", "invalid", "checking"].includes(availability);
 
   const save = async () => {
-    if (blocked) return;
-    if (form.profession === "Other" && form.profession_detail.trim().length < 2) {
+    if (blocked || saving || !dirty) return;
+    if (detailsChanged && form.profession === "Other" && form.profession_detail.trim().length < 2) {
       toast.error("Add your role");
       return;
     }
     setSaving(true);
     try {
-      await updateProfile({
+      // A name-only edit should never resubmit the handle or legacy profile links.
+      const updates: ProfileUpdate = detailsChanged ? {
         username: form.username,
         bio: form.bio.trim(),
         profession: form.profession || undefined,
@@ -109,7 +119,14 @@ export function SettingsPanel({ user }: { user: User }) {
         linkedin: withHttps(form.linkedin) ?? "",
         email_notifications: form.email_notifications,
         weekly_digest: form.weekly_digest,
-      });
+      } : {};
+      if (nameChanged) updates.name = displayName.trim();
+      await updateProfile(updates);
+      if (nameChanged) {
+        setDisplayName(displayName.trim());
+        void queries.invalidateQueries({ queryKey: ["members"] });
+        router.refresh();
+      }
       setAvailability("idle");
       toast.success("Profile saved");
     } catch (error) {
@@ -125,7 +142,25 @@ export function SettingsPanel({ user }: { user: User }) {
   return (
     <section className="max-w-[680px]">
       <PanelHeader title="Profile" description="What builders see on your public page, and which emails you get." />
-      <div className="space-y-6">
+      <ProfileVisibilityControl user={user} />
+      <fieldset className="min-w-0 space-y-6" disabled={saving || viewOnly}>
+        <Field label="Display name" htmlFor="display-name">
+          <input
+            id="display-name"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            placeholder={user.username}
+            autoComplete="nickname"
+            maxLength={80}
+            aria-invalid={emptyName}
+            aria-describedby="display-name-help"
+            className={inputClass}
+          />
+          <p id="display-name-help" className={`mt-1.5 text-xs ${emptyName ? "text-destructive" : "text-muted-foreground"}`}>
+            {emptyName ? "Enter a display name or use your username." : "Changing your display name keeps your profile URL the same."}
+          </p>
+        </Field>
+
         <Field label="Username" htmlFor="username" hint="claudeai.directory/u/username">
           <div className="relative">
             <input
@@ -221,7 +256,7 @@ export function SettingsPanel({ user }: { user: User }) {
             <Switch checked={form.weekly_digest} onCheckedChange={(value) => set("weekly_digest", value)} />
           </label>
         </Field>
-      </div>
+      </fieldset>
 
       {/* Same save bar as the edit launch page. */}
       <div className="sticky bottom-0 z-10 -mx-4 mt-10 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:mx-0 md:px-0" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }}>
@@ -230,6 +265,7 @@ export function SettingsPanel({ user }: { user: User }) {
             <button
               type="button"
               onClick={() => {
+                setDisplayName(user.name ?? "");
                 setForm(initialForm(user));
                 setAvailability("idle");
               }}

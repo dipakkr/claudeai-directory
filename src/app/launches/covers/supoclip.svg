@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="500" viewBox="0 0 1000 500">
+  <defs>
+    <linearGradient id="mint" x1="0" y1="0" x2=".88" y2="1"><stop stop-color="#ecffc9"/><stop offset="1" stop-color="#a6edbc"/></linearGradient>
+    <linearGradient id="sky" x1=".24" y1="0" x2=".51" y2="1">
+      <stop stop-color="#433775"/><stop offset=".33" stop-color="#df647d"/><stop offset=".64" stop-color="#fdb659"/><stop offset="1" stop-color="#c85661"/>
+    </linearGradient>
+    <pattern id="dots" width="31" height="31" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="2" fill="#095547"/></pattern>
+    <clipPath id="frame"><rect width="248" height="362" rx="18"/></clipPath>
+    <g id="scene" clip-path="url(#frame)">
+      <rect width="248" height="362" fill="url(#sky)"/>
+      <circle cx="160" cy="180" r="68" fill="#fff2a2"/>
+      <path d="M-23 110L32 141 63 134 122 184 153 175 225 210 260 208V364H-23Z" fill="#e27261"/>
+      <path d="M-10 210L105 228 174 204 207 173 249 161V362H-10Z" fill="#ad465c"/>
+      <path d="M-20 173L25 184 88 219 119 224 169 259 258 273V362H-20Z" fill="#773c61"/>
+      <path d="M0 300L150 251 197 207 239 205 251 188V362H0Z" fill="#402d53"/>
+      <path d="M0 254L97 278 127 294 195 300 254 341V362H0Z" fill="#271e3e"/>
+      <path d="M-5 341L91 315 160 333 220 299 250 292V365H-5Z" fill="#1d1732"/>
+      <path d="M0 116H65l-46-5H0zm110-27h80l-55-5zm80 36h67l-36-7z" fill="#ffc6a2" opacity=".72"/>
+    </g>
+  </defs>
+  <rect width="1000" height="500" fill="url(#mint)"/>
+  <rect x="486" width="514" height="500" fill="url(#dots)" opacity=".2"/>
+  <g transform="translate(610 95) rotate(-16)">
+    <rect x="-6" y="-6" width="260" height="374" rx="23" fill="#112e29"/>
+    <use xlink:href="#scene" opacity=".6"/>
+  </g>
+  <g transform="translate(685 59) rotate(10)">
+    <rect x="8" y="16" width="262" height="375" rx="26" fill="#132c27" opacity=".23"/>
+    <rect x="-7" y="-7" width="262" height="376" rx="25" fill="#112e29"/>
+    <use xlink:href="#scene"/>
+    <circle cx="124" cy="181" r="41" fill="#fff"/>
+    <path d="M115 162L144 181 115 200Z" fill="#16302d"/>
+    <path d="M20 335h208" stroke="#ffffff66" stroke-width="4"/>
+    <path d="M20 335h131" stroke="#fff" stroke-width="4"/>
+    <circle cx="151" cy="335" r="6" fill="#fff"/>
+  </g>
+  <g fill="#0c372e" font-family="Arial, sans-serif">
+    <path d="M58 46L97 70 58 94ZM99 46H109V94H99Z"/>
+    <text x="124" y="82" font-size="36" letter-spacing="-1.7" font-weight="700">SupoClip</text>
+    <text x="54" y="239" font-size="88" font-weight="700" letter-spacing="-5">Long videos.<tspan x="54" dy="88">Short clips.</tspan></text>
+    <text x="60" y="430" font-size="26" letter-spacing=".4">Open-source AI video editor</text>
+  </g>
+</svg>

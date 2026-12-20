@@ -7,6 +7,7 @@ import { ArrowUp, Download, Search, Star, Wrench } from "lucide-react";
 import FavoriteButton, { favoriteTargetType } from "@/components/shared/FavoriteButton";
 import { track } from "@/lib/analytics";
 import { DIRECTORY_TYPES, type DirectoryItem, type DirectoryType, type SortKey } from "@/lib/directory";
+import indexStyles from "./directory-index.module.css";
 
 type TypeFilter = "all" | DirectoryType;
 
@@ -309,22 +310,27 @@ function Chip({
 }
 
 /** One ranked row: the same list look everywhere (homepage feed, category and "Show all" lists). */
-export function DirectoryRow({ item, rank, showType }: { item: DirectoryItem; rank: number; showType: boolean }) {
+export function DirectoryRow({ item, rank, showType, compact = false }: { item: DirectoryItem; rank: number; showType: boolean; compact?: boolean }) {
   const chip = DIRECTORY_TYPES.find((t) => t.type === item.type)?.chip;
   const MetricIcon = item.metric?.icon ? metricIcons[item.metric.icon] : null;
+  const showCategory = compact && item.type === "mcp";
+  const showMaker = item.type === "mcp" && item.author && item.author.toLowerCase() !== item.name.toLowerCase();
   const targetId = item.key.split(":").slice(1).join(":") || item.key;
 
   return (
-    <li className="-mx-3 grid grid-cols-[2rem_2.25rem_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-[8px] border-b border-border/70 px-3 py-3.5 transition-colors hover:bg-foreground/[0.05] sm:grid-cols-[3rem_2.25rem_minmax(0,1fr)_auto_auto]">
+    <li className={`-mx-3 grid grid-cols-[2rem_2.25rem_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-[8px] border-b border-border/70 px-3 py-3.5 transition-colors hover:bg-foreground/[0.05] sm:grid-cols-[3rem_2.25rem_minmax(0,1fr)_auto_auto] ${compact ? indexStyles.directoryRow : ""} ${showCategory ? indexStyles.mcpRow : ""}`}>
       <span className={`font-mono text-[13px] ${rank <= 3 ? "text-primary" : "text-muted-foreground"}`}>{rank}</span>
       <Link
         href={item.href}
-        className="group contents"
+        className={item.type === "mcp" ? "group col-[2/-2] grid min-w-0 grid-cols-subgrid items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2" : "group contents"}
       >
         <ItemIcon item={item} />
         <span className="min-w-0">
-          <span className="flex items-center gap-2">
-            <span className="truncate text-[15px] text-foreground transition-colors group-hover:text-primary">{item.name}</span>
+          <span className={`flex items-center gap-2 ${showMaker ? "max-sm:flex-col max-sm:items-stretch max-sm:gap-0" : ""}`}>
+            <span className={`truncate text-[15px] text-foreground transition-colors group-hover:text-primary ${compact ? indexStyles.rowTitle : ""}`}>{item.name}</span>
+            {showMaker && (
+              <span className="truncate text-xs text-muted-foreground sm:max-w-[45%]">by {item.author}</span>
+            )}
             {item.via && (
               <span className="hidden shrink-0 truncate text-[12px] text-muted-foreground sm:inline">in {item.via}</span>
             )}
@@ -334,8 +340,9 @@ export function DirectoryRow({ item, rank, showType }: { item: DirectoryItem; ra
               </span>
             )}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{item.description}</span>
+          <span className={`mt-0.5 block truncate text-[13px] text-muted-foreground ${compact ? indexStyles.rowSubtitle : ""}`}>{item.description}</span>
         </span>
+        {showCategory && <span className={indexStyles.rowCategory}>{categoryLabel(item.category)}</span>}
         <span
           className="flex items-center gap-1.5 pl-2 font-mono text-[13px] text-muted-foreground"
           title={item.metric ? `${item.metric.value} ${item.metric.label}` : undefined}
@@ -369,6 +376,7 @@ function ItemIcon({ item }: { item: DirectoryItem }) {
           loading="lazy"
           className="h-5 w-5 object-contain"
           onError={() => setFailedSrc(item.iconUrl)}
+          ref={image => { if (image?.complete && !image.naturalWidth) setFailedSrc(item.iconUrl); }}
         />
       ) : (
         item.name[0]?.toUpperCase()

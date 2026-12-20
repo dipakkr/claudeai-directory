@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Link2 } from "lucide-react";
-import { LAUNCH_TERMS } from "@/lib/launch-options";
+import { LAUNCH_LINK_PRICE } from "@/lib/launch-options";
 
 export function DofollowBanner({ cta = true }: { cta?: boolean }) {
   return (
@@ -9,15 +9,15 @@ export function DofollowBanner({ cta = true }: { cta?: boolean }) {
         <Link2 className="h-5 w-5" aria-hidden="true" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-medium text-foreground">Launch pricing</p>
+        <p className="text-[15px] font-medium text-foreground">The top three launches earn a free dofollow link</p>
         <p className="mt-0.5 text-[13px] leading-relaxed text-[var(--cad-desc)]">
-          {LAUNCH_TERMS} For a free launch, add our badge to get a dofollow link.
+          Voting closes every Wednesday at 00:00 UTC. Once results are final, other launches can upgrade their website link for a one-time ${LAUNCH_LINK_PRICE}.
         </p>
       </div>
       {cta && (
         <Link
           href="/launches/submit"
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-[13.5px] font-medium text-white transition-opacity hover:opacity-90"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg cad-primary-action px-4 text-[13.5px] font-medium"
         >
           Launch your app
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

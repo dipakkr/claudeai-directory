@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 104" fill="none" shape-rendering="crispEdges">
+  <defs>
+    <radialGradient id="dusk" cx=".84" cy=".84" r=".72">
+      <stop stop-color="#ffbb69"/>
+      <stop offset=".24" stop-color="#ed7955"/>
+      <stop offset=".46" stop-color="#8e4858"/>
+      <stop offset=".7" stop-color="#3f2c44"/>
+      <stop offset="1" stop-color="#1c1a24"/>
+    </radialGradient>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#ffbc7b" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#ffc876" stop-opacity=".6"/>
+    </linearGradient>
+    <path id="star" d="M0-2h1v2h2v1H1v2H0V1h-2V0h2Z"/>
+    <path id="cloud" d="M0 0h5v-3h3v-3h9v2h4v3h3v-2h4v-1h6v2h3v2h8v2H0z"/>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h176v104H0z"/>
+  <g fill="#ffd8a0">
+    <use href="#star" x="118" y="20"/>
+    <use href="#star" x="158" y="45"/>
+    <use href="#star" x="91" y="42" opacity=".7"/>
+    <path d="M133 7h1v1h-1zm27 5h1v1h-1zm-54 17h1v1h-1zm45 4h1v1h-1zm-34 20h1v1h-1zm52-25h1v1h-1zm-72-17h1v1h-1zm-26 5h1v1h-1zm-5 35h1v1h-1zm33 13h1v1h-1z"/>
+    <path opacity=".5" d="M128 29h1v1h-1zm37-10h1v1h-1zm-52-12h1v1h-1zm-4 34h1v1h-1zm-34-9h1v1h-1zm71-21h1v1h-1zm-45 14h1v1h-1zm-3 24h1v1h-1zm-14-31h1v1h-1zm69 41h1v1h-1zm15-22h1v1h-1zm-44-23h1v1h-1zm-18 39h1v1h-1z"/>
+  </g>
+  <g fill="url(#haze)">
+    <use href="#cloud" x="149" y="57"/>
+    <use href="#cloud" x="84" y="67"/>
+    <use href="#cloud" x="127" y="76"/>
+    <path d="M147 61h14v1h-14zM91 72h31v1H91zM134 79h24v1h-24zM165 66h11v1h-11z"/>
+  </g>
+  <path fill="#ac5054" d="M52 91h25v-4h15v-2h9v-3h7v-3h5v-2h6v-2h6v3h5v2h6v3h8v-2h6v-3h7v-2h3v-3h4v-3h5v-2h7v36H52Z"/>
+  <path fill="#713b50" d="M59 92h32v-4h17v-3h11v1h7v3h14v-1h6v-2h5v-4h6v-2h5v-3h6v-3h5v-1h3v31H59Z"/>
+  <!-- The exhaust widens into a bank of illuminated clouds at the horizon. -->
+  <path fill="#ff8c4e" d="M131 47h6v8h-2v5h-2v5h-2v6h-2v5h-2v5h-1v7h-2v4h-20v-6h3v-5h3v-6h4v-5h3v-4h3v-4h3v-4h3v-5h3v-3h2z"/>
+  <path fill="#ffd282" d="M131 49h5v5h-2v5h-2v5h-2v5h-3v6h-2v4h-2v6h-2v4h-14v-4h3v-4h3v-6h3v-5h3v-4h3v-5h3v-4h3v-4h3z"/>
+  <path fill="#fff4b8" d="M132 49h3v4h-2v5h-2v4h-2v5h-3v4h-2v6h-3v3h-2v6h-6v-5h2v-4h2v-4h3v-4h2v-4h2v-3h2v-4h2v-4h2v-2h2z"/>
+  <g fill="#ffd984">
+    <path d="M118 59h2v2h-2zM127 51h1v2h-1zM139 55h1v2h-1zM110 69h1v1h-1zm24-2h1v2h-1zm-24 8h1v2h-1zm27-15h1v1h-1z"/>
+    <use href="#cloud" x="97" y="85"/>
+    <use href="#cloud" x="111" y="88"/>
+  </g>
+  <path fill="#ed8253" d="M78 91h10v-4h6v-3h8v-2h8v2h5v2h6v-3h8v2h5v3h4v-1h7v-2h7v2h8v17H78Z"/>
+  <path fill="#492c43" d="M80 98h15v-3h8v-4h4v-2h7v2h6v3h6v-2h6v-2h7v2h8v-2h6v-4h8v-3h5v-3h7v-2h3v26H80Z"/>
+  <path fill="#211e31" d="M0 94h91v3h9v3h9v2h12v-2h5v-2h7v-2h6v-1h9v-3h9v-2h6v-2h3v-2h5v-1h5v19H0Z"/>
+  <!-- A small launch vehicle, lit from the left. -->
+  <g transform="translate(141 34) rotate(28)">
+    <path fill="#261e33" d="M-2-19h4v2h2v3h2v4h1v4h1v9h2v2h2v3h1v8H9v-3H6v-1H5v4h-10v-4h-1v1h-3v3h-4V8h1V5h2V3h2v-9h1v-4h1v-4h2v-3h2z"/>
+    <path fill="#de482d" d="M-7 3v8h-3v2h-2V8h1V6h2V4h1V3zM7 3v8h3v2h2V8h-1V6H9V4H8V3z"/>
+    <path fill="#ff9750" d="M-8 5v3h-2v2h-2V8h1V6h2V5zM8 5v2h1V5z"/>
+    <path fill="#aaa0b8" d="M-4 13h8v2h-8zM-5-10H5v2h1v3h1V7H6v3H5v2H-5v-2h-1V7h-1V-5h1v-3h1Z"/>
+    <path fill="#fff0d4" d="M-5-9h8v4h2v11H3v4H-5V8h-1V6h-1V-5h1v-3h1Z"/>
+    <path fill="#fff" d="M-5-8h4v2h-2v2h-1V2h1v4h-2V4h-1V-5h1Z"/>
+    <path fill="#fb633c" d="M-5-9v-4h2v-3h2v-2h2v2h2v3h2v4zM-6 7H6v3H-6z"/>
+    <path fill="#ffb86e" d="M-5-9v-3h2v-2h2v3h-2v2zM-6 7h3v2h-3z"/>
+    <path fill="#ac3740" d="M3-13h2v4H3zM3 7h3v3H3z"/>
+    <path fill="#38263c" d="M-2-6h4v1h2v2h1v4H4v2H2v1h-4V3h-2V1h-1v-4h1v-2h2z"/>
+    <path fill="#4d6b93" d="M-2-4h4v1h1v4H2v1h-4V1h-1v-4h1z"/>
+    <path fill="#94def1" d="M-2-4h4v1H0v2h-2v2h-1v-4h1z"/>
+    <path fill="white" d="M-2-3h2v2h-2z"/>
+  </g>
+</svg>

@@ -19,7 +19,7 @@ export default function SkillsClient({
   const items = [...initialData.map(skillToItem), ...pluginSkills];
   return (
     <ListingPage
-      title="Claude Skills Marketplace"
+      title="Community skills"
       description="Community-built Skills for coding, research, testing, productivity and more. Explore what is trending and install what you need."
       showCount={false}
       items={items}
@@ -31,7 +31,7 @@ export default function SkillsClient({
         <CollectionPageSchema
           name="Claude Skills"
           description="Browse and install Claude skills shared by the community."
-          url="https://www.claudeai.directory/skills"
+          url="https://www.claudeai.directory/skills/community"
         />
       }
     >

@@ -24,7 +24,7 @@ const ShowcaseSection = ({
           </div>
           <Link
             href="/launches/submit"
-            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg cad-primary-action px-5 text-sm font-medium transition-opacity"
           >
             Submit your app
           </Link>

@@ -65,7 +65,7 @@ export default function AgentDetail({
         <DetailSection title="Definition">
           <div className="rounded-[11px] border border-border p-5 sm:p-6">
             <article className="guide-prose guide-prose-compact">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: "h2" }} urlTransform={repoUrlTransform(resolution.sourceUrl || agent.github_url)}>{agent.content}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ h1: "h2", a: ({ href, children }) => <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">{children}</a> }} urlTransform={repoUrlTransform(resolution.sourceUrl || agent.github_url)}>{agent.content}</ReactMarkdown>
             </article>
           </div>
         </DetailSection>

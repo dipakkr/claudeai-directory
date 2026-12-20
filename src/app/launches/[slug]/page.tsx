@@ -1,22 +1,27 @@
 import type { Metadata } from "next";
-import { externalMakerProfile, hasDofollow, reviewedStoryUrl } from "@/lib/launch-options";
+import { canUpgradeLaunchLink, externalMakerProfile, hasDofollow, reviewedStoryUrl } from "@/lib/launch-options";
+import { weeklyAwardRank } from "@/lib/weekly-badge";
+import { isLaunchWeek, launchSchedule, formatLaunchWeek } from "@/lib/launch-weeks";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { launchTheme } from "@/lib/launch-theme";
-import UserMarkdown from "@/components/shared/UserMarkdown";
+import { launchScreenshots } from "@/lib/launch-gallery";
+import { LaunchClaudeSection } from "@/components/launches/LaunchClaudeSection";
 import type { Pulse } from "@/components/home/HomePulse";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
   ArrowLeft,
   BadgeCheck,
+  Trophy,
   ExternalLink,
   Github,
   Linkedin,
 } from "lucide-react";
 
-import LaunchSidebar from "@/components/launches/LaunchSidebar";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import LaunchSidebar from "@/components/launches/LaunchSidebar";
 import FavoriteButton from "@/components/shared/FavoriteButton";
 import LaunchDiscussion from "@/components/launches/LaunchDiscussion";
 import { faviconFor } from "@/lib/directory";
@@ -25,7 +30,7 @@ import type { ShowcaseProject } from "@/types";
 import {
   OverviewSection,
   GalleryCarousel,
-  DemoVideoSection,
+  launchDemoSlides,
   SimilarProductsCarousel,
   FaviconBox,
   LaunchSection,
@@ -39,6 +44,7 @@ import { ViewTracker } from "@/components/tracking/ViewTracker";
 import { MakerPhoto } from "@/components/launches/MakerPhoto";
 import { FeaturedTag } from "@/components/launches/LaunchListRow";
 import { OwnerNofollowNotice } from "@/components/launches/OwnerNofollowNotice";
+import styles from "./directory-detail.module.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 
@@ -55,7 +61,7 @@ function formatDate(value?: string) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 }
 
 function splitUseCases(useCases?: string[]) {
@@ -123,7 +129,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await fetchApi<ShowcaseProject>(`/showcase/${slug}`);
+  const project = await fetchApi<ShowcaseProject>(`/showcase/${slug}`, { revalidate: 30 });
 
   if (!project) return { title: "App Not Found" };
 
@@ -173,7 +179,7 @@ export default async function LaunchDetailPage({
 }) {
   const { slug } = await params;
   const [project, allProjects, pulse] = await Promise.all([
-    fetchApi<ShowcaseProject>(`/showcase/${slug}`),
+    fetchApi<ShowcaseProject>(`/showcase/${slug}`, { revalidate: 30 }),
     fetchApi<ShowcaseProject[]>(`/showcase?limit=100`),
     // Today's upvotes for the related rows (same cached data as the homepage).
     fetchApi<Pick<Pulse, "upvotes_today">>("/stats/pulse", { revalidate: 60 }),
@@ -197,7 +203,7 @@ export default async function LaunchDetailPage({
   const useCases = splitUseCases(project.use_cases);
   const publisherHost = hostFromUrl(appUrl);
   const builderName = project.author_name || project.author_username || "Claude AI community member";
-  const authorHref = project.author_id && project.author_username ? `/u/${project.author_username}` : null;
+  const authorHref = project.author_id && project.author_username ? `/u/${encodeURIComponent(project.author_username)}` : null;
   const makerProfile = externalMakerProfile(project);
   const socials = project.creator_socials ?? {};
   const upvotes = project.upvotes ?? 0;
@@ -205,7 +211,15 @@ export default async function LaunchDetailPage({
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean);
-  const galleryImages = (project.gallery_images?.length ? project.gallery_images : project.images ?? []).filter(Boolean);
+  const gallery = {
+    title: project.title,
+    images: launchScreenshots(project.gallery_images, project.logo_url),
+    fallbackImages: launchScreenshots(project.images, project.logo_url),
+  };
+  const demos = launchDemoSlides(project);
+  const award = weeklyAwardRank(project);
+  const weekClosed = project.launch_week && isLaunchWeek(project.launch_week) && project.launch_week < launchSchedule().current_week;
+  const hasGallery = gallery.images.length > 0 || gallery.fallbackImages.length > 0;
   const platforms = project.platforms ?? [];
   const techStack = (project.tech_stack ?? []).filter((tech) => !platforms.includes(tech));
   const collections = project.collections ?? [];
@@ -220,18 +234,8 @@ export default async function LaunchDetailPage({
   const secondaryButton =
     "inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-foreground transition-colors hover:border-[var(--cad-line-hover)]";
 
-  // The launch's colour (same as its share card), as a soft band behind the header.
-  const theme = launchTheme(project.id);
-
-  return (
-    <div className="relative min-h-screen bg-background">
-      <Header />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-0 hidden h-[420px] opacity-70 dark:block"
-        style={{ background: `linear-gradient(180deg, ${theme.bottom} 0%, ${theme.top}99 45%, transparent 100%)` }}
-      />
-      <main className="relative mx-auto grid w-full max-w-[1180px] gap-10 px-4 pb-20 pt-8 md:px-8 md:pt-10 lg:grid-cols-[minmax(0,1fr)_272px] lg:gap-12">
+  const detail = (
+      <main className={directoryLayoutEnabled ? styles.detail : "relative mx-auto grid w-full max-w-[1180px] gap-10 px-4 pb-20 pt-8 md:px-8 md:pt-10 lg:grid-cols-[minmax(0,1fr)_272px] lg:gap-12"}>
         <div className="min-w-0">
         <Link
           href="/launches"
@@ -242,92 +246,99 @@ export default async function LaunchDetailPage({
           App launches
         </Link>
 
-        <article className="mt-6">
-          {/* Header: logo, name, pitch, then one row of actions. No boxes. */}
-          <header>
-            <div className="flex items-start gap-4 md:gap-5">
-              <FaviconBox
-                src={logo}
-                name={project.title}
-                className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-white/10 bg-black/20 text-xl font-semibold text-muted-foreground md:h-[72px] md:w-[72px]"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <h1 className="text-balance text-[26px] font-semibold leading-tight text-foreground md:text-[32px]">{project.title}</h1>
-                  {(project.badge_verified || project.admin_verified) && <BadgeCheck className="h-5 w-5 shrink-0 fill-amber-400 text-background" aria-label={project.admin_verified ? "Listing verified" : "Badge verified"} />}
-                  {project.featured && <FeaturedTag />}
+        <article className={`mt-6 ${styles.article}`}>
+          <header className={styles.hero}>
+            <div className={styles.pitch}>
+              <div className="flex items-start gap-4 md:gap-5">
+                <FaviconBox
+                  src={logo}
+                  name={project.title}
+                  className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-white/10 bg-black/20 text-xl font-semibold text-muted-foreground md:h-[72px] md:w-[72px]"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <h1 className="text-balance font-sans text-[26px] font-semibold leading-tight text-foreground md:text-[32px]">{project.title}</h1>
+                    {(project.badge_verified || project.admin_verified) && <BadgeCheck className="h-5 w-5 shrink-0 fill-amber-400 text-background" aria-label={project.admin_verified ? "Listing verified" : "Badge verified"} />}
+                    {project.featured && <FeaturedTag />}
+                    {award && project.launch_week && (
+                      <Link href={`/launches?week=${project.launch_week}`} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground hover:underline">
+                        <Trophy size={14} aria-hidden /> #{award} Launch of the Week · {formatLaunchWeek(project.launch_week)}
+                      </Link>
+                    )}
+                  </div>
+                  {project.tagline && <p className="mt-1.5 max-w-[640px] text-[15px] leading-7 text-muted-foreground md:text-base">{project.tagline}</p>}
                 </div>
-                {project.tagline && <p className="mt-1.5 max-w-[640px] text-[15px] leading-7 text-muted-foreground md:text-base">{project.tagline}</p>}
-                {makerProfile && (
+              </div>
+
+              <div className={`mt-5 flex flex-wrap items-center gap-2 ${styles.actions}`}>
+                {appUrl && (
                   <a
-                    href={makerProfile.href}
+                    href={appUrl}
                     target="_blank"
-                    rel={secondaryRel}
-                    className="mt-3 flex w-fit max-w-full items-center gap-2 text-sm text-muted-foreground hover:text-primary"
+                    rel={websiteRel}
+                    data-launch-click={project.id}
+                    {...trackAttrs("website_clicked", { slug: project.id })}
+                    className="inline-flex h-10 items-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium transition-colors"
                   >
-                    <MakerPhoto src={project.author_avatar} name={project.author_name} size="sm" />
-                    <span className="min-w-0 break-words">
-                      Made by <strong className="font-semibold text-foreground">{builderName}</strong>
-                      <span className="ml-1.5 inline-flex items-center gap-1 text-primary">
-                        {makerProfile.hostname.replace(/^www\./, "")}
-                        <ExternalLink className="h-3 w-3" aria-hidden />
-                      </span>
-                    </span>
+                    Visit website
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
+                <UpvoteBox slug={project.id} title={project.title} initialCount={upvotes} websiteUrl={appUrl} websiteRel={repeatedWebsiteRel} compact />
+                {project.github_url && (
+                  <a href={project.github_url} target="_blank" rel="nofollow ugc noopener noreferrer" className={secondaryButton}>
+                    <Github className="h-4 w-4" />
+                    Source
+                  </a>
+                )}
+                <FavoriteButton targetType="showcase" targetId={project.id} compact />
+                <OwnerEditButton slug={project.id} authorId={project.author_id} />
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              {appUrl && (
-                <a
-                  href={appUrl}
-                  target="_blank"
-                  rel={websiteRel}
-                  data-launch-click={project.id}
-                  {...trackAttrs("website_clicked", { slug: project.id })}
-                  className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
-                >
-                  Visit website
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              )}
-              <UpvoteBox slug={project.id} title={project.title} initialCount={upvotes} websiteUrl={appUrl} websiteRel={repeatedWebsiteRel} compact />
-              {project.github_url && (
-                <a href={project.github_url} target="_blank" rel="nofollow noopener noreferrer" className={secondaryButton}>
-                  <Github className="h-4 w-4" />
-                  Source
-                </a>
-              )}
-              <FavoriteButton targetType="showcase" targetId={project.id} />
-              <OwnerEditButton slug={project.id} authorId={project.author_id} />
-            </div>
+            {hasGallery && <GalleryCarousel key={project.id} {...gallery} className={styles.gallery} />}
 
-            {/* One quiet meta line */}
-            <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] text-muted-foreground">
-              {[project.category, ...(project.topics ?? []), (project.views ?? 0) > 0 ? `${(project.views ?? 0).toLocaleString()} ${project.views === 1 ? "view" : "views"}` : null, listedDate ? `launched ${listedDate}` : null]
-                .filter(Boolean)
-                .map((item, i) => (
-                  <span key={i} className="inline-flex items-center gap-2">
-                    {i > 0 && <span aria-hidden>·</span>}
-                    {item}
-                  </span>
-                ))}
-            </p>
-            <div className="mt-4">
-              <UpvoteSummary slug={project.id} initialCount={upvotes} />
+            <div className={styles.facts}>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] text-muted-foreground">
+                {[project.category, ...(project.topics ?? []), (project.views ?? 0) > 0 ? `${(project.views ?? 0).toLocaleString()} ${project.views === 1 ? "view" : "views"}` : null, listedDate ? `launched ${listedDate}` : null]
+                  .filter(Boolean)
+                  .map((item, i) => (
+                    <span key={i} className="inline-flex items-center gap-2">
+                      {i > 0 && <span aria-hidden>·</span>}
+                      {item}
+                    </span>
+                  ))}
+              </p>
+              {project.launch_week && (
+                <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+                  <Link href={`/launches?week=${encodeURIComponent(project.launch_week)}`} className="inline-flex items-center gap-1 font-medium text-foreground hover:underline">
+                    {formatLaunchWeek(project.launch_week)} leaderboard <ExternalLink size={13} aria-hidden />
+                  </Link>
+                  <span aria-hidden>·</span>
+                  {weekClosed && project.weekly_rank && (award || (project.weekly_rank > 3 && project.weekly_winner === false)) ? (
+                    <span>Finished #{project.weekly_rank} {project.weekly_upvotes != null && `with ${project.weekly_upvotes} ${project.weekly_upvotes === 1 ? "upvote" : "upvotes"}`}</span>
+                  ) : (
+                    <span>{weekClosed ? "Awaiting final standings" : "Weekly voting closes Wednesday at 00:00 UTC"}</span>
+                  )}
+                </div>
+              )}
+              <div className="mt-4">
+                <UpvoteSummary slug={project.id} initialCount={upvotes} />
+              </div>
+              {!hasDofollow(project) && <OwnerNofollowNotice canUpgrade={canUpgradeLaunchLink(project)} slug={project.id} title={project.title} authorId={project.author_id} />}
             </div>
-            {!hasDofollow(project) && <OwnerNofollowNotice slug={project.id} title={project.title} authorId={project.author_id} />}
           </header>
 
           <ViewTracker type="launch" id={project.id} />
 
           {/* Section tabs, sticky under the site header */}
-          <nav aria-label="Launch sections" className="sticky top-16 z-20 -mx-4 mt-8 border-b border-border bg-background/95 px-4 backdrop-blur md:-mx-8 md:px-8">
-            <div className="flex gap-6 overflow-x-auto text-sm">
+          <nav aria-label="Launch sections" className={`sticky top-16 z-20 -mx-4 mt-8 border-b border-border bg-background/95 px-4 backdrop-blur md:-mx-8 md:px-8 ${directoryLayoutEnabled ? styles.sectionNav : ""}`}>
+            <div className="flex gap-3 overflow-x-auto text-xs sm:gap-6 sm:text-sm">
               {[
                 ["#discussion", "Comments"],
-                ["#about", "About"],
+                ...(aboutBlocks.length ? [["#about", "About"]] : []),
+                ...(hasGallery || demos.length ? [["#gallery", "Gallery"]] : []),
+                ["#built-with-claude", "Claude"],
                 ["#maker", "Maker"],
                 ["#related", "Related"],
               ].map(([href, label]) => (
@@ -339,7 +350,6 @@ export default async function LaunchDetailPage({
           </nav>
 
           <div className="mt-8 space-y-12">
-            <section id="discussion" className="scroll-mt-32">
             <LaunchDiscussion
               slug={project.id}
               title={project.title}
@@ -358,8 +368,6 @@ export default async function LaunchDetailPage({
                 ) : undefined
               }
             />
-            </section>
-
             {aboutBlocks.length > 0 && (
               <LaunchSection id="about" title={`About ${project.title}`}>
                 <div className="space-y-4">
@@ -372,17 +380,9 @@ export default async function LaunchDetailPage({
               </LaunchSection>
             )}
 
-          {project.built_with_claude?.trim() && (
-            <LaunchSection id="built-with-claude" title="How it was built with Claude">
-              <div className="text-[15px] leading-7 text-foreground/85">
-                <UserMarkdown compact reviewedHref={storyHref}>{project.built_with_claude}</UserMarkdown>
-              </div>
-            </LaunchSection>
-          )}
+          {(hasGallery || demos.length > 0) && <GalleryCarousel key={project.id} title={project.title} images={launchScreenshots([...(project.gallery_images ?? []), ...(project.images ?? [])], project.logo_url)} demos={demos} section />}
 
-          <GalleryCarousel images={galleryImages} title={project.title} nofollowExternal={restricted} />
-
-          <DemoVideoSection project={project} />
+          <LaunchClaudeSection project={project} useCase={useCases[0]} reviewedHref={storyHref} />
 
           <OverviewSection project={project} useCases={useCases} />
 
@@ -411,17 +411,17 @@ export default async function LaunchDetailPage({
               {(socials.twitter || socials.github || socials.linkedin) && (
                 <div className="flex gap-2">
                   {socials.twitter && (
-                    <a href={socials.twitter} target="_blank" rel={secondaryRel} aria-label="X" className={`${secondaryButton} w-10 justify-center px-0`}>
+                    <a href={socials.twitter} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label="X" className={`${secondaryButton} w-10 justify-center px-0`}>
                       <XIcon className="h-3.5 w-3.5" />
                     </a>
                   )}
                   {socials.github && (
-                    <a href={socials.github} target="_blank" rel={secondaryRel} aria-label="GitHub" className={`${secondaryButton} w-10 justify-center px-0`}>
+                    <a href={socials.github} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label="GitHub" className={`${secondaryButton} w-10 justify-center px-0`}>
                       <Github className="h-4 w-4" />
                     </a>
                   )}
                   {socials.linkedin && (
-                    <a href={socials.linkedin} target="_blank" rel={secondaryRel} aria-label="LinkedIn" className={`${secondaryButton} w-10 justify-center px-0`}>
+                    <a href={socials.linkedin} target="_blank" rel="nofollow ugc noopener noreferrer" aria-label="LinkedIn" className={`${secondaryButton} w-10 justify-center px-0`}>
                       <Linkedin className="h-4 w-4" />
                     </a>
                   )}
@@ -499,9 +499,25 @@ export default async function LaunchDetailPage({
           </div>
         </article>
         </div>
-        <LaunchSidebar />
+        {!directoryLayoutEnabled && <LaunchSidebar />}
       </main>
-      <Footer nofollowExternal={restricted} />
+  );
+
+  if (directoryLayoutEnabled) return <DirectoryShell>{detail}</DirectoryShell>;
+
+  // The launch's colour (same as its share card), as a soft band behind the header.
+  const theme = launchTheme(project.id);
+
+  return (
+    <div className="relative min-h-screen bg-background">
+      <Header />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-0 hidden h-[420px] opacity-70 dark:block"
+        style={{ background: `linear-gradient(180deg, ${theme.bottom} 0%, ${theme.top}99 45%, transparent 100%)` }}
+      />
+      {detail}
+      <Footer />
     </div>
   );
 }

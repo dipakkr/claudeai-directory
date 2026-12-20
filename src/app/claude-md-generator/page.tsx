@@ -1,7 +1,8 @@
+import ResourceFrame from "@/components/directory/ResourceFrame";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import indexStyles from "@/components/directory/directory-index.module.css";
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import PageBreadcrumb from "@/components/layout/PageBreadcrumb";
 import { BreadcrumbSchema, SoftwareApplicationSchema } from "@/components/seo/JsonLd";
 import GeneratorClient, { GeneratorSkeleton } from "./GeneratorClient";
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
 
 export default function ClaudeMdGeneratorPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <ResourceFrame>
       <SoftwareApplicationSchema
         name="CLAUDE.md Generator"
         description={DESCRIPTION}
@@ -48,21 +49,20 @@ export default function ClaudeMdGeneratorPage() {
           { name: "CLAUDE.md Generator", url: `${SITE_URL}${PATH}` },
         ]}
       />
-      <Header />
       <main className="flex-1">
-        <section className="mx-auto max-w-[1180px] px-4 pb-10 pt-10 md:px-8 md:pt-14">
-          <PageBreadcrumb items={[{ label: "CLAUDE.md Generator" }]} />
-          <h1 className="text-[clamp(36px,5vw,56px)] font-normal leading-[1.05] text-foreground">
+        <section className={directoryLayoutEnabled ? indexStyles.toolIntro : "mx-auto max-w-[1180px] px-4 pb-10 pt-10 md:px-8 md:pt-14"}>
+          {!directoryLayoutEnabled && <PageBreadcrumb items={[{ label: "CLAUDE.md Generator" }]} />}
+          <h1 className={directoryLayoutEnabled ? indexStyles.title : "text-[clamp(36px,5vw,56px)] font-normal leading-[1.05] text-foreground"}>
             CLAUDE.md Generator
           </h1>
-          <p className="mt-4 max-w-[60ch] text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[17px]">
+          <p className={directoryLayoutEnabled ? indexStyles.description : "mt-4 max-w-[60ch] text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[17px]"}>
             Claude Code reads <code className="font-mono text-[0.92em] text-foreground">CLAUDE.md</code> at the
             start of every session. Pick your stack and how you want Claude to work, then save the file in your
             project root.
           </p>
         </section>
 
-        <section className="mx-auto max-w-[1180px] px-4 md:px-8">
+        <section className={directoryLayoutEnabled ? indexStyles.toolBody : "mx-auto max-w-[1180px] px-4 md:px-8"}>
           <Suspense fallback={<GeneratorSkeleton />}>
             <GeneratorClient />
           </Suspense>
@@ -90,7 +90,6 @@ export default function ClaudeMdGeneratorPage() {
           </div>
         </section>
       </main>
-      <Footer />
-    </div>
+    </ResourceFrame>
   );
 }

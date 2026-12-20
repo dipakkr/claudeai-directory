@@ -1,0 +1,289 @@
+.collection {
+  padding-inline: var(--builder-gutter);
+}
+.bar,
+.tabs,
+.tabs a,
+.filters,
+.tools {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  justify-content: space-between;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  border-bottom: var(--line);
+  padding-top: 5px;
+}
+.tabs {
+  gap: clamp(14px, 2.4cqw, 32px);
+  color: var(--builder-muted);
+  font-size: 14px;
+  font-weight: 520;
+}
+.tabs a {
+  gap: 7px;
+  padding-block: 18px;
+  position: relative;
+  white-space: nowrap;
+}
+.tabs a[aria-current],
+.tabs a:hover {
+  color: var(--builder-text);
+}
+.tabs a[aria-current]:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--builder-text);
+}
+.tabs small {
+  font: 12px var(--builder-mono);
+  color: var(--builder-muted);
+}
+.tools {
+  gap: 10px;
+}
+.tools input {
+  width: clamp(146px, 17cqw, 244px);
+}
+.filters {
+  gap: 6px;
+  padding-block: 12px 14px;
+  flex-wrap: wrap;
+}
+.filters button {
+  position: relative;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 520;
+  color: var(--builder-muted);
+  white-space: nowrap;
+  padding: 2px 7px;
+  border: var(--line);
+  border-radius: 999px;
+}
+/* Extend the tap area into the gaps without enlarging the tags. */
+.filters button::before {
+  content: "";
+  position: absolute;
+  inset: -4px -1px;
+}
+.filters button:hover {
+  background: var(--builder-hover);
+  color: var(--builder-text);
+}
+.filters button[aria-pressed="true"] {
+  color: var(--builder-accent);
+  border-color: color-mix(in srgb, currentColor 42%, transparent);
+  background: var(--builder-selected);
+}
+.collection h2 {
+  margin: 26px 0 14px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px clamp(14px, 1.6cqw, 24px);
+}
+.grid:empty {
+  display: none;
+}
+.grid li {
+  position: relative;
+  min-width: 0;
+}
+.grid a {
+  display: block;
+  border-radius: var(--builder-media-radius);
+}
+.cover {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.52;
+  background: #dedbd6;
+  border-radius: var(--builder-media-radius);
+  border: 1px solid #16151312;
+}
+.cover[data-family="Portfolio"] {
+  background: #dbdcd5;
+}
+.cover[data-family="Dashboard"] {
+  background: #d4d9e6;
+}
+.cover[data-family="CRM"] {
+  background: #d6e2de;
+}
+.cover[data-family="SaaS"] {
+  background: #e9dcd3;
+}
+.cover img {
+  width: 91%;
+  border-radius: 4px;
+  box-shadow:
+    0 2px 6px #1112,
+    0 9px 16px #1111;
+  transition: transform 0.24s ease;
+}
+.cover span {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+  padding: 9px 13px;
+  border-radius: 6px;
+  color: white;
+  background: #161616e8;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.grid a:is(:hover, :focus-visible) img {
+  transform: scale(1.028);
+}
+.grid a:is(:hover, :focus-visible) .cover span {
+  opacity: 1;
+}
+.grid a:is(:hover, :focus-visible) strong {
+  color: var(--builder-accent);
+}
+.label {
+  display: grid;
+  gap: 3px;
+  padding: 12px 38px 0 1px;
+}
+.label strong {
+  font-size: 16px;
+  letter-spacing: -0.028em;
+  font-weight: 595;
+  line-height: 1.3;
+}
+.label span,
+.grid p {
+  color: var(--builder-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.collection [data-list="false"] .label { padding: 9px 0 0; gap: 2px; }
+.collection [data-list="false"] .label strong { font-size: 14px; letter-spacing: -.015em; line-height: 1.4; }
+.collection [data-list="false"] .label span { font-size: 12.5px; }
+.label i {
+  font-style: normal;
+  padding: 0 3px;
+}
+.save {
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+}
+.grid[data-list="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.grid[data-list="true"] li {
+  border-bottom: var(--line);
+  padding: 14px 0;
+}
+.grid[data-list="true"] a {
+  display: grid;
+  grid-template-columns: 120px minmax(175px, 1fr) 1.75fr;
+  gap: 22px;
+  align-items: center;
+  padding-right: 50px;
+}
+.grid[data-list="true"] .cover span {
+  display: none;
+}
+.grid[data-list="true"] .label {
+  padding: 0;
+}
+.grid[data-list="true"] .save {
+  bottom: 50%;
+  transform: translateY(50%);
+}
+@container websites (max-width: 940px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tabs {
+    font-size: 13px;
+  }
+  .tabs svg {
+    display: none;
+  }
+}
+@container websites (max-width: 735px) {
+  .bar {
+    padding-top: 0;
+    gap: 0;
+    border-bottom: none;
+  }
+  .bar .tabs {
+    width: 100%;
+    border-bottom: var(--line);
+    justify-content: space-between;
+  }
+  .tools {
+    width: 100%;
+    margin-top: 14px;
+  }
+  .tools label {
+    flex: 1;
+    min-width: 0;
+  }
+  .tools input {
+    flex: 1;
+    min-width: 0;
+  }
+  .grid[data-list="true"] a {
+    grid-template-columns: 98px minmax(0, 1fr);
+    gap: 13px;
+  }
+  .grid[data-list="true"] p,
+  .tabs small {
+    display: none;
+  }
+}
+@container websites (max-width: 510px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .grid[data-list="true"] {
+    gap: 0;
+  }
+  .grid[data-list="true"] a {
+    grid-template-columns: 70px minmax(0, 1fr);
+    padding-right: 36px;
+  }
+  .grid[data-list="true"] strong {
+    font-size: 14px;
+  }
+  .tabs {
+    gap: 12px;
+  }
+  .save button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .tools label {
+    height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover img,
+  .cover span {
+    transition: none;
+  }
+}

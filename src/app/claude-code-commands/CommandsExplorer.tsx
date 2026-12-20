@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ExternalLink, Search } from "lucide-react";
+import indexStyles from "@/components/directory/directory-index.module.css";
 import { Input } from "@/components/ui/input";
 
 export interface ExplorerCommand {
@@ -37,6 +38,7 @@ export default function CommandsExplorer({
   reference,
   intro,
   after,
+  preview,
 }: {
   groups: ExplorerGroup[];
   /** Sidebar links above the categories (e.g. the top commands). */
@@ -45,6 +47,7 @@ export default function CommandsExplorer({
   reference: SidebarLink[];
   intro: ReactNode;
   after: ReactNode;
+  preview: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string>(start[0]?.id ?? "");
@@ -105,8 +108,8 @@ export default function CommandsExplorer({
   const sectionLabel = "px-2.5 pb-1 pt-4 text-[11px] uppercase tracking-[0.06em] text-muted-foreground/80";
 
   return (
-    <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-border lg:block">
+    <div className={preview ? indexStyles.index : "lg:grid lg:grid-cols-[260px_minmax(0,1fr)]"}>
+      {!preview && <aside className="hidden border-r border-border lg:block">
         <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto px-3 pb-10 pt-6">
           <div className="relative px-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -129,10 +132,10 @@ export default function CommandsExplorer({
             {reference.map(s => link(s.id, s.label))}
           </nav>
         </div>
-      </aside>
+      </aside>}
 
-      <div className="min-w-0 px-4 md:px-10 lg:px-14">
-        <div className="mx-auto max-w-[860px]">
+      <div className={preview ? "min-w-0" : "min-w-0 px-4 md:px-10 lg:px-14"}>
+        <div className={preview ? "max-w-[960px]" : "mx-auto max-w-[860px]"}>
           {intro}
 
           <section id="all-commands" className="mt-16 scroll-mt-24" aria-labelledby="all-commands-title">
@@ -144,24 +147,34 @@ export default function CommandsExplorer({
               docs list; run <code className="font-mono text-foreground">claude update</code> if a command is missing.
             </p>
 
-            {/* Phones and tablets: no sidebar, so filter and categories stick above the list. */}
-            <div className="sticky top-16 z-30 -mx-4 mt-4 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-10 md:px-10 lg:hidden">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  type="search"
-                  aria-label="Filter commands"
-                  placeholder="Filter commands, e.g. context"
-                  className="h-9 pl-9"
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                />
+            <div className={preview ? "mt-4 border-b border-border py-3" : "sticky top-16 z-30 -mx-4 mt-4 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-10 md:px-10 lg:hidden"}>
+              <div className={preview ? "flex flex-wrap items-center gap-2" : undefined}>
+                <div className={preview ? indexStyles.search : "relative"}>
+                  <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    type="search"
+                    aria-label="Filter commands"
+                    placeholder="Filter commands, e.g. context"
+                    className="h-9 pl-9"
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                  />
+                </div>
+                {preview && <select className={indexStyles.select} aria-label="Jump to section" value="" onChange={(event) => {
+                  const id = event.currentTarget.value;
+                  if (id) window.location.hash = id;
+                }}>
+                  <option value="">Jump to section</option>
+                  {start.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+                  {reference.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+                </select>}
               </div>
-              <nav aria-label="Command categories" className="-mx-4 mt-2.5 flex min-w-0 gap-1.5 overflow-x-auto px-4">
+              <nav aria-label="Command categories" className={preview ? "mt-2.5 flex min-w-0 gap-1.5 overflow-x-auto pb-1" : "-mx-4 mt-2.5 flex min-w-0 gap-1.5 overflow-x-auto px-4"}>
                 {filtered.map(g => (
                   <a
                     key={g.id}
                     href={`#${g.id}`}
+                    aria-current={preview && activeId === g.id ? "location" : undefined}
                     className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-muted-foreground hover:text-foreground"
                   >
                     {g.label}

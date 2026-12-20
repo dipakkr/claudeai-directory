@@ -1,0 +1,97 @@
+.frame {
+  container: collection-hero / inline-size;
+  max-width: var(--builder-max, 1440px);
+  margin-inline: auto;
+}
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(180px, 17cqw, 240px);
+  padding: 34px var(--builder-gutter, clamp(18px, 3vw, 48px));
+  border-bottom: 1px solid var(--builder-border, var(--cad-line));
+}
+.banner:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--builder-muted, var(--cad-muted)) 23%, transparent) 0.8px, transparent 1px) 0
+      0/13px 13px,
+    radial-gradient(
+      ellipse at 94% 130%,
+      color-mix(in srgb, var(--cad-brand) 17%, transparent),
+      transparent 64%
+    );
+  mask-image: linear-gradient(90deg, transparent 18%, #000 80%);
+}
+.banner h1 {
+  font-size: clamp(32px, 4.35cqw, 58px);
+  line-height: 1.07;
+  letter-spacing: -0.056em;
+  font-weight: 670;
+}
+.banner h1 em {
+  color: var(--builder-accent, var(--cad-brand));
+  font-style: normal;
+}
+.banner p {
+  margin-top: 14px;
+  max-width: min(46cqw, 465px);
+  text-wrap: pretty;
+  font-size: clamp(14px, 1.35cqw, 17px);
+  color: var(--builder-muted, var(--cad-muted));
+  line-height: 1.55;
+}
+.banner ul {
+  margin-top: 16px;
+}
+.paper {
+  z-index: -1;
+  position: absolute;
+  right: 1%;
+  width: 45%;
+  bottom: 0;
+  height: 100%;
+  pointer-events: none;
+}
+.paper img {
+  position: absolute;
+  display: block;
+  width: 54%;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px #17140f20,
+    0 6px 12px #18132614,
+    0 15px 28px #1813262a;
+  top: 34%;
+  left: 3%;
+  transform: rotate(-10deg);
+}
+.paper img:nth-child(2) {
+  left: 41%;
+  top: 25%;
+  transform: rotate(9deg);
+}
+.paper img:nth-child(3) {
+  left: 21%;
+  top: 43%;
+  transform: rotate(-2deg);
+}
+@container collection-hero (max-width: 735px) {
+  .banner {
+    min-height: 0;
+    padding-block: 28px;
+  }
+  .paper {
+    display: none;
+  }
+  .banner p {
+    max-width: 50ch;
+    margin-top: 9px;
+  }
+}

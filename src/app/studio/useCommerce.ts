@@ -11,23 +11,38 @@ export function useCommerce() {
   const [libraryState, setLibraryState] = useState<{ value?: StudioLibrary; error?: string; owner: string; revision: number }>();
   const owner = user?.id;
   useEffect(() => {
-    const abort = new AbortController();
-    studioRequest<StudioConfig>("/config", undefined, abort.signal).then(value => setConfigState({ value, revision })).catch(error => {
-      if (!abort.signal.aborted) setConfigState({ error: commerceError(error), revision });
+    const refreshOnFocus = () => setRevision(value => value + 1);
+    window.addEventListener("focus", refreshOnFocus);
+    return () => window.removeEventListener("focus", refreshOnFocus);
+  }, []);
+  // Ignore stale reads on navigation and Strict Mode replay. Aborting these
+  // small requests during cleanup can surface AbortError in Next dev.
+  useEffect(() => {
+    let current = true;
+    studioRequest<StudioConfig>("/config").then(value => { if (current) setConfigState({ value, revision }); }).catch(error => {
+      if (current) setConfigState({ error: commerceError(error), revision });
     });
-    return () => abort.abort();
+    return () => { current = false; };
   }, [revision]);
   useEffect(() => {
     if (!owner || authLoading) return;
-    const abort = new AbortController();
-    studioRequest<StudioLibrary>("/library", undefined, abort.signal).then(value => setLibraryState({ value, owner, revision })).catch(error => {
-      if (!abort.signal.aborted) setLibraryState({ error: commerceError(error), owner, revision });
+    let current = true;
+    studioRequest<StudioLibrary>("/library").then(value => { if (current) setLibraryState({ value, owner, revision }); }).catch(error => {
+      if (current) setLibraryState({ error: commerceError(error), owner, revision });
     });
-    return () => abort.abort();
+    return () => { current = false; };
   }, [owner, authLoading, revision]);
   const currentLibrary = libraryState?.owner === owner && libraryState?.revision === revision ? libraryState : undefined;
   const currentConfig = configState.revision === revision ? configState : undefined;
   const refresh = useCallback(() => setRevision(value => value + 1), []);
+  const deadline = currentConfig?.value?.products.find(item => item.free_until)?.free_until;
+  useEffect(() => {
+    if (!deadline) return;
+    const delay = Date.parse(deadline) - Date.now();
+    if (delay <= 0) return;
+    const timer = window.setTimeout(refresh, delay + 100);
+    return () => window.clearTimeout(timer);
+  }, [deadline, refresh]);
   return {
     user, authLoading, viewOnly,
     config: currentConfig?.value,

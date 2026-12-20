@@ -18,7 +18,15 @@ export type InstallEvent =
 // Kept deliberately short: these dashboards may be shared publicly, so only
 // events that answer a real business question, and no names or emails.
 export type ProductEvent =
-  | "top_banner_click" // the open-source GitHub announcement
+  | "skill_offer_viewed"
+  | "skill_offer_sign_in_clicked"
+  | "skill_offer_explored"
+  | "skill_offer_dismissed"
+  | "skill_download_intent"
+  | "skill_purchase_intent"
+  | "skill_setup_opened"
+  | "skill_setup_copied"
+  | "home_skill_opened"
   | "ad_clicked" // a sponsor card in the sidebar
   | "ad_slot_clicked" // an open slot, "Advertise", or the sponsored launch banner
   | "website_clicked" // "Visit website" on a launch page
@@ -87,7 +95,7 @@ export function track(event: AnalyticsEvent, props: EventProps = {}) {
   } catch {
     /* analytics must never break the page */
   }
-  if (!BACKEND_EVENTS.has(event)) return;
+  if (process.env.NODE_ENV === "development" || !BACKEND_EVENTS.has(event)) return;
   try {
     void fetch(`${API_BASE}/events`, {
       method: "POST",

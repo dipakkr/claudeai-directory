@@ -155,10 +155,10 @@ export default function TermsPage() {
                 If you have questions about these Terms, please reach out via
                 our{" "}
                 <Link
-                  href="/feed"
+                  href="/contact"
                   className="text-primary hover:underline"
                 >
-                  community page
+                  contact page
                 </Link>
                 .
               </p>

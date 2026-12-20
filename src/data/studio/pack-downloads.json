@@ -1,0 +1,17 @@
+[
+  {
+    "slug": "product-visuals-pack",
+    "bytes": 4435836,
+    "sha256": "4bddd0026444913329da2fece7683d8bf3482d64ceecd4efe05089113059c11b"
+  },
+  {
+    "slug": "business-presentations-pack",
+    "bytes": 109960231,
+    "sha256": "c52eea02e9b6db8b4f8623c3b35fbdba259d9608042e2ce290ef5f3a512817b9"
+  },
+  {
+    "slug": "product-motion-pack",
+    "bytes": 127461613,
+    "sha256": "9f0ef1bde50c3c8b7825a2892b93f7138a1889f8d03ec50f004ca6f0432f308f"
+  }
+]

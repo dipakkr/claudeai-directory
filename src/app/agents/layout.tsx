@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 const TITLE = "Claude Agents Directory: Browse Claude Code Agents";
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function AgentsLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return directoryLayoutEnabled ? <DirectoryShell>{children}</DirectoryShell> : children;
 }

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, Link2, MessageSquare } from "lucide-react";
+import { isLaunchPost } from "@/lib/feed";
+import { Eye, Link2, MessageSquare, Rocket } from "lucide-react";
 import { UpvoteCount, UpvoteIcon } from "@/components/feed/UpvoteMotion";
 import { toast } from "sonner";
 
@@ -178,6 +179,8 @@ function InlineComments({ post, onCount }: { post: Thread; onCount: (n: number) 
 
 export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: boolean; onDeleted?: (id: string) => void }) {
   const impressionRef = useThreadImpression(post.id);
+  const launch = isLaunchPost(post);
+  const topics = post.tags?.filter(tag => !launch || tag !== "launch");
   const [expanded, setExpanded] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [replyCount, setReplyCount] = useState<number | null>(null);
@@ -200,7 +203,7 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
       <div className="px-4 pt-4 sm:px-5">
         <header className="flex items-start gap-3">
           <DiscussionAvatar src={post.author_avatar} name={post.author} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             {post.author_username ? (
               <Link href={`/u/${post.author_username}`} className="text-sm font-semibold text-foreground hover:underline">
                 {post.author}
@@ -215,6 +218,11 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
               </Link>
             </p>
           </div>
+          <span className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${launch
+            ? "border-primary/25 bg-primary/10 text-foreground"
+            : "border-border text-muted-foreground"}`}>
+            {launch ? <><Rocket size={13} aria-hidden className="text-primary" />Launch</> : "General"}
+          </span>
           <PostMenu postId={post.id} authorUsername={post.author_username} onDeleted={() => onDeleted?.(post.id)} />
         </header>
 
@@ -234,9 +242,9 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
           )}
         </div>
 
-        {post.tags?.length > 0 && (
+        {topics?.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
-            {post.tags.map((tag) => (
+            {topics.map((tag) => (
               <span key={tag} className="rounded-full bg-[var(--cad-control)] px-2.5 py-0.5 text-xs text-muted-foreground">
                 {tag}
               </span>

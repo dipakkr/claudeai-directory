@@ -12,6 +12,7 @@ function load(file, auth, apps = []) {
   const context = { exports: {}, require(name) {
     if (name === '@/lib/auth') return { useAuth: () => auth };
     if (name === '@/hooks/use-showcase') return { useMyShowcaseProjects: () => ({ data: apps, isLoading: false }) };
+    if (name === '@/lib/launch-weeks') return load('src/lib/launch-weeks.ts', auth);
     if (name === '@/lib/launch-options') return { isLaunchLive: app => app.status === 'listed' };
     if (name === '@/lib/api') return {};
     if (name.startsWith('@/components/')) return new Proxy({}, { get: (_, key) => key });
@@ -67,4 +68,10 @@ test('direct edit route exposes no form while signed out, loading, or viewing an
   const readOnly = edit(auth(owner, { viewOnly: true }));
   assert.equal(hasForm(readOnly), false);
   assert.match(text(readOnly), /Editing is disabled/);
+});
+
+test('queued launches open the owner editor without offering to complete a draft', () => {
+  const tree = edit(auth({ id: props.authorId }), [{ ...app, status: 'queued' }]);
+  assert.equal(hasForm(tree), true);
+  assert.doesNotMatch(text(tree), /Saved as a draft/);
 });

@@ -71,7 +71,7 @@ const Resources = () => {
                             </div>
                             <Link
                                 href="/submit"
-                                className="inline-flex h-10 items-center rounded-full bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90"
+                                className="inline-flex h-10 items-center rounded-full cad-primary-action px-4 text-xs font-medium transition-opacity"
                             >
                                 Submit a resource
                             </Link>

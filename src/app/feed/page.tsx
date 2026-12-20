@@ -13,7 +13,11 @@ import type { PublicProfile, ShowcaseProject, Thread } from "@/types";
 import { FeedSidebar } from "@/components/feed/FeedSidebar";
 import { rankedLaunches } from "@/lib/home-community";
 import { FromX, type FromXParams } from "./FromX";
+import FeedHero from "./FeedHero";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import indexStyles from "@/components/directory/directory-index.module.css";
+import styles from "./feed-preview.module.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 const TITLE = "Claude Community Feed & Forum";
@@ -95,12 +99,34 @@ function LeftNav({ tab }: { tab: Tab }) {
       </nav>
       <Link
         href={tab === "x" ? "/feed#compose" : "#compose"}
-        className="mt-4 flex h-8 items-center justify-center gap-2 rounded-full bg-primary text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-90"
+        className="mt-4 flex h-8 items-center justify-center gap-2 rounded-full cad-primary-action text-[13px] font-medium"
       >
         <PenSquare className="h-3.5 w-3.5" />
         Write a post
       </Link>
     </aside>
+  );
+}
+
+function FeedTabs({ tab, compact = false }: { tab: Tab; compact?: boolean }) {
+  return (
+    <nav
+      aria-label="Feed"
+      className={compact ? `${indexStyles.filters} ${styles.tabs}` : "mt-5 flex items-center gap-6 border-b border-border lg:hidden"}
+    >
+      {TABS.map((item) => (
+        <Link
+          key={item.id}
+          href={item.href}
+          aria-current={tab === item.id ? "page" : undefined}
+          className={compact ? indexStyles.filter : `-mb-px border-b-2 pb-3 text-sm transition-colors ${
+            tab === item.id ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {item.label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -112,13 +138,55 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   const [postsData, showcase, membersData] = await Promise.all([
     tab === "x" ? Promise.resolve([]) : fetchApi<Thread[]>(`/community/threads?sort=${sort}&limit=${FEED_PAGE_SIZE}`, { revalidate: 0 }),
     fetchApi<ShowcaseProject[]>("/showcase?limit=100"),
-    fetchApi<{ members: PublicProfile[]; total: number }>("/users?per_page=8"),
+    fetchApi<{ members: PublicProfile[] }>("/users?per_page=8"),
   ]);
   const posts = postsData ?? [];
+  const schema = <CollectionPageSchema name={TITLE} description={DESCRIPTION} url={`${SITE_URL}/feed`} />;
+  const list = tab === "x" ? (
+    <FromX params={params} compact={directoryLayoutEnabled} />
+  ) : (
+    // key: switching tabs remounts the list with that tab's posts
+    <FeedClient key={sort} initialPosts={posts} sort={sort} />
+  );
+  const sidebar = (
+    <FeedSidebar
+      launches={rankedLaunches(showcase ?? []).slice(0, 6)}
+      members={membersData?.members ?? []}
+    />
+  );
+  const description = "What people are building, asking and sharing about Claude.";
+
+  if (directoryLayoutEnabled) {
+    return (
+      <main>
+        {schema}
+        {tab !== "x" && <FeedHero posts={posts} />}
+        <div className={indexStyles.index}>
+          {tab === "x" && <header className={indexStyles.heading}>
+            <div>
+              <h1 className={indexStyles.title}>Community Feed</h1>
+              <p className={indexStyles.description}>{description}</p>
+            </div>
+            <Link href="/feed#compose" className={indexStyles.action}>
+              <PenSquare size={14} aria-hidden="true" />
+              Write a post
+            </Link>
+          </header>}
+          <div className={styles.feedLayout}>
+            <div className={styles.feedContent}>
+              <FeedTabs tab={tab} compact />
+              <div className={styles.posts}>{list}</div>
+            </div>
+            {sidebar}
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <CollectionPageSchema name={TITLE} description={DESCRIPTION} url={`${SITE_URL}/feed`} />
+      {schema}
       <Header />
       <main className="flex-1">
         {/* Peerlist-style: nav on the left, the feed centred, context on the right. */}
@@ -128,35 +196,14 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
           <div className="min-w-0">
             <PageBreadcrumb items={[{ label: "Feed" }]} />
             <h1 className="mt-1 text-[22px] font-semibold leading-tight tracking-tight text-foreground">Community Feed</h1>
-            <p className="mt-1 text-sm text-muted-foreground">What people are building, asking and sharing about Claude.</p>
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
 
             {/* Below lg the left nav is hidden, so the tabs sit above the feed. */}
-            <nav aria-label="Feed" className="mt-5 flex items-center gap-6 border-b border-border lg:hidden">
-              {TABS.map((item) => (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  aria-current={tab === item.id ? "page" : undefined}
-                  className={`-mb-px border-b-2 pb-3 text-sm transition-colors ${
-                    tab === item.id ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="mt-5">
-              {tab === "x" ? (
-                <FromX params={params} />
-              ) : (
-                // key: switching tabs remounts the list with that tab's posts
-                <FeedClient key={sort} initialPosts={posts} sort={sort} />
-              )}
-            </div>
+            <FeedTabs tab={tab} />
+            <div className="mt-5">{list}</div>
           </div>
 
-          <FeedSidebar launches={rankedLaunches(showcase ?? []).slice(0, 6)} members={membersData?.members ?? []} memberTotal={membersData?.total ?? 0} />
+          {sidebar}
         </div>
       </main>
       <Footer />

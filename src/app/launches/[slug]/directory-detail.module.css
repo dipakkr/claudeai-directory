@@ -1,0 +1,50 @@
+.detail {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 24px var(--builder-gutter, 24px) 56px;
+  overflow-wrap: anywhere;
+}
+
+.detail [id] {
+  scroll-margin-top: calc(var(--builder-bar, 56px) + 56px);
+}
+
+.detail .sectionNav {
+  top: var(--builder-bar, 56px);
+  margin-inline: calc(-1 * var(--builder-gutter, 24px));
+  padding-inline: var(--builder-gutter, 24px);
+}
+
+.article { container: launch-detail / inline-size; }
+.article:not(:has([id="gallery"])) a[href="#gallery"] { display: none; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.pitch, .facts, .gallery { min-width: 0; }
+.gallery { width: 100%; }
+
+/* The gallery renders nothing if every image fails, releasing its column. */
+@container launch-detail (min-width: 740px) {
+  .hero:has(> .gallery) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 4cqw, 52px);
+  }
+  .pitch { align-self: end; }
+  .facts { align-self: start; }
+  .gallery {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+  }
+}
+
+@container launch-detail (max-width: 340px) {
+  .actions { gap: 6px; }
+  .actions > a { padding-inline: 10px; }
+  .actions > button[aria-pressed]:has(span) { padding-inline: 10px; }
+}

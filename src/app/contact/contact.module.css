@@ -1,0 +1,31 @@
+.page { width: min(100%, 990px); margin-inline: auto; padding: clamp(24px, 4vw, 56px) var(--builder-gutter, 20px) 64px; }
+.page p { margin: 0; color: var(--muted-foreground-color, hsl(var(--muted-foreground))); font-size: 14px; line-height: 1.55; }
+.hero { position: relative; isolation: isolate; padding: clamp(22px, 3vw, 40px); border-radius: 18px; border: 1px solid hsl(var(--border)); background: radial-gradient(ellipse at right bottom, #e97d472a, transparent 65%); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(currentColor .6px, transparent 1px) center / 13px 13px; opacity: .16; mask-image: linear-gradient(to left, black, transparent 70%); }
+.hero h1 { font-size: clamp(36px, 4.5vw, 62px); letter-spacing: -.055em; line-height: 1.08; font-weight: 650; }
+.hero em { color: var(--builder-accent, hsl(var(--primary))); font-style: normal; }
+.hero p { margin-block: 12px 18px; font-size: 16px; }
+.hero a, .channels span, .requests summary { display: inline-flex; align-items: center; gap: 6px; font-weight: 550; }
+.hero a { overflow-wrap: anywhere; border-bottom: 1px solid currentColor; font-size: clamp(14px, 2vw, 17px); }
+.envelope { position: absolute; right: 7%; top: 50%; width: 24%; transform: translateY(-50%); }
+.channels { margin: 18px 0; }
+.channels a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; padding: 24px 10px; border-bottom: 1px solid hsl(var(--border)); }
+.channels a > svg { padding: 11px; width: 44px; height: 44px; border-radius: 12px; color: var(--builder-accent, hsl(var(--primary))); background: var(--cad-accent-soft); }
+.channels a:last-child > svg { color: white; background: #1267ac; }
+.channels span { font-size: 13px; }
+.channels span svg { width: 16px; }
+.channels h2 { font-size: 17px; letter-spacing: -.025em; font-weight: 600; margin-bottom: 4px; }
+.channels p { max-width: 52ch; overflow-wrap: anywhere; }
+.page a:hover, .channels a:hover span, .requests summary:hover { color: var(--builder-accent, hsl(var(--primary))); }
+.requests { font-size: 13px; padding-inline: 10px; }
+.requests p { margin-block: 10px; font-size: 13px; }
+.requests summary { cursor: pointer; min-height: 42px; font-size: 14px; }
+.requests details[open] svg { transform: rotate(180deg); }
+.requests a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 700px) {
+  .envelope { display: none; }
+  .channels a { grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; padding: 18px 0; align-items: start; }
+  .channels span { grid-column: 2; }
+  .channels a > svg { width: 36px; height: 36px; padding: 8px; }
+  .requests { padding-inline: 0; }
+}

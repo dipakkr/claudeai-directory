@@ -45,29 +45,13 @@ export function useUpvoteShowcase() {
   });
 }
 
-export function useMyShowcaseProjects(options?: { enabled?: boolean }) {
+export function useMyShowcaseProjects(options?: { enabled?: boolean; confirming?: string }) {
   return useQuery({
     queryKey: ["showcase", "me"],
+    refetchInterval: query => options?.confirming && query.state.dataUpdateCount < 12 &&
+      query.state.data?.some(app => app.id === options.confirming && app.status === "pending_badge") ? 3000 : false,
     queryFn: () => api.get<ShowcaseProject[]>("/showcase/account/me"),
     enabled: options?.enabled ?? true,
-  });
-}
-
-export interface LaunchQuota {
-  free_limit: number;
-  free_used: number;
-  free_remaining: number;
-  amount: number;
-  currency: string;
-  enabled: boolean;
-}
-
-export function useLaunchQuota(userId?: string) {
-  return useQuery({
-    queryKey: ["showcase", "launch-quota", userId],
-    queryFn: () => api.get<LaunchQuota>("/showcase/account/launch-quota"),
-    enabled: !!userId,
-    retry: 1,
   });
 }
 
@@ -85,11 +69,13 @@ export interface ShowcaseSubmission {
   category?: string;
   topics?: string[];
   built_with_claude?: string;
+  claude_stack?: string[];
+  claude_prompt?: string | null;
   tech_stack: string[];
   skills_used: string[];
   use_cases: string[];
   feedback_prompt?: string;
-  badge_page_url: string;
+  badge_page_url?: string;
   gallery_images?: string[];
   demo_video_url?: string;
   platforms?: string[];
@@ -205,6 +191,7 @@ export type LaunchUpdate = Partial<
   Pick<
     ShowcaseProject,
     | "title" | "tagline" | "description" | "category" | "topics" | "built_with_claude" | "tech_stack" | "use_cases" | "platforms" | "overview"
+    | "claude_stack" | "claude_prompt"
     | "gallery_images" | "demo_video_url" | "github_url" | "feedback_prompt" | "creator_socials"
   >
 > & { logo_url?: string; video_url?: string };

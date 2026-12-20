@@ -1,31 +1,63 @@
+import McpShowcase from "./McpShowcase";
+import McpPromotionStrip from "./McpPromotionStrip";
+import { mcpPromotions } from "@/data/mcp-promotions";
+import { Suspense } from "react";
+import DiscoverListing from "@/components/directory/DiscoverListing";
 import ListingPage from "@/components/directory/ListingPage";
+import styles from "@/components/directory/directory-index.module.css";
 import { CollectionPageSchema } from "@/components/seo/JsonLd";
-import { buildOrders, mcpToItem, type Orders } from "@/lib/directory";
-import type { MCPServer } from "@/types";
+import { buildOrders, type DirectoryItem, type Orders } from "@/lib/directory";
 
 export default function MCPClient({
-  initialData,
+  items,
   initialParams,
   ranked,
   launches,
+  builderPreview = false,
 }: {
-  initialData: MCPServer[];
+  items: DirectoryItem[];
   initialParams: { category?: string; search?: string };
   ranked: Orders;
   /** "Launched by makers" section, rendered under the collection banner. */
   launches?: React.ReactNode;
+  builderPreview?: boolean;
 }) {
-  const items = initialData.map(mcpToItem);
+  const orders = buildOrders(items, ranked, false);
+  const listing = {
+    title: "MCP servers",
+    items,
+    orders,
+    searchPlaceholder: "Search MCP servers…",
+    initialCategory: initialParams.category,
+    initialQuery: initialParams.search,
+    afterCollections: launches,
+  };
+
+  if (builderPreview) {
+    return (
+      <main>
+        <McpShowcase items={items} />
+        <McpPromotionStrip {...mcpPromotions(items)} />
+        <div className={styles.index} data-index="mcp">
+          <Suspense>
+            <DiscoverListing
+              {...listing}
+              type="mcp"
+              compact
+              compactHeader={false}
+              description="Find MCP servers that connect Claude to your tools, data, and services."
+            />
+          </Suspense>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <ListingPage
-      title="MCP servers"
+      {...listing}
+      type="mcp"
       description="Help Claude Code reach your tools, data and services. Copy a verified install command instead of piecing it together from a README."
-      items={items}
-      orders={buildOrders(items, ranked, false)}
-      searchPlaceholder="Search MCP servers…"
-      initialCategory={initialParams.category}
-      initialQuery={initialParams.search}
-      afterCollections={launches}
       schema={
         <CollectionPageSchema
           name="MCP Servers"

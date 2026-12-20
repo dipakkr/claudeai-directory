@@ -9,6 +9,12 @@ function normalizeIds(obj: unknown): unknown {
   return obj;
 }
 
+export class ServerApiError extends Error {
+  constructor(public status: number) {
+    super(`HTTP error! status: ${status}`);
+  }
+}
+
 export async function serverFetch(endpoint: string, options?: RequestInit) {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -19,13 +25,15 @@ export async function serverFetch(endpoint: string, options?: RequestInit) {
         'Content-Type': 'application/json',
         ...options?.headers,
       },
-      next: { revalidate: 60, ...((options as { next?: { revalidate?: number } })?.next) },
+      ...(options?.cache === 'no-store'
+        ? { cache: 'no-store' as const }
+        : { next: { revalidate: 60, ...((options as { next?: { revalidate?: number } })?.next) } }),
     });
 
     if (!response.ok) {
       const text = await response.text();
       console.error(`Server Fetch Error (${response.status} ${endpoint}):`, text);
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new ServerApiError(response.status);
     }
 
     if (response.status === 204) return null;

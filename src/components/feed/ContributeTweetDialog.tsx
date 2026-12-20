@@ -67,7 +67,7 @@ export function ContributeTweetDialog() {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-3.5 text-xs font-medium text-background transition-colors hover:bg-foreground/85"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full cad-primary-action px-3.5 text-xs font-medium transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           Contribute
@@ -97,7 +97,7 @@ export function ContributeTweetDialog() {
           <button
             type="submit"
             disabled={submit.isPending || !url.trim()}
-            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-60"
+            className="inline-flex h-10 w-full items-center justify-center rounded-lg cad-primary-action px-4 text-sm font-medium transition-colors disabled:opacity-60"
           >
             {submit.isPending ? "Adding..." : "Add to feed"}
           </button>

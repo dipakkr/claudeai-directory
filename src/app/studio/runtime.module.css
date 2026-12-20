@@ -1,0 +1,91 @@
+.compatibility{margin-top:24px;min-width:0}
+.card{padding:24px;border:1px solid var(--cad-line);border-radius:22px;background:var(--cad-surface);min-width:0}
+.rows{margin:0}
+.rows>div{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:20px;padding:10px 0}
+.rows dt{display:flex;align-items:center;gap:7px;min-height:32px;font-size:13px;font-weight:500;color:var(--cad-muted)}
+.rows dd{margin:0;min-width:0}
+.rows .hostRow{padding:0 0 22px;margin-bottom:12px;border-bottom:1px solid var(--cad-line)}
+.hosts{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.card .host{display:flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px;padding:8px;border:1px solid #fff;border-radius:10px;background:#fff;color:#111;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card .host img{display:block;width:26px;height:26px;object-fit:contain}
+.card .host:hover,.card .host[aria-expanded=true]{transform:translateY(-2px);box-shadow:0 0 0 1px hsl(var(--primary))}
+.chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip,.card .guideButton{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:32px;max-width:100%;border:1px solid var(--cad-line);border-radius:999px;padding:5px 12px;font-size:12px;line-height:1.5;color:var(--cad-desc)}
+.chip{background:var(--cad-raised)}
+.chip svg{flex-shrink:0}
+.chip small{font-size:9px;color:var(--cad-muted)}
+.card .guideButton{background:transparent;cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
+.card .guideButton:hover,.card .guideButton[aria-expanded=true]{border-color:hsl(var(--primary));background:var(--cad-raised)}
+.compatibility .host:focus-visible,.compatibility .guideButton:focus-visible,.compatibility summary:focus-visible,.compatibility a:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:4px}
+.note{font-size:11px;line-height:1.7;color:var(--cad-muted);margin:14px 0 0!important}
+.guide{padding:18px;margin:8px 0 14px;border:1px solid var(--cad-line);border-radius:12px;background:hsl(var(--background));font-size:12px;line-height:1.8;color:var(--cad-desc)}
+.guide h3{font-family:var(--font-geist-sans),sans-serif;font-size:13px;font-weight:550;margin:0 0 12px!important}
+.guide ol{padding-left:19px;margin:0;display:grid;gap:10px}
+.guide code{font-size:11px;overflow-wrap:anywhere}
+.pathLabel{font-size:11px;color:var(--cad-muted);margin:16px 0 5px!important}
+.path{display:block;padding:10px 12px;border:1px solid var(--cad-line);border-radius:8px}
+.guide a{display:inline-flex;align-items:center;gap:5px;margin-top:15px;color:hsl(var(--primary))}
+.help{position:relative;display:flex}
+.help summary{cursor:pointer;list-style:none;display:flex}
+.help summary::-webkit-details-marker{display:none}
+.help[open] p{position:absolute;z-index:5;top:24px;left:-110px;width:235px;margin:0;padding:13px 15px;border:1px solid var(--cad-line);border-radius:10px;background:var(--cad-surface);box-shadow:0 8px 25px #0002;color:var(--cad-desc);font-size:11px;line-height:1.7;font-weight:400}
+.requirements{margin:0 8px;padding:14px 0;font-size:11px;color:var(--cad-muted)}
+.requirements summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none}
+.requirements summary::-webkit-details-marker{display:none}
+.requirements[open] summary>svg{transform:rotate(180deg)}
+.requirements dl{margin:16px 0 0;display:grid;gap:12px}
+.requirements dl>div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;line-height:1.8}
+.requirements dd{margin:0;color:var(--cad-desc)}
+@media(max-width:1100px) and (min-width:801px){.card{padding:20px}.rows>div{grid-template-columns:110px minmax(0,1fr);gap:12px}.hosts{gap:12px}}
+@media(max-width:520px){.card{padding:18px 16px;border-radius:18px}.rows>div{grid-template-columns:100px minmax(0,1fr);gap:10px;padding:9px 0}.rows dt{font-size:11px}.hosts{gap:10px}.card .host{flex-basis:36px;width:36px;height:36px;padding:6px;border-radius:9px}.card .host img{width:24px;height:24px}.chip,.card .guideButton{font-size:11px;padding:5px 10px}.rows .hostRow{padding-bottom:18px;margin-bottom:8px}.guide{padding:14px}.requirements dl>div{grid-template-columns:1fr;gap:3px}.help[open] p{left:-85px;width:210px}}
+@media(max-width:350px){.rows>div{grid-template-columns:1fr;gap:7px}}
+@media(prefers-reduced-motion:reduce){.card .host,.card .guideButton{transition:none}}
+
+.compact {
+  container-type: inline-size;
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid var(--builder-border);
+}
+.compact .card { padding: 0; border: 0; background: none; }
+.compact .hostRow { display: block; margin: 0; border: 0; padding: 0; }
+.compact .hostRow dt { color: var(--builder-text); min-height: 0; margin-bottom: 8px; font-size: 13px; }
+.compact .hosts { gap: 6px; }
+.compact .host {
+  flex: 1 0 auto;
+  width: auto;
+  height: 38px;
+  gap: 5px;
+  border: 1px solid var(--builder-border);
+  background: var(--builder-background);
+  border-radius: 9px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 520;
+  color: var(--builder-text);
+}
+.compact .host:hover, .compact .host[aria-expanded=true] {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--builder-accent);
+  color: var(--builder-text);
+}
+.compact .host img { width: 17px; height: 17px; }
+@container (max-width: 319px) {
+  .compact .hosts { gap: 5px; }
+  .compact .host { padding-inline: 5px; font-size: 11px; gap: 4px; }
+  .compact .host img { width: 14px; height: 14px; }
+  .compact .requirements dl > div { grid-template-columns: 1fr; gap: 3px; }
+}
+:global(.dark) .compact .host:not([aria-label="Install in Claude Code"]) img { filter: invert(1); }
+.compact .guide { background: var(--builder-surface); border-radius: var(--builder-media-radius); }
+.compact .requirements { font-size: 12px; margin: 2px 0 0; padding: 0; }
+.compact .requirements summary { min-height: 42px; color: var(--builder-text); font-size: 13px; }
+.compact .requirements[open] { padding-bottom: 12px; }
+.compact .requirements summary:hover { color: var(--builder-accent); }
+.compact .requirements dd { overflow-wrap: anywhere; }
+.guide ol { list-style: decimal; }
+.guide li::marker { font-weight: 600; color: hsl(var(--foreground)); }
+.compact .guide { scroll-margin-block: 72px 16px; }
+.compact .path { user-select: all; background: var(--builder-background); }
+.compact .host:focus-visible { outline: 2px solid var(--builder-text); outline-offset: 2px; }

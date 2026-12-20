@@ -1,0 +1,189 @@
+.usage {
+  --inset: clamp(16px, 2cqw, 24px);
+  --step: 30px;
+  line-height: 1.55;
+}
+
+.panel {
+  border: var(--line);
+  background: color-mix(in srgb, var(--builder-surface) 65%, var(--builder-background));
+  font-size: 13px;
+}
+.tabs {
+  display: flex;
+  align-items: stretch;
+  padding-inline: var(--inset);
+  gap: 24px;
+  border-bottom: var(--line);
+}
+.tabs button {
+  position: relative;
+  padding-block: 12px;
+  min-height: 48px;
+  font-weight: 520;
+  color: var(--builder-muted);
+}
+.tabs button[data-state="active"], .tabs button:hover { color: var(--builder-text); }
+.tabs button[data-state="active"]::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 -1px;
+  height: 2px;
+  background: currentColor;
+}
+.tabs button > span, .content h3 span, .content p { color: var(--builder-muted); }
+.tabs small {
+  display: inline-block;
+  margin-left: 9px;
+  padding: 2px 5px;
+  vertical-align: 1px;
+  font: 600 11px/1.2 var(--builder-mono);
+  color: var(--builder-accent);
+  background: var(--builder-selected);
+  text-transform: uppercase;
+}
+.content { padding: var(--inset); }
+.content h3 { font-weight: 520; }
+.content h3:not(:first-child) { margin-top: 25px; }
+.content h3 span:first-child { font-family: var(--builder-mono); }
+.content h4 { font-size: calc(1em + 1px); font-weight: 570; letter-spacing: -.012em; }
+.content p { margin-top: 6px; text-wrap: pretty; }
+.content p code { font-family: var(--builder-mono); color: var(--builder-text); }
+.steps { display: grid; gap: 24px; margin-block: 10px 26px; list-style: none; }
+.steps li { display: grid; position: relative; grid-template-columns: var(--step) minmax(0, 1fr); gap: 15px; }
+.steps li > span {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  height: var(--step);
+  background: var(--builder-hover);
+  color: var(--builder-muted);
+  border: var(--line);
+  font: 520 1em var(--builder-mono);
+}
+.steps li > .current, .primary { background: var(--cad-brand-fill); color: var(--cad-on-brand); }
+.steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--step) + 6px);
+  bottom: -18px;
+  left: calc(var(--step) / 2);
+  border-left: var(--line);
+}
+.steps h4 { padding-top: 3px; }
+.controls, .clients, .help, .snippet { display: flex; align-items: center; flex-wrap: wrap; }
+.controls { gap: 6px 16px; margin-top: 13px; }
+.primary, .toggle, .copy, .fallback {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-weight: 520;
+  min-height: 34px;
+  font-size: inherit;
+}
+.primary, .copy { border-radius: 2px; padding: 6px 12px; }
+.primary { flex-direction: row-reverse; }
+.primary:hover { background: var(--cad-brand-fill-hover); }
+.toggle, .fallback { color: var(--builder-muted); }
+.toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.toggle:hover, .fallback:hover { color: var(--builder-text); }
+.clients { margin-top: 13px; gap: 7px; }
+.clients button {
+  height: 35px;
+  width: 35px;
+  display: grid;
+  place-items: center;
+  border: var(--line);
+  background: var(--builder-hover);
+}
+.clients button:hover, .clients button[aria-pressed="true"] { border-color: var(--builder-accent); }
+.clients img { width: 18px; height: 18px; }
+:global(.dark) .mono { filter: invert(1); }
+.help {
+  justify-content: space-between;
+  border-top: var(--line);
+  padding-top: 11px;
+  gap: 6px 12px;
+  color: var(--builder-muted);
+}
+.help span button { color: var(--builder-text); text-decoration: underline; text-underline-offset: 3px; }
+.help span button:hover { color: var(--builder-accent); }
+.manual { margin-top: 15px; }
+.snippet + p { margin-top: 14px; }
+.prompt, .snippet pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font: 13px/1.6 var(--builder-mono);
+}
+.prompt, .snippet {
+  border: var(--line);
+  margin-top: 10px;
+  background: color-mix(in srgb, var(--builder-hover) 70%, var(--builder-surface));
+}
+.prompt { padding: 14px; }
+.snippet { padding: 5px 5px 5px 13px; gap: 6px 12px; }
+.snippet pre { flex: 1; padding-block: 5px; }
+.copy { border: var(--line); background: var(--builder-surface); }
+.copy:hover { border-color: var(--builder-muted); }
+.usage textarea { flex-basis: 100%; padding: 10px; font: 12px/1.6 var(--builder-mono); }
+
+@container websites (max-width: 680px) {
+  .usage { --step: 26px; }
+  .tabs { gap: 19px; }
+  .tabs button span span { display: none; }
+  .steps li { gap: 11px; }
+  .steps h4 { padding-top: 1px; }
+  .controls { column-gap: 10px; }
+  .primary, .toggle, .copy, .fallback { min-height: 40px; }
+  .clients button { width: 40px; height: 40px; }
+  .snippet { padding: 10px; }
+  .snippet pre { flex-basis: 100%; font-size: 12px; padding: 0; }
+  .copy { margin-left: auto; }
+}
+@container websites (max-width: 420px) {
+  .usage { --inset: 13px; }
+  .tabs { gap: 14px; }
+  .tabs small { margin-left: 5px; font-size: 10px; }
+  .steps { gap: 20px; }
+  .primary, .toggle { font-size: 12px; gap: 4px; }
+  .primary { padding-inline: 8px; }
+  .clients { gap: 5px; }
+}
+
+@container websites (min-width: 860px) {
+  .usage {
+    container: usage / inline-size;
+    --inset: 16px;
+    --step: 25px;
+    line-height: 1.46;
+  }
+  .panel { font-size: 12px; border-radius: var(--builder-media-radius); }
+  .tabs, .content { padding-inline: clamp(22px, 5.75cqw, 28px); }
+  .tabs { gap: 18px; }
+  .tabs button { min-height: 44px; padding-block: 9px; }
+  .tabs small { font-size: 10px; margin-left: 6px; }
+  .content h3:not(:first-child) { margin-top: 16px; }
+  .content p { margin-top: 4px; }
+  .steps { gap: 17px; margin-block: 12px 16px; }
+  .steps li { gap: 11px; }
+  .steps li:not(:last-child)::after { bottom: -12px; }
+  .steps h4 { padding-top: 2px; }
+  .controls, .clients { margin-top: 10px; }
+  .clients button { width: 32px; height: 32px; }
+  .help { gap: 0 10px; padding-top: 9px; }
+  .prompt, .snippet pre { font-size: 12px; }
+  .snippet { margin-top: 8px; gap: 6px; padding: 8px 9px; }
+  .snippet pre { padding-block: 0; }
+  .copy { padding-inline: 8px; gap: 5px; }
+  .manual .snippet pre, .content[id="usage-panel-cli"] .snippet:first-of-type pre { flex-basis: 100%; }
+  .snippet .copy { margin-left: auto; }
+}
+@container usage (max-width: 410px) {
+  .tabs button span span, .hint { display: none; }
+  .controls { column-gap: 10px; }
+  .primary, .toggle { gap: 5px; }
+  .primary { padding-inline: 9px; }
+  .snippet { align-items: flex-start; }
+}

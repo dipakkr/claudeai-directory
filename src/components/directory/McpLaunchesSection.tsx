@@ -16,7 +16,8 @@ export default function McpLaunchesSection({ launches, upvotesToday = {} }: { la
       <div className="mb-2 flex items-end justify-between gap-4">
         <div>
           <h2 className="font-sans text-[22px] font-normal leading-tight text-foreground">Launched by makers</h2>
-          <p className="mt-1 text-sm text-muted-foreground">New MCP servers, launched on Claude AI Directory and upvoted by builders.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Weekly launches are separate from the directory.{" "}
+            <Link href="/submit?type=mcp" className="underline underline-offset-4 hover:text-foreground">List a server in MCP and Connectors</Link>.</p>
         </div>
         <Link href="/launches/submit" className="hidden shrink-0 items-center gap-1 text-sm text-muted-foreground hover:text-foreground sm:inline-flex">
           Launch your MCP <ArrowRight className="h-3.5 w-3.5" />

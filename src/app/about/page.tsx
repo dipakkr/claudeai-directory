@@ -2,17 +2,25 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
+import { BreadcrumbSchema } from "@/components/seo/JsonLd";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
+const title = "About Claude AI Directory";
+const description = "Learn about Claude AI Directory, a community-driven project helping builders discover, install and share skills, MCP servers and agents for Claude.";
 
 export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Learn about Claude AI Directory, a community-driven project helping builders discover, install and share Skills, MCP servers and Agents for Claude.",
+  title: { absolute: title },
+  description,
   alternates: { canonical: "/about" },
+  openGraph: { title, description, url: "/about", images: [DEFAULT_OG_IMAGE] },
+  twitter: { title, description, card: "summary_large_image", images: [DEFAULT_OG_IMAGE.url] },
 };
 
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <BreadcrumbSchema items={[{ name: "Home", url: siteUrl }, { name: "About", url: `${siteUrl}/about` }]} />
       <Header />
       <main className="flex-1">
         <div className="container max-w-3xl py-16">
@@ -88,8 +96,8 @@ export default function AboutPage() {
             <h2 className="text-lg font-semibold text-foreground">Contact</h2>
             <p>
               Questions, corrections or ideas: email{" "}
-              <a href="mailto:claudeai.directory@gmail.com" className="text-primary hover:underline">
-                claudeai.directory@gmail.com
+              <a href="mailto:hello@claudeai.directory" className="text-primary hover:underline">
+                hello@claudeai.directory
               </a>{" "}
               or message{" "}
               <a href="https://x.com/dipakkr_" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">

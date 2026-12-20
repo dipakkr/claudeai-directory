@@ -7,6 +7,10 @@ services:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID}
+    # Large, content-addressed public examples live in the release checkout.
+    volumes:
+      - ./public/studio:/app/public/studio:ro
+      - ./public/downloads/studio-examples:/app/public/downloads/studio-examples:ro
     ports:
       - "3001:3001" # Expose for manual host Nginx
     extra_hosts:

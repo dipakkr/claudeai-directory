@@ -2,12 +2,11 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm ci --ignore-scripts
+RUN npm ci --ignore-scripts --no-audit --no-fund && npm cache clean --force
 
 # Stage 2: Build the application
-FROM node:20-alpine AS builder
+FROM deps AS builder
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG NEXT_PUBLIC_API_URL
@@ -19,7 +18,11 @@ ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN npm run build
+# Full prebuild checks run against the complete release tree before shipping.
+# The runner reads the public media from read-only Compose mounts.
+ENV CIRCLE_NODE_TOTAL=3
+ENV RAYON_NUM_THREADS=2
+RUN npm --ignore-scripts run build -- --webpack && rm -rf .next/cache
 
 # Stage 3: Production runtime
 FROM node:20-alpine AS runner

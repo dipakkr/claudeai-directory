@@ -7,6 +7,7 @@ import { ArrowRight, Megaphone } from "lucide-react";
 import { LaunchLineRow } from "@/components/launches/LaunchListRow";
 import { SPONSOR_WEEKLY_PRICE, openAdvertiseDialog } from "@/lib/advertise";
 import { track } from "@/lib/analytics";
+import { SHOW_HOME_AND_LAUNCH_SPONSORS } from "@/lib/sponsors";
 import type { ShowcaseProject } from "@/types";
 
 /** Sponsored rows sit inside the list, DevHunt-style: after the 3rd launch, then every 8. */
@@ -70,14 +71,14 @@ export default function HomeMcpLaunches({
                   upvotesToday={today}
                   right={<LaunchVoteButton project={project} placement="home_mcp_tab" />}
                 />
-                {sponsorAfter(index, shown.length) && <SponsorRow />}
+                {SHOW_HOME_AND_LAUNCH_SPONSORS && sponsorAfter(index, shown.length) && <SponsorRow />}
               </Fragment>
             );
           })}
         </ol>
       ) : (
         <ol>
-          <SponsorRow />
+          {SHOW_HOME_AND_LAUNCH_SPONSORS && <SponsorRow />}
           <li className="py-12 text-center text-sm text-muted-foreground">No MCP launches yet. Be the first.</li>
         </ol>
       )}

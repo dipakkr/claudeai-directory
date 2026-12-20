@@ -111,13 +111,16 @@ function githubAuthor(url?: string | null): string | undefined {
   return owner.toLowerCase() === "anthropics" ? "Anthropic" : owner;
 }
 
+// Older directory imports sometimes store a plain name instead of a profile.
+export function mcpAuthor(server: MCPServer) {
+  const author = typeof server.author === "string" ? server.author : server.author?.name;
+  return typeof author === "string" ? author.trim() || undefined : undefined;
+}
+
 export function mcpToItem(s: MCPServer): DirectoryItem {
   const tools = s.capabilities?.tools?.length ?? 0;
-  // A few records store the author as a bare string.
-  const rawAuthor = s.author as unknown;
-  const author = typeof rawAuthor === "string" ? rawAuthor : s.author?.name;
   return {
-    author: author || undefined,
+    author: mcpAuthor(s),
     verified: Boolean(s.official),
     key: itemKey("mcp", s.slug || s.id),
     type: "mcp",

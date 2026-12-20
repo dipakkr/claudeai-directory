@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bookmark, Download, Star } from "lucide-react";
+import { Bookmark, Download, Heart, Star } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSignIn } from "@/components/auth/SignInDialog";
 import { commerceError, studioRequest } from "@/lib/studio-commerce";
@@ -14,7 +14,8 @@ interface EngagementData {
   download_count: number;
   my_rating: number | null;
   bookmarked: boolean;
-  can_rate: boolean;
+  liked: boolean;
+  like_count: number;
 }
 export default function Engagement({ slug }: { slug: string }) {
   const { user, isLoading, viewOnly } = useAuth();
@@ -25,15 +26,20 @@ export default function Engagement({ slug }: { slug: string }) {
   const [loadError, setLoadError] = useState<{ owner: string; slug: string }>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [value, setValue] = useState("");
   const data = state?.owner === owner && state.slug === slug ? state.data : undefined;
   useEffect(() => {
     if (isLoading) return;
-    const abort = new AbortController();
-    studioRequest<EngagementData>(`/skills/${encodeURIComponent(slug)}/engagement`, undefined, abort.signal).then(data => { setState({ owner, slug, data }); setLoadError(undefined); }).catch(() => {
-      if (!abort.signal.aborted) setLoadError({ owner, slug });
+    // This small read-only request may finish after navigation or an effect replay.
+    // Ignore that result instead of aborting fetch during React's cleanup.
+    let active = true;
+    studioRequest<EngagementData>(`/skills/${encodeURIComponent(slug)}/engagement`).then(data => {
+      if (!active) return;
+      setState({ owner, slug, data });
+      setLoadError(undefined);
+    }).catch(() => {
+      if (active) setLoadError({ owner, slug });
     });
-    return () => abort.abort();
+    return () => { active = false; };
   }, [slug, owner, isLoading, revision]);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -53,26 +59,51 @@ export default function Engagement({ slug }: { slug: string }) {
     const interval = window.setInterval(refreshVisible, 30_000);
     return () => { window.removeEventListener("focus", refreshVisible); window.clearInterval(interval); };
   }, []);
-  async function update(kind: "bookmark" | "rating") {
-    await requireAuth(kind === "bookmark" ? "save this skill" : "rate this skill", async () => {
+  async function update(kind: "bookmark" | "like") {
+    if (!data || viewOnly || busy) return;
+    await requireAuth(kind === "bookmark" ? "save this skill" : "like this skill", async () => {
       setBusy(true); setError("");
       try {
-        await studioRequest(`/skills/${encodeURIComponent(slug)}/${kind}`, kind === "bookmark" ? { saved: !data?.bookmarked } : { value: Number(value) }, undefined, "PUT");
+        const body = kind === "bookmark" ? { saved: !data.bookmarked } : { liked: !data.liked };
+        const updated = await studioRequest<EngagementData>(`/skills/${encodeURIComponent(slug)}/${kind}`, body, undefined, "PUT");
+        setState({ owner, slug, data: updated });
         setRevision(current => current + 1);
       } catch (caught) { setError(commerceError(caught)); }
       finally { setBusy(false); }
     });
   }
-  if (!data) return loadError?.owner === owner && loadError.slug === slug ? <p className={styles.note}>Skill activity couldn’t be loaded. <button className={styles.retry} onClick={() => setRevision(current => current + 1)}>Retry</button></p> : null;
+  if (loadError?.owner === owner && loadError.slug === slug) return <p className={styles.note}>Skill activity couldn’t be loaded. <button className={styles.retry} onClick={() => setRevision(current => current + 1)}>Retry</button></p>;
+  if (!data) return <span className={styles.note} role="status">Loading activity…</span>;
+  const rating = data.rating_average != null && data.rating_count > 0
+    ? `${data.rating_average.toFixed(1)} out of 5 from ${data.rating_count} ratings` : "No ratings yet";
+  const ratingLabel = data.my_rating ? `${rating}. Your rating is ${data.my_rating} out of 5` : rating;
+  const downloads = `${data.download_count} ${data.download_count === 1 ? "download" : "downloads"}`;
+  const likes = `${data.like_count} ${data.like_count === 1 ? "like" : "likes"}`;
+  const bookmarks = `${data.bookmark_count} ${data.bookmark_count === 1 ? "bookmark" : "bookmarks"}`;
+
   return <div className={styles.engagement}>
     <div className={styles.statsRow}>
-      <span aria-label={data.rating_count ? `${data.rating_average?.toFixed(1)} out of 5 from ${data.rating_count} ratings` : "0 ratings"}><Star size={15}/>{data.rating_count && data.rating_average != null ? <><strong>{data.rating_average.toFixed(1)}</strong><span>({data.rating_count})</span></> : "0 ratings"}</span>
-      <span title="Verified skill downloads"><Download size={15}/>{data.download_count} downloads</span>
-      <button type="button" aria-label={data.bookmarked ? "Remove saved skill" : "Save skill"} aria-pressed={data.bookmarked} disabled={busy || viewOnly} onClick={() => void update("bookmark")}><Bookmark size={15} fill={data.bookmarked ? "currentColor" : "none"}/>{data.bookmark_count}</button>
+      <span title={ratingLabel}>
+        <Star size={15} aria-hidden="true" fill={data.rating_count ? "currentColor" : "none"}/>
+        <span className="sr-only">{ratingLabel}</span>
+        <span aria-hidden="true">{data.rating_count && data.rating_average != null
+          ? <><strong>{data.rating_average.toFixed(1)}</strong> ({data.rating_count})</> : "No ratings yet"}</span>
+      </span>
+      <span title={downloads} aria-live="polite">
+        <Download aria-hidden="true" size={16}/><span aria-hidden="true">{data.download_count}</span>
+        <span className="sr-only">{downloads}</span>
+      </span>
+      {typeof data.like_count === "number" && <button type="button" aria-pressed={data.liked}
+        aria-label={`${data.liked ? "Unlike skill" : "Like skill"}, ${likes}`}
+        title={`${data.liked ? "Unlike" : "Like"} · ${likes}`} disabled={busy || viewOnly} onClick={() => void update("like")}>
+        <Heart size={16} aria-hidden="true" fill={data.liked ? "currentColor" : "none"}/>{data.like_count}
+      </button>}
+      <button type="button" aria-pressed={data.bookmarked}
+        aria-label={`${data.bookmarked ? "Remove bookmark" : "Bookmark skill"}, ${bookmarks}`}
+        title={`${data.bookmarked ? "Remove bookmark" : "Bookmark"} · ${bookmarks}`} disabled={busy || viewOnly} onClick={() => void update("bookmark")}>
+        <Bookmark size={16} aria-hidden="true" fill={data.bookmarked ? "currentColor" : "none"}/>{data.bookmark_count}
+      </button>
     </div>
-    <details className={styles.ratingDetails}><summary>{data.my_rating ? `Your rating: ${data.my_rating}/5` : "Rate this skill"}</summary>
-      {data.can_rate ? <div className={styles.ratingForm}><label>Rating<select aria-label="Your skill rating" value={value || String(data.my_rating || "")} onChange={event => setValue(event.target.value)}><option value="" disabled>Choose a rating</option>{[5, 4, 3, 2, 1].map(rating => <option value={rating} key={rating}>{rating} {rating === 1 ? "star" : "stars"}</option>)}</select></label><button className={styles.secondary} disabled={busy || viewOnly || !value} onClick={() => void update("rating")}>{busy ? "Saving…" : "Save rating"}</button></div> : <p className={styles.note}>Ratings are available to buyers and members with access to this skill.</p>}
-    </details>
     {error && <p className={styles.error} role="alert">{error}</p>}
   </div>;
 }

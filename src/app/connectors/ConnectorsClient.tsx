@@ -5,10 +5,14 @@ import Link from "next/link";
 import { Check, Plus, Search } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import ConnectorContinuation, { DIRECTORY_BATCH as PAGE } from "@/components/directory/ConnectorContinuation";
+import { mcpAuthor } from "@/lib/directory";
+import IntegrationLinks from "@/components/directory/IntegrationLinks";
 import type { MCPServer } from "@/types";
 
 type Connector = {
   mono: string;
+  author?: string;
   name: string;
   category: string;
   use: string;
@@ -21,6 +25,7 @@ type Connector = {
 type Shelf = {
   title: string;
   all: string;
+  href?: string;
   items: Connector[];
 };
 
@@ -96,6 +101,7 @@ function initials(value: string) {
 function connectorsFromServers(servers: MCPServer[]): Connector[] {
   return servers.map((server) => ({
     mono: initials(server.name),
+    author: mcpAuthor(server),
     name: server.name,
     category: server.category || "MCP",
     use: server.one_liner || server.description,
@@ -111,12 +117,16 @@ function shelvesFromConnectors(connectors: Connector[]): Shelf[] {
   const trending = connectors.filter((item) => item.badge === "Trending");
   const docsOrData = connectors.filter((item) => /data|research|productivity|business|development/i.test(item.category));
 
-  return [
+  const featured = [
     { title: "Top connectors", all: "Show all", items: connectors.slice(0, 9) },
     { title: "Trending this week", all: "Show all", items: (trending.length ? trending : official).slice(0, 6) },
     { title: "New connectors", all: "Show all", items: connectors.slice(9, 15) },
     { title: "Research & data", all: "Show all", items: (docsOrData.length ? docsOrData : connectors).slice(0, 6) },
   ].filter((shelf) => shelf.items.length > 0);
+  const shown = new Set(featured.flatMap(shelf => shelf.items));
+  const rest = connectors.filter(item => !shown.has(item));
+  if (rest.length) featured.push({ title: "More connectors", all: "All MCP servers", items: rest });
+  return featured;
 }
 
 function ConnectorCard({
@@ -158,6 +168,7 @@ function ConnectorCard({
             </span>
           )}
         </div>
+        {item.author && item.author.toLowerCase() !== item.name.toLowerCase() && <p className="truncate text-xs text-muted-foreground">by {item.author}</p>}
         <p className="mt-1 line-clamp-2 text-pretty text-[13.5px] leading-[1.45] text-muted-foreground">
           {item.use}
         </p>
@@ -187,24 +198,28 @@ function ConnectorShelf({
   saved: string[];
   toggleSave: (name: string) => void;
 }) {
+  const [visible, setVisible] = useState(PAGE);
   return (
     <section className="flex flex-col gap-5">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-[clamp(24px,2.4vw,32px)] font-medium leading-tight">{shelf.title}</h2>
-        <Link href="/submit" className="whitespace-nowrap text-sm font-medium text-primary hover:text-[var(--cad-accent-hover)]">
+        <Link href={shelf.href ?? "/mcp"} className="whitespace-nowrap text-sm font-medium text-primary hover:text-[var(--cad-accent-hover)]">
           {shelf.all} →
         </Link>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {shelf.items.map((item) => (
+        {shelf.items.slice(0, visible).map((item) => (
           <ConnectorCard
-            key={item.name}
+            key={item.href || item.name}
             item={item}
             saved={saved.includes(item.name)}
             onToggle={() => toggleSave(item.name)}
           />
         ))}
       </div>
+      {shelf.items.length > visible && (
+        <ConnectorContinuation visible={visible} total={shelf.items.length} setVisible={setVisible} />
+      )}
     </section>
   );
 }
@@ -226,21 +241,23 @@ export default function ConnectorsClient({
   const activeShelves = useMemo(() => (
     liveConnectors.length > 0 ? shelvesFromConnectors(liveConnectors) : shelves
   ), [liveConnectors]);
+  const allItems = useMemo(() => (
+    liveConnectors.length ? liveConnectors : shelves.flatMap((shelf) => shelf.items)
+  ), [liveConnectors]);
   const activeCategories = useMemo(() => (
-    ["All", ...Array.from(new Set(activeShelves.flatMap((shelf) => shelf.items.map((item) => item.category))))]
-  ), [activeShelves]);
-  const allItems = useMemo(() => activeShelves.flatMap((shelf) => shelf.items), [activeShelves]);
+    ["All", ...new Set(allItems.map((item) => item.category))]
+  ), [allItems]);
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
     return allItems.filter((item) => {
       const matchesCategory = category === "All" || item.category === category;
-      const matchesQuery = !normalized || `${item.name} ${item.use} ${item.category}`.toLowerCase().includes(normalized);
+      const matchesQuery = !normalized || `${item.name} ${item.use} ${item.category} ${item.author ?? ""}`.toLowerCase().includes(normalized);
       return matchesCategory && matchesQuery;
     });
   }, [allItems, category, query]);
 
   const visibleShelves = query.trim() || category !== "All"
-    ? [{ title: "Matching connectors", all: "Submit connector", items: filtered }]
+    ? [{ title: "Matching connectors", all: "Submit connector", href: "/submit?type=mcp", items: filtered }]
     : activeShelves;
 
   const toggleSave = (name: string) => {
@@ -262,7 +279,7 @@ export default function ConnectorsClient({
             <div className="min-w-0">
               <h1 className="text-[clamp(32px,4vw,42px)] font-medium leading-[1.08]">Connectors</h1>
               <p className="mt-2 max-w-[62ch] text-pretty text-base font-medium leading-[1.5] text-muted-foreground md:text-lg">
-                Not a list of apps: a guide to what people actually build with them.
+                Connect your apps to Claude. Follow a setup guide or find an MCP server for your tools.
               </p>
             </div>
           </div>
@@ -274,6 +291,7 @@ export default function ConnectorsClient({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search connectors"
+                aria-label="Search connectors"
                 className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
               />
             </label>
@@ -291,12 +309,13 @@ export default function ConnectorsClient({
               </select>
             </label>
             <Link
-              href="/submit"
-              className="inline-flex min-h-[62px] items-center justify-center rounded-[9px] bg-foreground px-7 text-base font-semibold text-background hover:bg-foreground/85"
+              href="/submit?type=mcp"
+              className="inline-flex min-h-[62px] items-center justify-center rounded-[9px] cad-primary-action px-7 text-base font-semibold"
             >
-              Add a workflow
+              Submit a connector
             </Link>
           </div>
+          <IntegrationLinks from="connectors" />
         </section>
 
         <section className="mx-auto max-w-[1180px] px-6 pb-14 sm:px-8">
@@ -337,7 +356,7 @@ export default function ConnectorsClient({
               </div>
               <Link
                 href="#top-connectors"
-                className="inline-flex min-h-12 items-center justify-center rounded-[9px] bg-foreground px-7 text-sm font-semibold text-background hover:bg-foreground/85"
+                className="inline-flex min-h-12 items-center justify-center rounded-[9px] cad-primary-action px-7 text-sm font-semibold"
               >
                 Explore this collection
               </Link>
@@ -366,7 +385,7 @@ export default function ConnectorsClient({
         <div id="top-connectors" className="mx-auto flex max-w-[1180px] flex-col gap-14 px-6 pb-[88px] sm:px-8">
           {visibleShelves.map((shelf) => (
             <ConnectorShelf
-              key={shelf.title}
+              key={JSON.stringify([shelf.title, category, query])}
               shelf={shelf}
               saved={saved}
               toggleSave={toggleSave}

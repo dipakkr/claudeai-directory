@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import styles from "./home-hero.module.css";
 import { useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { selectedDiscussions } from "@/lib/home-community";
@@ -83,12 +84,11 @@ export default function HomeCommunity({ threads, replies, unavailable }: { threa
     { id: "unanswered", label: "Needs a reply", items: items.filter(t => matchesTab(t, "unanswered")) },
   ];
   return (
-    <section id="community" aria-labelledby="community-heading" className="mx-auto mt-16 max-w-[1000px] scroll-mt-24 px-4 md:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="community-heading" className="text-2xl text-foreground">Community Discussion Forum</h2>
-        <Link href="/feed" className="inline-flex items-center gap-2 py-2 text-sm text-foreground underline underline-offset-4">Join the discussion <ArrowRight className="h-4 w-4" /></Link>
+    <section id="community" aria-labelledby="community-heading" className={`${styles.section} my-16 scroll-mt-24`}>
+      <div className={styles.sectionHeading}>
+        <div><p className={styles.eyebrow}>Conversations worth having</p><h2 id="community-heading">Ask Feed</h2><p>Questions, projects, and ideas from people building with Claude.</p></div>
+        <Link href="/feed">Join the discussion <ArrowRight size={14} aria-hidden="true" /></Link>
       </div>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">Questions, projects, and ideas from people building with Claude.</p>
       <Tabs defaultValue="recent" className="mt-5">
         <TabsList aria-label="Community discussions" className="h-auto max-w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0">
           {groups.map(group => <TabsTrigger key={group.id} value={group.id} className="rounded-none border-b-2 border-transparent px-3 py-3 data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none">{group.label}</TabsTrigger>)}

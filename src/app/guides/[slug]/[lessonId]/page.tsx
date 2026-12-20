@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import { fetchApi } from "@/lib/api-server";
 import type { GuideDetail, GuideLesson } from "@/types";
 import LessonPage from "./LessonClient";
@@ -90,7 +91,7 @@ export default async function LessonDetailPage({
           />
         </>
       )}
-      <LessonPage initialLesson={lesson ?? undefined} initialGuide={guide ?? undefined} />
+      <LessonPage initialLesson={lesson ?? undefined} initialGuide={guide ?? undefined} builderPreview={directoryLayoutEnabled} />
     </>
   );
 }

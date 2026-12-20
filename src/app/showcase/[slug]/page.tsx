@@ -286,7 +286,7 @@ export default async function ShowcaseDetailPage({
                       href={appUrl}
                       target="_blank"
                       rel="nofollow sponsored noopener noreferrer"
-                      className="inline-flex h-11 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+                      className="inline-flex h-11 items-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium transition-colors"
                     >
                       Visit website
                       <ExternalLink className="h-3.5 w-3.5" />

@@ -1,73 +1,178 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, ChevronRight, Check, FileImage, Monitor, Terminal } from "lucide-react";
-import MediaPreview from "../MediaPreview";
-import { evaluatedSkills, mediaAsset } from "@/data/studio/catalog";
+import { ArrowLeft, ArrowUpRight, Box, Check, CheckCheck, ChevronRight, Download, FileImage, FileText, Film, Layers3, Monitor, PackageOpen, Sparkles } from "lucide-react";
+import MediaPreviewLink from "../MediaPreviewLink";
+import { evaluatedSkills, mediaAsset, relatedSkills, type CatalogOutput } from "@/data/studio/catalog";
+import { formatLabels, outputFormat } from "@/data/studio/catalog-query";
+import downloads from "@/data/studio/downloads.json";
+import plannedPrices from "@/data/studio/planned-skill-prices.json";
+import { directoryLayoutEnabled as directory } from "@/components/directory/DirectoryShell";
+import heroStyles from "@/components/directory/directory-hero.module.css";
+import CopySkillText from "./CopySkillText";
 import OutputGallery from "./OutputGallery";
-import PurchasePanel from "../PurchasePanel";
+import ModelGallery from "./ModelGallery";
+import SlideViewer from "./SlideViewer";
+import SkillDownloadActions from "../SkillDownloadActions";
+import SkillSummary from "../SkillSummary";
+import SkillRuntimeCard from "../SkillRuntimeCard";
 import Engagement from "../Engagement";
+import StudioBreadcrumb from "../StudioBreadcrumb";
 import styles from "../detail.module.css";
-import media from "../media.module.css";
+import catalog from "../studio.module.css";
+import { JsonLd, BreadcrumbSchema } from "@/components/seo/JsonLd";
+import { mediaImage } from "@/data/studio/media-types";
 
-export function generateStaticParams() { return evaluatedSkills.map(skill => ({slug:skill.slug})); }
-export async function generateMetadata({ params }: { params: Promise<{slug:string}> }): Promise<Metadata> {
+const site = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
+const plannedSkillPrices: Readonly<Record<string, number | undefined>> = plannedPrices;
+
+export function generateStaticParams() { return evaluatedSkills.map(skill => ({ slug: skill.slug })); }
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const skill = evaluatedSkills.find(item => item.slug === slug);
   if (!skill) return {};
-  return { title:`${skill.name} outputs | Studio`, description:skill.description, alternates:{canonical:`/studio/${slug}`} };
+  const title = `${skill.name} skill | Claude Directory`;
+  const hero = mediaAsset(skill.assets[0]);
+  const { url, width, height } = mediaImage(hero);
+  return {
+    title: { absolute: title }, description: skill.description, alternates: { canonical: `/skills/${slug}` },
+    openGraph: { title, description: skill.description, url: `/skills/${slug}`, images: [{ url, width, height, alt: hero.alt }] },
+    twitter: { card: "summary_large_image", title, description: skill.description, images: [url] },
+  };
 }
-export default async function EvaluatedSkillPage({ params, searchParams }: { params: Promise<{slug:string}>; searchParams:Promise<{example?:string}> }) {
-  const {slug} = await params;
-  const {example} = await searchParams;
+
+export default async function EvaluatedSkillPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ example?: string; checkout?: string }> }) {
+  const { slug } = await params;
+  const { example, checkout } = await searchParams;
   const skill = evaluatedSkills.find(item => item.slug === slug);
   if (!skill) notFound();
+  const archive = downloads.find(item => item.slug === slug);
+  const related = relatedSkills(skill.slug);
+  const isModel = skill.type === "3D Models";
+  const isDeck = skill.type === "Slides";
+  const interactiveExamples = isDeck ? [] : skill.documents.filter(file => file.format === "html");
+  const otherDocuments = skill.documents.filter(file => !interactiveExamples.includes(file));
+  const exampleCount = isModel ? skill.modelExamples.length : isDeck ? skill.slideDecks.length : skill.examples.length;
+
+  // Only ship the selected skill's media to the client, including all deck slides.
+  const mediaIds = new Set([
+    ...skill.assets, skill.motion,
+    ...skill.examples.map(item => item.motionId),
+    ...skill.slideDecks.flatMap(deck => [deck.assetId, ...deck.slides]),
+    ...skill.modelExamples.map(item => item.assetId),
+  ]);
+  const media = Object.fromEntries([...mediaIds].flatMap(id => id ? [[id, mediaAsset(id)]] : []));
+  const { dependencies, costs } = skill;
+  const runtime = { slug, type: skill.type, package: skill.package, dependencies, costs };
+  const output = outputFormat({ output: skill.type as CatalogOutput["output"], skillSlug: skill.slug, tags: skill.tags });
+  const category = directory ? output : skill.type;
+  const formats = { Images: "Image", Video: "Video", Websites: "Website", "Web apps": "Web app", Slides: "Presentation", "3D Models": "3D model" };
+
+  const url = new URL(`/skills/${slug}`, site).href;
   return <main className={styles.page}>
-    <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/studio"><ArrowLeft size={14} /> All skills</Link><ChevronRight size={12}/><span>{skill.type}</span><ChevronRight size={12}/><span>{skill.name}</span></nav>
-    <div className={styles.productGrid}>
-      <section className={styles.preview} id="outputs" aria-label="Generated outputs">
-        <OutputGallery key={example ?? skill.slug} ids={skill.assets} motionId={skill.motion} initial={example}/>
-        <dl className={styles.runtimeCard}>
-          <div><dt>Created with</dt><dd>{skill.package}</dd></div>
-          <div><dt>You’ll need</dt><dd>{skill.dependencies}</dd></div>
-          <div><dt>Outside costs</dt><dd>{skill.costs}</dd></div>
-          <div><dt>Captured at</dt><dd>{skill.resolution}</dd></div>
-        </dl>
-      </section>
-      <section className={styles.summary} aria-label="Skill summary">
-        <div className={styles.productTags}><span>{skill.type} skill</span></div>
-        <div className={styles.productTitle}><h1>{skill.name}</h1></div>
-        <p className={styles.subtitle}>{skill.description}</p>
-        <Engagement slug={skill.slug}/>
-        <div className={styles.skillAttributes}><span><FileImage size={15}/>{skill.output}</span><span>{skill.assets.length} gallery images</span></div>
-        <dl className={styles.productFacts}>
-          <div><dt><Monitor size={16}/> Output size</dt><dd>{skill.resolution}</dd></div>
-          <div><dt><Terminal size={16}/> Requirements</dt><dd>{skill.dependencies}</dd></div>
-        </dl>
-        <PurchasePanel slug={skill.slug}/>
-        <a className={styles.secondaryButton} href="#workflow">See how it works <ArrowUpRight size={14}/></a>
-        <div className={styles.proof}><Check size={15}/><span>Generated and reviewed by Claude Directory</span></div>
-        <p className={styles.summaryStory}>{skill.story}</p>
-        <div className={styles.audience}><span>Useful for</span><div>{skill.audience.map(person => <span key={person}>{person}</span>)}</div></div>
-        <div className={styles.summaryFoot}><span>Source: Skillry</span><span>Reviewed Oct 28, 2026</span></div>
-      </section>
+    <BreadcrumbSchema items={[{name: "Skills", url: new URL("/skills", site).href}, {name: skill.name, url}]} />
+    <JsonLd data={{
+      "@context": "https://schema.org", "@type": "CreativeWork", name: skill.name, url,
+      description: skill.description, keywords: skill.tags, genre: formatLabels[output],
+      image: skill.assets.slice(0, 4).map(id => new URL(mediaImage(mediaAsset(id)).url, site).href),
+    }} />
+    <div className={directory ? styles.detailBar : undefined}>
+      <StudioBreadcrumb items={[{ label: directory ? formatLabels[output] : skill.type, href: `/skills?output=${encodeURIComponent(category)}` }, { label: skill.name }]} />
+      {directory && <CopySkillText />}
     </div>
-    <section className={styles.fitGrid} aria-label="Skill scope">
-      <div><h2>What you get</h2><ul>{skill.deliverables.map(item => <li key={item}><Check size={15}/><span>{item}</span></li>)}</ul></div>
-      <div><h2>Good fit</h2><ul>{skill.goodFor.map(item => <li key={item}><Check size={15}/><span>{item}</span></li>)}</ul></div>
-      <div><h2>Before you start</h2><ul>{skill.boundaries.map(item => <li key={item}><Terminal size={15}/><span>{item}</span></li>)}</ul></div>
-    </section>
-    <nav className={styles.sectionNav} aria-label="Skill details"><a href="#outputs">Outputs</a><a href="#workflow">Workflow</a><a href="#testing">Testing notes</a><a href="#prompt">Example prompt</a></nav>
-    <section className={styles.details} id="workflow" aria-label="How it runs and what was tested">
-      <h2 className={styles.aboutTitle}>From brief to finished output</h2>
-      <div className={media.evidence}>
-        <div><h3>How to run it</h3><ol>{skill.steps.map(step => <li key={step}>{step}</li>)}</ol></div>
-        <div id="testing"><h3>What we tested</h3><ul>{skill.checks.map(check => <li key={check}>{check}</li>)}</ul><p>{skill.limits}</p></div>
+    <div className={styles.productGrid}>
+      <SkillSummary>
+        <div className={styles.summaryIntro}>
+          {directory && <span className={heroStyles.kicker}>{formats[output]} skill</span>}
+          <h1>{skill.name}</h1>
+          <p className={styles.subtitle}>{skill.description}</p>
+          <div className={styles.summaryEngagement}><Engagement slug={skill.slug} /></div>
+        </div>
+        <div className={styles.summaryOffer} id="download" style={{ scrollMarginTop: 100 }}>
+          {archive ? <SkillDownloadActions runtime={directory ? runtime : undefined} directory={directory} slug={skill.slug} name={skill.name}
+            plannedAmount={plannedSkillPrices[skill.slug]} archive={{ bytes: archive.bytes, sha256: archive.sha256 }}
+            exampleCount={exampleCount} checkoutCancelled={checkout === "cancelled"} /> : <div className={styles.downloadPanel}>
+            <strong>Preview available</strong>
+            <p className={styles.packageContents}>You can view the examples below. The reusable skill is unavailable for purchase or download.</p>
+            <a className={styles.includedLink} href="#outputs">{isDeck ? "View slides" : skill.type === "Video" ? "Watch preview" : "View examples"} <ArrowUpRight size={14} aria-hidden="true" /></a>
+          </div>}
+          {directory && !archive && <SkillRuntimeCard skill={runtime} compact previewOnly />}
+          <div className={styles.audience}><span>Made for</span><div>{skill.audience.map(label => <span key={label}><span className={styles.audienceLabel}>{label}</span></span>)}</div></div>
+        </div>
+      </SkillSummary>
+
+      <section className={styles.preview} id="outputs" aria-label="Generated outputs">
+        {isModel ? <ModelGallery media={media} key={example ?? skill.slug} examples={skill.modelExamples} requests={skill.examples} initial={example} /> : isDeck ? <SlideViewer media={media} key={example ?? skill.slug} decks={skill.slideDecks} initial={example} documents={skill.documents} /> : <OutputGallery media={media} specs={directory ? skill.resolution : undefined} shareCrops={skill.tags.includes("OG images")} directory={directory} key={example ?? skill.slug} ids={skill.assets} motionId={skill.motion} initial={example} examples={skill.examples} />}
+        {(!directory || isDeck || isModel) && <div className={styles.previewFacts}><span><Monitor size={14} aria-hidden="true" />{skill.resolution}</span></div>}
+      </section>
+
+      <div className={styles.detailContent}>
+        {directory && <section className={styles.contentSection} aria-labelledby="output-summary">
+          <h2 id="output-summary">What you can make with {skill.name}</h2>
+          <p className={styles.story}>{skill.story}</p>
+          <p className={styles.story}><strong>Output</strong> · {skill.output}</p>
+          {skill.examples.length > 1 && !isModel && !isDeck && <ul className="mt-4 grid gap-3 text-sm leading-relaxed">
+            {skill.examples.slice(0, 3).map(example => <li key={example.assetId}>
+              <a className="font-medium underline underline-offset-4" href={`/skills/${slug}?example=${encodeURIComponent(example.assetId)}#outputs`}>{example.title}</a>
+              {example.brief && <span className="text-muted-foreground"> · {example.brief}</span>}
+            </li>)}
+          </ul>}
+        </section>}
+        {interactiveExamples.map(interactive => <div key={interactive.href} className={styles.documentLinks}>
+          <a href={interactive.href} target="_blank" rel="noopener noreferrer">
+            <Monitor size={20} aria-hidden="true" />
+            <span><strong>Open interactive example</strong><small>{interactive.label}</small></span>
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+          <a href={interactive.href} download aria-label={`Download the example · ${interactive.label}`}>
+            <FileText size={20} aria-hidden="true" />
+            <span><strong>Download the example</strong><small>{interactiveExamples.length > 1 ? interactive.label : "Self-contained HTML"}</small></span>
+            <Download size={17} aria-hidden="true" />
+          </a>
+        </div>)}
+        {!isDeck && otherDocuments.length > 0 && <section className={styles.documentExamples} aria-labelledby="document-examples-title">
+          <h2 id="document-examples-title">Download the examples</h2>
+          <div className={styles.documentLinks}>{otherDocuments.map(document => <a key={document.href} href={document.href} download type={document.format === "html" ? "text/html" : document.format === "pptx" ? "application/vnd.openxmlformats-officedocument.presentationml.presentation" : "application/pdf"}>
+            <FileText size={20} aria-hidden="true" />
+            <span><strong>{document.label || "Download example"}</strong><small>{document.pages} {document.format === "html" || document.format === "pptx" ? "slides" : document.pages === 1 ? "page" : "pages"} · {document.format === "html" ? "Editable HTML" : document.format === "pptx" ? "PowerPoint" : "PDF"}</small></span>
+            <Download size={17} aria-hidden="true" />
+          </a>)}</div>
+        </section>}
+        {!directory && <SkillRuntimeCard skill={runtime} />}
+        <nav className={styles.sectionNav} aria-label="Skill details"><a href="#included">What you get</a><a href="#workflow">How it works</a><a href="#testing">Testing</a><a href="#faq">FAQ</a></nav>
+
+        <section className={styles.contentSection} id="included" aria-labelledby="included-title">
+          {!directory && <div className={styles.sectionEyebrow}><PackageOpen size={15} aria-hidden="true" />{archive ? "Inside the download" : "About this skill"}</div>}
+          <h2 id="included-title">{directory ? archive ? "What’s included" : "About this skill" : "A skill you can make your own."}</h2>
+          {!directory && <p className={styles.story}>{skill.story}</p>}
+          <div className={styles.deliverables}>{skill.deliverables.map((item, index) => <div key={item}><span className={styles.deliverableIcon}>{index === 0 ? <FileText size={18} aria-hidden="true" /> : index === 1 ? <Layers3 size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}</span><p>{item}</p></div>)}</div>
+        </section>
+
+        <section className={styles.fitSection} aria-label="Who this skill is for">
+          <div><h3>A good fit for</h3><ul>{skill.goodFor.map(item => <li key={item}><Check size={14} aria-hidden="true" /><span>{item}</span></li>)}</ul></div>
+          <div><h3>Know before you start</h3><ul>{skill.boundaries.map(item => <li key={item}><span className={styles.listDot} /><span>{item}</span></li>)}</ul></div>
+        </section>
+
+        <section className={styles.contentSection} id="workflow" aria-labelledby="workflow-title">
+          {!directory && <div className={styles.sectionEyebrow}><Sparkles size={15} aria-hidden="true" />From brief to output</div>}
+          <h2 id="workflow-title">{directory ? `How to use ${skill.name}` : "Bring the idea. Follow the skill."}</h2>
+          {skill.usage && <p className={styles.story}>{skill.usage}</p>}
+          <ol className={styles.steps}>{skill.steps.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></li>)}</ol>
+          <div className={styles.prompt} id="prompt"><div>{directory ? <><span>Example request</span><CopySkillText request={skill.prompt}/></> : <><span>You say</span><span>Example request</span></>}</div><p>{skill.prompt}</p><a href="#outputs">See the outputs <ArrowUpRight size={13} aria-hidden="true" /></a></div>
+        </section>
+
+        <section className={styles.testing} id="testing" aria-labelledby="testing-title">
+          <div className={styles.testingHeading}><CheckCheck size={20} aria-hidden="true" /><div><h2 id="testing-title">What we tested</h2>{!directory && <p>Here is what was tested for this skill.</p>}</div></div>
+          <ul>{skill.checks.map(check => <li key={check}><Check size={14} aria-hidden="true" /><span>{check}</span></li>)}</ul>
+          <details><summary>Testing scope and limitations <ChevronRight size={15} aria-hidden="true" /></summary><p>{skill.limits}</p></details>
+        </section>
+
+        <section className={styles.faq} id="faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>{skill.faq.map(item => <details key={item.question}><summary>{item.question}<ChevronRight size={16} aria-hidden="true" /></summary><p>{item.answer}</p></details>)}</section>
+        {skill.tags.length > 0 && <div className={styles.topicLinks}><span>Explore related topics</span>{skill.tags.map(tag => <Link key={tag} href={`/skills?tag=${encodeURIComponent(tag)}`}>{tag}</Link>)}</div>}
       </div>
-      <div className={media.prompt} id="prompt"><strong>The request behind this output</strong><p>{skill.prompt}</p></div>
-    </section>
-    <section className={styles.faq} aria-labelledby="faq-title"><h2 id="faq-title">Questions, answered</h2>{skill.faq.map(item => <details key={item.question}><summary>{item.question}<ChevronRight size={16}/></summary><p>{item.answer}</p></details>)}</section>
-    <section className={styles.related} aria-labelledby="related-title"><div><h2 id="related-title">Keep exploring</h2><Link href="/studio">All skills <ArrowUpRight size={14}/></Link></div><div className={styles.relatedGrid}>{evaluatedSkills.filter(item => item.slug !== skill.slug).map(item => <Link href={`/studio/${item.slug}`} key={item.slug}><div><MediaPreview asset={mediaAsset(item.assets[0])}/></div><span>{item.type}</span><h3>{item.name}</h3><p>{item.description}</p></Link>)}</div></section>
-    <footer className={styles.bottom}><Link href="/studio"><ArrowLeft size={14}/> Back to all outputs</Link><span>{skill.output} · {skill.resolution}</span></footer>
+    </div>
+
+    <section className={styles.related} aria-labelledby="related-title"><div><h2 id="related-title">Related skills</h2><Link href="/skills">View all skills <ArrowUpRight size={14} aria-hidden="true" /></Link></div><div className={catalog.outputGrid}>{related.map(item => <article className={catalog.outputCard} key={item.slug}><MediaPreviewLink className={catalog.outputImage} href={`/skills/${item.slug}`} name={item.name} asset={mediaAsset(item.assets[0])} motion={item.motion ? mediaAsset(item.motion) : undefined}><span className={catalog.outputType} title={item.type} aria-label={item.type}>{item.type === "Video" ? <Film size={14}/> : item.type === "Slides" ? <Layers3 size={14}/> : item.type === "Web" ? <Monitor size={14}/> : item.type === "3D Models" ? <Box size={14}/> : <FileImage size={14}/>}</span></MediaPreviewLink><div className={catalog.cardTitle}><Link href={`/skills/${item.slug}`} title={item.name}>{item.name}</Link></div></article>)}</div></section>
+    <footer className={styles.bottom}><Link href="/skills"><ArrowLeft size={14} aria-hidden="true" />Back to all skills</Link><span>{skill.output}</span></footer>
   </main>;
 }

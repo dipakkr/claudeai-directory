@@ -1,0 +1,71 @@
+.row {
+  container: launch / inline-size;
+  color: var(--builder-text, var(--color-foreground));
+  --row-muted: var(--builder-muted, var(--color-muted-foreground));
+  --row-accent: var(--builder-accent, var(--color-primary));
+}
+.row + .row { border-top: 1px solid var(--builder-border, var(--color-border)); }
+
+.layout, .details {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.layout {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  padding-inline: 4px;
+}
+.details {
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  min-height: 72px;
+  padding-block: 12px;
+  border-radius: 6px;
+}
+.logo > span { width: 100%; height: auto; aspect-ratio: 1; }
+.summary { min-width: 0; overflow-wrap: anywhere; }
+.title { display: flex; align-items: baseline; gap: 6px; }
+.title h3 { font-weight: 600; letter-spacing: -.02em; font-size: 16px; line-height: 1.3; }
+.title > svg { align-self: center; }
+.rank { color: var(--row-muted); font-variant-numeric: tabular-nums; font-weight: 500; }
+.summary p {
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--row-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin-top: 4px;
+  color: var(--row-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.meta > span { max-width: 100%; }
+.chip {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  overflow-wrap: anywhere;
+}
+.vote { display: flex; align-items: center; justify-content: flex-end; }
+.vote button { min-height: 44px; min-width: 54px; }
+.details:is(:hover, :focus-visible) h3 { color: var(--row-accent); }
+.vote button:hover { border-color: var(--row-accent); }
+.details:focus-visible, .vote button:focus-visible { outline: 2px solid var(--row-accent); outline-offset: 2px; }
+
+@container launch (width < 520px) {
+  .layout { gap: 8px; }
+  .details { grid-template-columns: 36px minmax(0, 1fr); gap: 9px; }
+  .title h3 { font-size: 15px; }
+  .summary p { font-size: 13px; }
+  .vote button { min-width: 44px; padding-inline: 7px; gap: 4px; }
+}

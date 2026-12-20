@@ -2,11 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BadgeCheck } from "lucide-react";
 
+import { weeklyAwardRank } from "@/lib/weekly-badge";
 import { faviconFor } from "@/lib/directory";
+import LaunchLogoImage from "./LaunchLogoImage";
 import { launchTheme } from "@/lib/launch-theme";
 import type { ShowcaseProject } from "@/types";
-
-/** One look for launch lists everywhere (homepage, /launches, related): DevHunt-style plain rows. */
+import styles from "./launch-row.module.css";
 
 export const launchCategory = (p: ShowcaseProject) => p.category?.trim() || p.tech_stack?.[0]?.trim() || "Claude app";
 const pitch = (p: ShowcaseProject) => p.tagline?.trim() || p.description.trim();
@@ -25,12 +26,7 @@ export function LaunchLogo({ project, size = "md" }: { project: ShowcaseProject;
       className={`flex shrink-0 items-center justify-center overflow-hidden border font-semibold ${box}`}
       style={{ background: `linear-gradient(180deg, ${theme.top}, ${theme.bottom})`, borderColor: `${theme.accent}40`, color: theme.accent }}
     >
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element -- maker's logo or site favicon
-        <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" referrerPolicy="no-referrer" />
-      ) : (
-        project.title.trim()[0]?.toUpperCase() || "L"
-      )}
+      <LaunchLogoImage key={src} src={src} fallback={project.title.trim()[0]?.toUpperCase() || "L"} />
     </span>
   );
 }
@@ -41,11 +37,6 @@ export function TodayDelta({ upvotes = 0, className = "" }: { upvotes?: number; 
   return <span className={`inline-flex items-center font-mono text-[12px] text-green-600 dark:text-green-400 ${className}`}>▲ +{upvotes} today</span>;
 }
 
-function Rank({ n }: { n: number }) {
-  return <span className={`w-5 shrink-0 text-center font-mono text-sm tabular-nums ${n <= 3 ? "text-primary" : "text-muted-foreground"}`}>{n}</span>;
-}
-
-/** Full row: rank, logo, name, pitch, a mono meta line, "by maker", and an action on the right (upvote). */
 export function LaunchListRow({
   project,
   rank,
@@ -53,6 +44,7 @@ export function LaunchListRow({
   upvotesToday = 0,
   right,
   surface,
+  compact = false,
 }: {
   project: ShowcaseProject;
   rank: number;
@@ -60,54 +52,38 @@ export function LaunchListRow({
   upvotesToday?: number;
   right: ReactNode;
   surface: string;
+  compact?: boolean;
 }) {
-  const maker = project.author_name || project.author_username;
-  const meta = [impressions > 0 ? `${impressions.toLocaleString("en-US")} impressions` : null, launchCategory(project), project.topics?.[0]].filter(Boolean) as string[];
+  const metadata = [...new Set([project.category, ...(project.topics ?? [])].map(label => label?.trim()).filter(Boolean))];
+  const slug = encodeURIComponent(project.id);
+  const award = weeklyAwardRank(project);
+  const titleId = `launch-title-${slug}`;
   return (
-    <li data-launch-impression={project.id} data-surface={surface} className="border-b border-border last:border-b-0">
-      <div className="-mx-3 flex items-center gap-4 rounded-[8px] px-3 py-4 transition-colors hover:bg-foreground/[0.05]">
-        <Rank n={rank} />
-        <Link href={`/launches/${encodeURIComponent(project.id)}`} className="group flex min-w-0 flex-1 items-center gap-4">
-          <LaunchLogo project={project} />
-          <div className="min-w-0 flex-1">
-            <div className="flex min-w-0 items-center gap-1.5">
-              <h3 className="truncate font-sans text-[16px] font-medium leading-tight text-foreground group-hover:underline">{project.title}</h3>
-              {(project.badge_verified || project.admin_verified) && <BadgeCheck className="h-4 w-4 shrink-0 fill-amber-400 text-background" aria-label={project.admin_verified ? "Listing verified" : "Badge verified"} />}
-              {project.featured && <FeaturedTag />}
-              {project.promoted && (
-                <span className="shrink-0 rounded-[4px] border border-primary/40 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-primary">Promoted</span>
+    <li data-launch-impression={project.id} data-surface={surface} className={styles.row}>
+      <div className={styles.layout}>
+        <Link prefetch={compact ? false : undefined} href={`/launches/${slug}`} className={styles.details} aria-labelledby={titleId}>
+          <span className={styles.logo}><LaunchLogo project={project} /></span>
+          <div className={styles.summary}>
+            <div className={styles.title}>
+              <h3 id={titleId}><span className={styles.rank}><span className="sr-only">Rank </span>{rank}.</span> {project.title}</h3>
+              {(project.badge_verified || project.admin_verified) && (
+                <BadgeCheck size={16} className="shrink-0 fill-amber-400 text-background" aria-label={project.admin_verified ? "Listing verified" : "Badge verified"} />
               )}
             </div>
-            <p className="mt-1 line-clamp-1 text-[15px] leading-6 text-muted-foreground">{pitch(project)}</p>
-            {/* One line: type · topic · today's upvotes · by maker (keeps rows short). */}
-            <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-muted-foreground">
-              {meta.map((item, i) => (
-                <span key={item} className="inline-flex items-center gap-2 font-mono text-[12px] text-muted-foreground/80">
-                  {i > 0 && <span aria-hidden>·</span>}
-                  {item}
-                </span>
-              ))}
-              {upvotesToday > 0 && (
-                <span className="inline-flex items-center gap-2">
-                  <span aria-hidden className="text-muted-foreground/80">·</span>
-                  <TodayDelta upvotes={upvotesToday} />
-                </span>
-              )}
-              {maker && (
-                <span className="inline-flex min-w-0 items-center gap-1.5">
-                  <span aria-hidden className="text-muted-foreground/80">·</span>
-                  by
-                  {project.author_avatar && (
-                    // eslint-disable-next-line @next/next/no-img-element -- maker avatar
-                    <img src={project.author_avatar} alt="" className="h-4 w-4 rounded-full object-cover" referrerPolicy="no-referrer" />
-                  )}
-                  <span className="truncate text-foreground/90">{maker}</span>
-                </span>
-              )}
-            </p>
+            <p>{pitch(project)}</p>
+            {(award || metadata.length > 0 || project.featured || project.promoted || upvotesToday > 0 || impressions > 0) && (
+              <div className={styles.meta}>
+                {award && <span className="font-semibold text-foreground">#{award} Launch of the Week</span>}
+                {metadata.map(label => <span key={label} className={styles.chip}>{label}</span>)}
+                {project.featured && <span>Featured</span>}
+                {project.promoted && <span>Promoted</span>}
+                <TodayDelta upvotes={upvotesToday} />
+                {impressions > 0 && <span>{impressions.toLocaleString("en-US")} impressions</span>}
+              </div>
+            )}
           </div>
         </Link>
-        {right}
+        <div className={styles.vote}>{right}</div>
       </div>
     </li>
   );

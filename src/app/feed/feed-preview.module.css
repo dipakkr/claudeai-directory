@@ -1,0 +1,96 @@
+.feedLayout,
+.postLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.feedLayout { max-width: 1160px; }
+.postLayout { max-width: 1040px; }
+
+header + .feedLayout { margin-block-start: 18px; }
+.feedContent { min-width: 0; }
+.posts { margin-block-start: 13px; }
+
+.quote {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 3cqw 39cqw 3cqw 6cqw;
+  background-color: #fff4db;
+  background-image: radial-gradient(#8b65471f .7px, transparent .8px);
+  background-size: 2.4cqw 2.4cqw;
+  color: #251c31;
+}
+
+.conversation {
+  position: absolute;
+  inset: 0 1.5cqw 0 auto;
+  height: 100%;
+  width: 38cqw;
+}
+
+.quote::before {
+  content: "“";
+  font: 700 14cqw/.95 Georgia, serif;
+  height: 7cqw;
+  color: #d6552d;
+}
+
+.quote p {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font: 550 5cqw/1.12 var(--font-source-serif), Georgia, serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.quote footer {
+  margin-top: 2.8cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 550 max(10px, 2.5cqw)/1.35 var(--builder-mono);
+}
+
+.quote footer::before { content: "— "; }
+
+.tabs a[aria-current="page"] {
+  border-color: var(--builder-border);
+  color: var(--builder-accent);
+  background: var(--builder-selected, var(--builder-surface));
+}
+
+.tweetControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.feedLayout > aside,
+.postLayout > aside {
+  top: calc(var(--builder-bar, 56px) + 16px);
+}
+
+.postTitle {
+  margin-block-start: 16px;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1160px) {
+  .feedLayout { grid-template-columns: minmax(0, 1fr) clamp(324px, 26vw, 388px); }
+  .feedLayout > aside { display: block; position: sticky; }
+}
+@media (min-width: 1280px) {
+  .postLayout {
+    grid-template-columns: minmax(0, 1fr) 265px;
+  }
+}

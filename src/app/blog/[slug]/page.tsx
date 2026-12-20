@@ -3,8 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import indexStyles from "@/components/directory/directory-index.module.css";
 import PageBreadcrumb from "@/components/layout/PageBreadcrumb";
 import BlogMarkdown from "@/components/blog/BlogMarkdown";
 import TocNav from "@/components/blog/TocNav";
@@ -22,6 +22,9 @@ import {
   sourceLinks,
   tableOfContents,
 } from "@/lib/blog";
+import BlogCover from "@/components/blog/BlogCover";
+import BlogSponsor from "@/components/blog/BlogSponsor";
+import styles from "@/components/blog/blog.module.css";
 import type { BlogPost } from "@/types";
 import { pageTitle } from "@/lib/seo";
 
@@ -78,8 +81,6 @@ export default async function BlogPostPage({ params }: Props) {
   const community = post.source === "community";
   const allowed = post.followed_external_urls;
   const restricted = allowed !== undefined;
-  const secondaryRel = restricted ? "nofollow noopener noreferrer" : "noopener noreferrer";
-  // Keep explicit sources, but avoid repeating a restricted article's inline links.
   const sources = restricted && !post.sources?.length ? null : sourceLinks(post);
   const profile = authorHref(post);
   const others = (allPosts ?? []).filter((p) => p.id !== post.id);
@@ -98,7 +99,7 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   return (
-    <div className="cad-shell flex flex-col">
+    <>
       <BlogPostingSchema post={post} />
       <BlogBreadcrumbSchema
         items={[
@@ -107,24 +108,22 @@ export default async function BlogPostPage({ params }: Props) {
           { name: post.title, url: postUrl(post.id) },
         ]}
       />
-      <Header />
       <main className="flex-1">
-        <div className="mx-auto max-w-[1160px] px-4 pb-20 pt-8 md:px-8 md:pt-12">
+        <div className={directoryLayoutEnabled ? indexStyles.index : styles.container} style={directoryLayoutEnabled ? { maxWidth: 990 } : undefined}>
           <PageBreadcrumb items={[{ label: "Blog", href: "/blog" }, { label: post.title }]} />
 
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,720px)_220px] lg:justify-between">
-            <article className="min-w-0">
-              <header>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]">
+              <header className={directoryLayoutEnabled ? "mb-7 mt-5 max-w-[800px]" : styles.articleHeader}>
+                <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em]${directoryLayoutEnabled ? " mb-2" : ""}`}>
                   <Link href={`/blog?category=${encodeURIComponent(post.category)}`} className="text-primary hover:underline">
                     {post.category}
                   </Link>
                   {community ? <span className="text-muted-foreground">Community post</span> : null}
                 </div>
 
-                <h1 className="mt-4 text-balance text-[clamp(32px,4.4vw,46px)] font-normal leading-[1.1] text-foreground">
+                <h1 id="article-title" className={directoryLayoutEnabled ? indexStyles.title : undefined}>
                   {post.title}
                 </h1>
+                {summary ? <p className={directoryLayoutEnabled ? indexStyles.description : styles.articleSummary}>{summary}</p> : null}
 
                 <div className="mt-6 flex items-center gap-3">
                   <AuthorAvatar post={post} />
@@ -143,12 +142,7 @@ export default async function BlogPostPage({ params }: Props) {
                   </div>
                 </div>
 
-                {summary ? (
-                  <div className="mt-8 rounded-lg border border-border bg-card px-5 py-4">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">In short</p>
-                    <p className="mt-2 text-pretty text-[16px] leading-7 text-foreground">{summary}</p>
-                  </div>
-                ) : null}
+
 
                 {community || originalHost ? (
                   <p className="mt-4 text-[13px] leading-6 text-muted-foreground">
@@ -156,7 +150,7 @@ export default async function BlogPostPage({ params }: Props) {
                     {originalHost && post.canonical_url ? (
                       <>
                         Originally published on{" "}
-                        <a href={post.canonical_url} rel={secondaryRel} target="_blank" className="underline underline-offset-4 hover:text-foreground">
+                        <a href={post.canonical_url} rel={community ? "nofollow ugc noopener noreferrer" : restricted ? "nofollow noopener noreferrer" : "noopener noreferrer"} target="_blank" className="underline underline-offset-4 hover:text-foreground">
                           {originalHost}
                         </a>
                         .
@@ -166,8 +160,11 @@ export default async function BlogPostPage({ params }: Props) {
                 ) : null}
               </header>
 
+          <div className={directoryLayoutEnabled ? "grid gap-8 border-t border-border pt-6" : styles.articleGrid}>
+            <article className={styles.articleBody} aria-labelledby="article-title">
+
               {toc.length > 1 ? (
-                <details className="mt-8 rounded-lg border border-border lg:hidden">
+                <details className={directoryLayoutEnabled ? "mb-6 rounded-lg border border-border" : "mt-8 rounded-lg border border-border lg:hidden"}>
                   <summary className="cursor-pointer select-none px-4 py-3 text-sm text-foreground">On this page</summary>
                   <ol className="space-y-1 border-t border-border px-4 py-3">
                     {toc.map((item) => (
@@ -182,7 +179,7 @@ export default async function BlogPostPage({ params }: Props) {
               ) : null}
 
               {post.cover_image ? (
-                <figure className="my-8">
+                <figure className="mb-8">
                   <Image src={post.cover_image} alt={post.cover_image_alt || post.title} width={1672} height={941} priority unoptimized className="h-auto w-full rounded-lg" />
                   {post.cover_image_caption ? <figcaption className="mt-2 text-xs text-muted-foreground">{post.cover_image_caption}</figcaption> : null}
                 </figure>
@@ -210,7 +207,7 @@ export default async function BlogPostPage({ params }: Props) {
                         <a
                           href={link.url}
                           target="_blank"
-                          rel={community ? "nofollow ugc noopener noreferrer" : secondaryRel}
+                          rel={community ? "nofollow ugc noopener noreferrer" : restricted ? "nofollow noopener noreferrer" : "noopener noreferrer"}
                           className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
                         >
                           {link.text}
@@ -248,9 +245,10 @@ export default async function BlogPostPage({ params }: Props) {
                   <Discussion /> from components/discussion here. */}
             </article>
 
-            <aside className="hidden lg:block">
-              <div className="sticky top-24 space-y-8">
-                {toc.length > 1 ? <TocNav items={toc} /> : null}
+            <aside aria-label="Article resources">
+              <div className={directoryLayoutEnabled ? "grid gap-5" : styles.sidebar}>
+                {!directoryLayoutEnabled && toc.length > 1 ? <div className="hidden lg:block"><TocNav items={toc} /></div> : null}
+                <BlogSponsor compact />
                 <div className="border-t border-border pt-6">
                   <p className="text-sm leading-6 text-muted-foreground">Built something with Claude worth writing up?</p>
                   <Link href="/blog/submit" className="mt-2 inline-flex items-center gap-1 text-sm text-foreground underline underline-offset-4 hover:text-primary">
@@ -296,6 +294,7 @@ export default async function BlogPostPage({ params }: Props) {
                 {related.map((p) => (
                   <li key={p.id}>
                     <Link href={`/blog/${p.id}`} className="group block h-full rounded-lg border border-border p-5 hover:border-foreground/30">
+                      <div className={styles.relatedCover}><BlogCover post={p} /></div>
                       <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">{p.category}</span>
                       <span className="mt-2 block text-pretty text-[17px] leading-snug text-foreground group-hover:underline group-hover:decoration-border group-hover:underline-offset-4">
                         {p.title}
@@ -328,7 +327,6 @@ export default async function BlogPostPage({ params }: Props) {
           </section>
         </div>
       </main>
-      <Footer nofollowExternal={restricted} />
-    </div>
+    </>
   );
 }

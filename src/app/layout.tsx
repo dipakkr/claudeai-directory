@@ -11,10 +11,13 @@ import { OpenPanelComponent } from '@openpanel/nextjs';
 import { ExternalLinkTracker } from "@/components/tracking/ExternalLinkTracker";
 import { VisitBeacon } from "@/components/tracking/VisitBeacon";
 import { ViewAsBanner } from "@/components/layout/ViewAsBanner";
+import { ReleaseSummaryProvider } from "@/components/layout/ReleaseMenu";
+import { RELEASE_SUMMARY } from "./anthropic-claude-release-timelines/timeline-data";
 import { LaunchImpressions } from "@/components/tracking/LaunchImpressions";
 import { KeyClickTracker } from "@/components/tracking/KeyClickTracker";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { Suspense } from "react";
+import { directoryLayoutEnabled, PersistentDirectoryLayout } from "@/components/directory/DirectoryShell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,6 +29,7 @@ const sourceSerif = Source_Serif_4({
   variable: "--font-source-serif",
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -34,6 +38,7 @@ const geistMono = Geist_Mono({
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
+
 const DEFAULT_TITLE = "Claude AI Directory: MCP Servers, Skills & Agents";
 const DEFAULT_DESCRIPTION =
   "Find Claude MCP servers, Claude Code skills, agents and prompts. Browse install commands, setup guides and community resources for building with Claude.";
@@ -106,6 +111,14 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${sourceSerif.variable} ${geistMono.variable} antialiased overflow-x-hidden`}
       >
+        {/* Apply session layout choices before the first frame, including streamed route skeletons. */}
+        {directoryLayoutEnabled && <script dangerouslySetInnerHTML={{ __html: `
+          try {
+            const root = document.documentElement;
+            root.toggleAttribute("data-cad-hide-banner", sessionStorage.getItem("cad:skills-dismissed") === "1");
+            root.toggleAttribute("data-cad-hide-rail", sessionStorage.getItem("cad:sidebar-collapsed") === "1");
+          } catch {}
+        ` }} />}
         <Providers initialReach={initialReach} initialSponsors={initialSponsors}>
           {/* Discord announcement banner paused; the component stays in components/layout/AnnouncementBanner.tsx. */}
           <ViewAsBanner />
@@ -117,11 +130,10 @@ export default async function RootLayout({
           <Suspense fallback={null}>
             <NavigationProgress />
           </Suspense>
-          {children}
-          {process.env.NEXT_PUBLIC_LOCAL_PREVIEW === "true" && <div className="fixed bottom-0 left-0 z-50 bg-amber-200 px-3 py-1 text-xs text-black">Local preview · simulated payments · no public changes</div>}
+          <ReleaseSummaryProvider value={RELEASE_SUMMARY}>{directoryLayoutEnabled ? <PersistentDirectoryLayout>{children}</PersistentDirectoryLayout> : children}</ReleaseSummaryProvider>
         </Providers>
 
-        {process.env.NEXT_PUBLIC_LOCAL_PREVIEW !== "true" && <>
+        {process.env.NODE_ENV === "production" && <>
         {/* Google Analytics */}
         <Script
           strategy="afterInteractive"

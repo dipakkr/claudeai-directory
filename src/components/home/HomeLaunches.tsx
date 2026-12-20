@@ -2,9 +2,24 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Plus } from "lucide-react";
 import { LaunchVoteButton } from "@/components/launches/LaunchVoteButton";
 import { LaunchLogo, launchCategory, TodayDelta } from "@/components/launches/LaunchListRow";
-import { publicLaunches } from "@/lib/home-community";
+import { rankedLaunches } from "@/lib/home-community";
 import type { ShowcaseProject } from "@/types";
 import styles from "./home-launches.module.css";
+
+const addedDateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+function AddedDate({ project }: { project: ShowcaseProject }) {
+  const date = [project.listed_at, project.created_at]
+    .map(value => {
+      if (!value) return null;
+      // Legacy API timestamps omit the UTC suffix.
+      const timestamp = value.includes("T") && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? `${value}Z` : value;
+      return new Date(timestamp);
+    })
+    .find(value => value && Number.isFinite(value.getTime()));
+  if (!date) return null;
+  return <time className={styles.added} dateTime={date.toISOString()}>Added {addedDateFormat.format(date)}</time>;
+}
 
 export default function HomeLaunches({
   projects,
@@ -15,14 +30,17 @@ export default function HomeLaunches({
   unavailable: boolean;
   upvotesToday?: Record<string, number>;
 }) {
-  const shownProjects = publicLaunches(projects).slice(0, 10);
+  // Keep the shared ranking within each group, but verified launches lead the homepage.
+  const shownProjects = rankedLaunches(projects)
+    .sort((a, b) => Number(Boolean(b.badge_verified || b.admin_verified)) - Number(Boolean(a.badge_verified || a.admin_verified)))
+    .slice(0, 10);
 
   return (
     <section id="launches" aria-labelledby="launches-heading" className={styles.section}>
       <div className={styles.heading}>
         <div>
-          <h2 id="launches-heading">Latest launches</h2>
-          <p>Fresh products from the Claude community. Find your next favorite.</p>
+          <h2 id="launches-heading">Top launches</h2>
+          <p>Discover standout products from the Claude community.</p>
         </div>
         <Link href="/launches/submit" className={styles.submit}>
           <Plus size={16} aria-hidden="true" /> Submit a launch
@@ -31,8 +49,8 @@ export default function HomeLaunches({
 
       <div className={styles.feed}>
         <div className={styles.feedHeading}>
-          <span>New &amp; noteworthy</span>
-          <span>Newest first</span>
+          <span>Community picks</span>
+          <span>Top 10</span>
         </div>
         <ol className={styles.list}>
           {shownProjects.map((project, index) => {
@@ -53,6 +71,7 @@ export default function HomeLaunches({
                     <span className={styles.meta}>
                       {tags.map(tag => <span key={tag} className={styles.tag}>{tag}</span>)}
                       {maker && <span className={styles.maker}>by {maker}</span>}
+                      <AddedDate project={project} />
                       <TodayDelta upvotes={upvotesToday[project.id]} />
                     </span>
                   </div>

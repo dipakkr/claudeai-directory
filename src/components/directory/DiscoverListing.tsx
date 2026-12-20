@@ -83,6 +83,8 @@ import { openAdvertiseDialog } from "@/lib/advertise";
 import { DirectoryRow } from "@/components/directory/DirectoryList";
 import type { DirectoryItem, DirectoryType, SortKey } from "@/lib/directory";
 import { cn } from "@/lib/utils";
+import ConnectorContinuation, { DIRECTORY_BATCH as PAGE } from "./ConnectorContinuation";
+import indexStyles from "./directory-index.module.css";
 
 // Discover layout for /skills, /mcp and /agents, modelled on how Claude
 // presents Skills and Connectors: a toolbar, card sections, a category grid,
@@ -205,7 +207,6 @@ export function CategoryGlyph({
 }
 
 const SORT_LABEL: Record<SortKey, string> = { trending: "Trending", top: "Most popular", new: "Newest" };
-const PAGE = 30;
 
 // --- Small pieces --------------------------------------------------------------
 
@@ -222,7 +223,8 @@ export function Tile({ item, size = 48 }: { item: DirectoryItem; size?: number }
     >
       {item.iconUrl && failedSrc !== item.iconUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.iconUrl} alt="" className="rounded object-contain" style={{ width: size * 0.56, height: size * 0.56 }} onError={() => setFailedSrc(item.iconUrl)} />
+        <img src={item.iconUrl} alt="" className="rounded object-contain" style={{ width: size * 0.56, height: size * 0.56 }} onError={() => setFailedSrc(item.iconUrl)}
+          ref={image => { if (image?.complete && !image.naturalWidth) setFailedSrc(item.iconUrl); }} />
       ) : (
         <Glyph style={{ width: Math.round(size * 0.42), height: Math.round(size * 0.42) }} strokeWidth={1.5} aria-hidden="true" />
       )}
@@ -258,7 +260,7 @@ export function ResourceCard({ item }: { item: DirectoryItem }) {
 /** Compact two-column rows, used for category sections so a long page has some rhythm. */
 function RowList({ items }: { items: DirectoryItem[] }) {
   return (
-    <ul className="grid gap-x-8 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
       {items.map((item) => (
         <li key={item.key} className="border-b border-border/70">
           <Link href={item.href} className="group -mx-2 flex items-center gap-3 rounded-[8px] px-2 py-3 transition-colors hover:bg-[var(--cad-surface)]">
@@ -381,6 +383,7 @@ function CollectionCarousel({
               key={item.key}
               href={item.href}
               title={item.name}
+              aria-label={item.name}
               className={cn(
                 "rounded-xl shadow-lg shadow-black/30 transition-transform hover:-translate-y-0.5",
                 i % 2 === 1 && "translate-y-2",
@@ -438,6 +441,9 @@ interface DiscoverListingProps {
   initialQuery?: string;
   emptyMessage?: string;
   afterCollections?: ReactNode;
+  compactHeader?: ReactNode;
+  compact?: boolean;
+  connectors?: boolean;
 }
 
 export default function DiscoverListing({
@@ -451,6 +457,9 @@ export default function DiscoverListing({
   initialQuery = "",
   emptyMessage = "Nothing matches that yet.",
   afterCollections,
+  compactHeader,
+  compact = false,
+  connectors = false,
 }: DiscoverListingProps) {
   const params = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
@@ -589,6 +598,118 @@ export default function DiscoverListing({
   const heading = category ? categoryLabel(category) : title;
   const shown = filtered.slice(0, visible);
   const filterLabel = category ? categoryLabel(category) : "All";
+  const more = shown.length < filtered.length;
+
+  if (compact) {
+    const hasFilters = Boolean(query.trim() || category);
+    const resources = connectors ? "connectors" : type === "prompt" ? "prompts" : noun;
+    const resourceName = type === "mcp" ? "MCP server" : TYPE_NOUN[type].toLowerCase();
+    const submitLabel = `Submit ${type === "agent" || type === "mcp" ? "an" : "a"} ${resourceName}`;
+    const listTitleId = `${type}-list-title`;
+    return (
+      <>
+        {compactHeader ?? <div className={indexStyles.heading}>
+          <div>
+            <h1 className={indexStyles.title}>{title}</h1>
+            <p className={indexStyles.description}>{description}</p>
+          </div>
+          {type === "plugin" ? (
+            <a href="https://claude.com/docs/plugins/submit" target="_blank" rel="noopener noreferrer" className={indexStyles.action}>
+              <Plus className="h-3.5 w-3.5" aria-hidden /> Submit to Claude Marketplace
+            </a>
+          ) : (
+            <Link href={type === "prompt" ? "/explore/submit" : `/submit?type=${type}`} className={indexStyles.action}>
+              <Plus className="h-3.5 w-3.5" aria-hidden /> {type === "prompt" ? "Share an artifact" : submitLabel}
+            </Link>
+          )}
+        </div>}
+
+        <div className={indexStyles.toolbar} role="group" aria-label={`Filter ${resources}`}>
+          <label className={indexStyles.search}>
+            <span className="sr-only">Search {resources}</span>
+            <Search className={indexStyles.searchIcon} aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setVisible(PAGE);
+              }}
+              placeholder={searchPlaceholder}
+            />
+          </label>
+          <select
+            aria-label={`Filter ${resources} by category`}
+            className={indexStyles.select}
+            value={category}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setVisible(PAGE);
+            }}
+          >
+            <option value="">All categories</option>
+            {category && !categories.some(([value]) => value === category) && (
+              <option value={category}>{categoryLabel(category)}</option>
+            )}
+            {categories.map(([value, count]) => (
+              <option key={value} value={value}>{categoryLabel(value)} ({count})</option>
+            ))}
+          </select>
+          {orders && (
+            <select
+              aria-label={`Sort ${resources}`}
+              className={indexStyles.select}
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as SortKey);
+                setVisible(PAGE);
+              }}
+            >
+              {sorts.map((key) => <option key={key} value={key}>{SORT_LABEL[key]}</option>)}
+              {!sorts.includes(sort) && <option value={sort}>{SORT_LABEL[sort]}</option>}
+            </select>
+          )}
+        </div>
+
+        <section aria-labelledby={listTitleId}>
+          <div className={indexStyles.meta}>
+            <h2 id={listTitleId} className={indexStyles.metaLabel}>{hasFilters ? "Results" : connectors ? "All connectors" : type === "mcp" ? "All servers" : "Results"}</h2>
+            <p role="status">{connectors
+              ? `${shown.length} of ${filtered.length} ${filtered.length === 1 ? "connector" : "connectors"}`
+              : `${filtered.length} ${type === "mcp" ? (filtered.length === 1 ? "server" : "servers") : (filtered.length === 1 ? "result" : "results")}`}</p>
+          </div>
+          {shown.length > 0 ? (
+            <ol className={indexStyles.list}>
+              {shown.map((item, index) => (
+                <DirectoryRow key={item.key} item={item} rank={index + 1} showType={false} compact />
+              ))}
+            </ol>
+          ) : (
+            <div className={indexStyles.empty}>
+              <p className={indexStyles.emptyLead}>
+                {hasFilters ? `No ${resources} match your filters` : `No ${resources} to display`}
+              </p>
+              {hasFilters ? (
+                <button type="button" className={indexStyles.action} onClick={backToDiscover}>Clear filters</button>
+              ) : (
+                <Link href="/explore/library" className={indexStyles.action}>Browse examples</Link>
+              )}
+            </div>
+          )}
+          {more && (connectors ? (
+            <ConnectorContinuation visible={visible} total={filtered.length} setVisible={setVisible} />
+          ) : (
+            <div className={indexStyles.more}>
+              <button type="button" className={indexStyles.action} onClick={() => setVisible(visible + PAGE)}>
+                Show more {resources}
+              </button>
+            </div>
+          ))}
+        </section>
+        {afterCollections}
+      </>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-[1136px] px-4 pb-20 pt-10 md:px-8 md:pt-12">
@@ -622,7 +743,7 @@ export default function DiscoverListing({
         </label>
 
         <DropdownMenu>
-          <DropdownMenuTrigger className="inline-flex h-[42px] cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--cad-control)] px-4 text-[15px] text-muted-foreground transition-colors hover:text-foreground data-[state=open]:text-foreground">
+          <DropdownMenuTrigger aria-label={`Filter: ${filterLabel}`} className="inline-flex h-[42px] cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--cad-control)] px-4 text-[15px] text-muted-foreground transition-colors hover:text-foreground data-[state=open]:text-foreground">
             <SlidersHorizontal className="h-4 w-4 sm:hidden" />
             <span className="hidden sm:inline">Filter: {filterLabel}</span>
           </DropdownMenuTrigger>
@@ -677,7 +798,7 @@ export default function DiscoverListing({
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem asChild>
-                <Link href={type === "prompt" ? "/submit" : `/submit?type=${type}`} className="gap-2.5">
+                <Link href={type === "prompt" ? "/explore/submit" : `/submit?type=${type}`} className="gap-2.5">
                   <Upload className="h-4 w-4" />
                   Submit {type === "mcp" ? "an MCP server" : type === "agent" ? "an Agent" : "a Skill"}
                 </Link>

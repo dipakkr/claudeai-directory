@@ -39,7 +39,7 @@ export function CompanyLogo({ company, logo, className }: CompanyLogoProps) {
     return (
         <span
             className={cn(
-                "flex shrink-0 items-center justify-center rounded-md bg-primary font-medium text-white",
+                "flex shrink-0 items-center justify-center rounded-md bg-primary font-medium text-primary-foreground",
                 className
             )}
         >

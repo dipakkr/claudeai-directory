@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Bot, Github, Plug, Puzzle, Sparkles, SquareSlash, Webhook } from "lucide-react";
 import { PluginPartList } from "@/components/directory/PluginPartList";
+import IntegrationLinks from "@/components/directory/IntegrationLinks";
 import { InstallActions, InstallPanel } from "@/components/directory/InstallPanel";
 import { DetailSection, ResourceDetail, scrollToInstall } from "@/components/directory/ResourceDetail";
 import { CategoryGlyph } from "@/components/directory/DiscoverListing";
@@ -233,6 +234,8 @@ export default function PluginDetail({
       <DetailSection id="install" title="Install">
         <InstallPanel resolution={resolution} kind="plugin" resourceId={plugin.id} bare />
       </DetailSection>
+
+      <IntegrationLinks from="plugins" />
 
       {ecosystem.length > 0 && (
         <DetailSection id="more" title={`More for ${name} on Claude`}>

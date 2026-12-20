@@ -1,30 +1,27 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- sponsor creative URLs */
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { SPONSOR_WEEKLY_PRICE, openAdvertiseDialog } from "@/lib/advertise";
+import { openAdvertiseDialog, SPONSOR_WEEKLY_PRICE } from "@/lib/advertise";
 import { track } from "@/lib/analytics";
 import { useSponsorTracking } from "@/hooks/useSponsorTracking";
-import type { SponsorPlacements } from "@/lib/sponsors";
+import { isVisibleSponsor, type SponsorCampaign, type SponsorPlacements } from "@/lib/sponsors";
+import SponsorLogo from "./SponsorLogo";
 
-type SponsorPlacement = { id: string; name: string; href: string; headline: string; logoDomain: string; logo_url?: string };
 const cardColors = ["bg-amber-50 dark:bg-amber-950/40", "bg-pink-50 dark:bg-pink-950/40", "bg-slate-100 dark:bg-slate-800/60", "bg-indigo-50 dark:bg-indigo-950/40"];
-const excluded = ["/dashboard", "/submit", "/launches/submit", "/login", "/signup"];
+const excluded = ["/studio", "/dashboard", "/submit", "/launches/submit", "/login", "/signup"];
 
-function SponsorCard({ placement, position, surface }: { placement: SponsorPlacement; position: number; surface: "desktop" | "mobile" }) {
-  const tracking = useSponsorTracking(placement.id, position, surface);
+function SponsorCard({ placement, position, surface }: { placement: SponsorCampaign; position: number; surface: "desktop" | "mobile" }) {
+  const tracking = useSponsorTracking(placement.campaign_id, position, surface);
   return (
-    <a {...tracking} data-sponsor-slot={position + 1} href={placement.href} target="_blank" rel="sponsored noopener noreferrer"
+    <a {...tracking} data-sponsor-slot={position + 1} href={placement.website} target="_blank" rel="sponsored noopener noreferrer"
       className={`sponsor-card group flex min-h-[152px] flex-1 flex-col items-center justify-center gap-2 rounded-[6px] border border-foreground/10 px-3 py-4 text-center transition-[filter] hover:brightness-105 focus-visible:outline-2 focus-visible:outline-primary ${cardColors[position % cardColors.length]}`}>
-      <span className="sponsor-logo flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg">
-        <img src={placement.logo_url || `https://www.google.com/s2/favicons?domain=${placement.logoDomain}&sz=64`} width={28} height={28} alt="" />
-      </span>
-      <span className="sponsor-title line-clamp-1 w-full text-[13px] font-semibold leading-tight text-foreground">{placement.name.replace(/ MCP$/, "")}</span>
-      <span className="sponsor-description line-clamp-2 max-w-[23ch] break-words text-[11px] leading-relaxed text-muted-foreground">{placement.headline}</span>
+      <SponsorLogo src={placement.logo_url} className="sponsor-logo h-7 w-7" />
+      <span className="sponsor-title line-clamp-1 w-full text-[13px] font-semibold leading-tight text-foreground">{placement.product}</span>
+      <span className="sponsor-description line-clamp-2 max-w-[23ch] break-words text-[11px] leading-relaxed text-muted-foreground">{placement.tagline}</span>
     </a>
   );
 }
@@ -56,18 +53,14 @@ export default function SponsorRails({ inline = false }: { inline?: boolean }) {
     queryFn: () => api.get<SponsorPlacements>("/sponsors/placements"),
     refetchInterval: 30_000,
   });
-  const cards: (SponsorPlacement | undefined)[] = Array.from({ length: 10 });
+  const cards: (SponsorCampaign | undefined)[] = Array.from({ length: 10 });
   for (const paid of data?.items ?? []) {
-    if (!paid.campaign_id || !Number.isInteger(paid.position) || paid.position < 0 || paid.position > 9) continue;
-    let logoDomain: string;
+    if (!isVisibleSponsor(paid) || !paid.campaign_id || !Number.isInteger(paid.position) || paid.position < 0 || paid.position > 9) continue;
     try {
       const url = new URL(paid.website);
       if (url.protocol !== "https:" && url.protocol !== "http:") continue;
-      logoDomain = url.hostname;
     } catch { continue; }
-    cards[paid.position] = { id: paid.campaign_id, name: paid.product,
-      href: paid.website, headline: paid.tagline, logoDomain,
-      logo_url: paid.logo_url };
+    cards[paid.position] = paid;
   }
   const enabled = !excluded.some(path => pathname === path || pathname.startsWith(`${path}/`));
   useEffect(() => {

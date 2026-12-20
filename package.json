@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check:resources",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:resources": "node --test tests/skill-outputs.test.cjs tests/studio-performance.test.cjs tests/resource-install.test.cjs tests/skill-purchase.test.cjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -45,6 +47,7 @@
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
+    "fflate": "0.8.3",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.562.0",
     "next": "16.1.1",
@@ -55,6 +58,7 @@
     "react-hook-form": "^7.69.0",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^4.0.15",
+    "react-tweet": "3.3.1",
     "recharts": "^3.6.0",
     "rehype-highlight": "^7.0.2",
     "rehype-slug": "^6.0.0",

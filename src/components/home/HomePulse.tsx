@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Info } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import { pulseEventAge, type PulseEvent, type PulseTickerEvent } from "@/lib/pulse-ticker";
+import { describePulseEvent, pulseEventAge, type PulseEvent } from "@/lib/pulse-ticker";
+import CommunityActivityToast from "./CommunityActivityToast";
 
 export type { PulseEvent } from "@/lib/pulse-ticker";
 
@@ -26,33 +27,23 @@ export interface Pulse {
   launch_impressions: Record<string, number>;
 }
 
-const VERB: Record<PulseEvent["type"], string> = {
-  joined: "joined the community",
-  launched: "launched",
-  posted: "posted",
-  upvoted: "upvoted",
-  installed: "copied the install command for",
-  copied: "copied the install command for",
-  viewed: "opened",
-  browsing: "is browsing",
-};
-
-let countryNames: Intl.DisplayNames | null = null;
-/** "Someone in Toronto, Canada" / "Someone in Australia" / "Someone". */
-function whoWithPlace(e: PulseTickerEvent) {
-  const { city, country } = e.place ?? {};
-  let name = country ?? "";
-  try {
-    countryNames ??= new Intl.DisplayNames(["en"], { type: "region" });
-    if (country) name = countryNames.of(country) ?? country;
-  } catch {
-    // Older browsers: keep the code.
-  }
-  const where = [city, name].filter(Boolean).join(", ");
-  return where ? `${e.who} in ${where}` : e.who;
+function usePulse(pulse: Pulse | null) {
+  const { data: latest } = useQuery({
+    queryKey: ["stats", "pulse"],
+    queryFn: () => api.get<Pulse>("/stats/pulse"),
+    initialData: pulse ?? undefined,
+    initialDataUpdatedAt: pulse ? Date.parse(pulse.generated_at) : undefined,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  });
+  return latest;
 }
 
-const clean = (s: string) => s.replace(/\s+[—–]\s+/g, ": ");
+/** Keep the homepage activity toast and shared pulse cache fresh. */
+export function HomeActivity({ pulse }: { pulse: Pulse }) {
+  const latest = usePulse(pulse);
+  return <CommunityActivityToast events={(latest ?? pulse).events} />;
+}
 
 function Stat({ label, value, delta }: { label: string; value: number; delta?: string }) {
   return (
@@ -65,17 +56,10 @@ function Stat({ label, value, delta }: { label: string; value: number; delta?: s
 }
 
 /** Real headline numbers and activity from the public pulse endpoint. */
-export function HomePulse({ pulse }: { pulse: Pulse }) {
-  const { data: latest } = useQuery({
-    queryKey: ["stats", "pulse"],
-    queryFn: () => api.get<Pulse>("/stats/pulse"),
-    initialData: pulse,
-    initialDataUpdatedAt: Date.parse(pulse.generated_at),
-    staleTime: 60_000,
-    refetchInterval: 60_000,
-  });
+export function HomePulse({ pulse }: { pulse: Pulse | null }) {
+  const latest = usePulse(pulse);
   const [index, setIndex] = useState(0);
-  const [now, setNow] = useState(() => Date.parse(pulse.generated_at));
+  const [now, setNow] = useState(() => pulse ? Date.parse(pulse.generated_at) : Date.now());
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -85,15 +69,17 @@ export function HomePulse({ pulse }: { pulse: Pulse }) {
     return () => window.clearInterval(id);
   }, []);
 
+  // The initial server request can time out. Let the shared query fill the card.
+  if (!latest) return null;
   const s = latest.stats;
-  const event = latest.events[index % latest.events.length];
-  const e = event ? { ...event, source: "real" as const } : null;
-  const age = e ? pulseEventAge(e, now) : "";
+  const event = latest.events.length ? latest.events[index % latest.events.length] : null;
+  const message = event && describePulseEvent(event);
+  const age = event ? pulseEventAge({ ...event, source: "real" }, now) : "";
   return (
     <div className="relative isolate mx-auto mt-8 max-w-[880px] overflow-hidden rounded-[10px] border border-border">
       {/* Motion over the whole card: a slow drifting glow, and a sweep on each new activity line. */}
       <span aria-hidden className="pulse-glow pointer-events-none absolute -inset-y-6 inset-x-0 z-10" />
-      {e && <span key={`sweep-${index}`} aria-hidden className="pulse-sweep pointer-events-none absolute inset-0 z-10" />}
+      {event && <span key={`sweep-${index}`} aria-hidden className="pulse-sweep pointer-events-none absolute inset-0 z-10" />}
       {/* Where these numbers come from: the open stats page. */}
       <Link
         href="/stats"
@@ -113,13 +99,13 @@ export function HomePulse({ pulse }: { pulse: Pulse }) {
         <Stat label="apps_launched" value={s.launches.total} delta={s.launches.week ? `+${s.launches.week} this week` : undefined} />
         <Stat label="install_actions" value={s.installs.total} delta={s.installs.today ? `+${s.installs.today} today` : undefined} />
       </div>
-      {e && (
+      {event && message && (
         <div className="relative flex items-center gap-2 border-t border-border bg-card px-4 py-2.5 text-left font-mono text-[12.5px]" aria-live="polite">
           <span key={`flash-${index}`} aria-hidden className="pulse-row-flash pointer-events-none absolute inset-0" />
           <span className="relative text-primary">&gt;</span>
-          <Link key={index} href={e.href} className="relative z-20 min-w-0 flex-1 truncate text-muted-foreground animate-fade-in hover:text-foreground">
-            <span className="text-foreground">{whoWithPlace(e)}</span> {VERB[e.type]}
-            {e.what && <span className="text-primary"> {clean(e.what)}</span>}
+          <Link key={index} href={event.href} className="relative z-20 min-w-0 flex-1 truncate text-muted-foreground animate-fade-in hover:text-foreground">
+            <span className="text-foreground">{message.who}</span> {event.type === "browsing" ? "is browsing" : message.verb}
+            {message.what && <span className="text-primary"> {message.what}</span>}
             {age && <span className="text-muted-foreground/60"> · {age}</span>}
           </Link>
           <span className="h-3.5 w-1.5 shrink-0 animate-pulse bg-muted-foreground/70" aria-hidden />

@@ -125,7 +125,7 @@ const Learn = () => {
                 <div className="mt-7 flex flex-wrap gap-3">
                     <Link
                       href="/guides/claude-mastery"
-                      className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+                      className="inline-flex h-10 items-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium transition-colors"
                     >
                       Start Claude Mastery <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>

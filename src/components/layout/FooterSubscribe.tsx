@@ -40,7 +40,7 @@ export function FooterSubscribe() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="h-10 shrink-0 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-60"
+        className="h-10 shrink-0 rounded-full cad-primary-action px-5 text-sm font-medium transition-colors disabled:opacity-60"
       >
         {isSubmitting ? "…" : "Subscribe"}
       </button>

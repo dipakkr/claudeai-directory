@@ -1,21 +1,16 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { ArrowRight, Bot, Server, Sparkles } from "lucide-react";
-import DirectoryList from "@/components/directory/DirectoryList";
+import { ArrowRight, BookOpen, Bot, Server, Sparkles } from "lucide-react";
 import RecentlyViewed from "@/components/directory/RecentlyViewed";
-import type { DirectoryItem, SortKey } from "@/lib/directory";
-import HomeSponsor from "@/components/home/HomeSponsor";
-import { HeroJoin } from "@/components/home/HeroActions";
+import HomeSponsorSlot from "@/components/directory/HomeSponsorSlot";
+import HomeSkillRows from "@/components/skills/HomeSkillRows";
+import hero from "./home-hero.module.css";
+import { HeroJoin } from "./HeroActions";
+import HeroShowcase from "./HeroShowcase";
+import type { PublicProfile } from "@/types";
 
 interface HomeContentProps {
-  items: DirectoryItem[];
-  orders: Record<SortKey, string[]>;
-  launches: ReactNode;
-  community: ReactNode;
-  memberCount: number;
-  pulse?: ReactNode;
-  /** The "MCP launches" tab next to Trending / Top / New. */
-  mcpLaunches?: { count: number; content: ReactNode };
+  directoryCounts: { skill: number; mcp: number; agent: number };
+  members: PublicProfile[];
 }
 
 const BROWSE = [
@@ -42,83 +37,72 @@ const BROWSE = [
   },
 ];
 
-export default function HomeContent({ items, orders, launches, community, memberCount, pulse, mcpLaunches }: HomeContentProps) {
-  const count = (type: DirectoryItem["type"]) => items.filter((i) => i.type === type).length;
-
+export default function HomeContent({ directoryCounts, members }: HomeContentProps) {
   return (
     <>
-      <section className="mx-auto max-w-[1180px] px-4 pb-12 pt-10 text-center md:px-8 md:pt-14">
-        <h1 className="mx-auto max-w-[19ch] text-balance text-[40px] font-normal leading-[1.04] text-foreground md:text-[60px]">
-          Discover the best resources for <em className="text-primary">Claude</em>
+      <section className={hero.hero} aria-labelledby="home-heading">
+        <div className={hero.copy}>
+        <h1 id="home-heading">
+          Discover Agent Skills<br />&amp; MCP for <em>Claude</em>
         </h1>
-        <p className="mx-auto mt-6 max-w-[52ch] text-pretty text-[16px] leading-relaxed text-muted-foreground md:text-[17px]">
-          Discover community-built Claude Skills, MCP servers and Agents. Find what is trending or publish something you
-          built.
+        <p className={hero.description}>
+          Turn your next idea into images, videos, presentations, and more.
+          Find a skill, bring your brief, and make it yours.
         </p>
-        <HeroJoin total={memberCount} />
-        {pulse}
-        <p className="mt-5 text-sm text-muted-foreground">
-          Built something for Claude?{" "}
-          <Link href="/submit" className="inline-flex items-center gap-1 text-foreground hover:underline hover:underline-offset-4">
-            Submit it to Claude Directory <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
-        </p>
+        <div className={hero.actions}>
+          <Link href="/skills" className={hero.primary}>Explore skills <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link href="/mcp" className={hero.secondary}>Explore MCP servers <ArrowRight size={14} aria-hidden="true" /></Link>
+        </div>
+        <HeroJoin members={members} />
+        </div>
+        <HeroShowcase />
       </section>
 
-      <div className="mx-auto mb-10 max-w-[1000px] px-4 md:px-8">
-        <HomeSponsor />
-      </div>
+      <HomeSponsorSlot className={hero.sponsors} />
 
-      <section className="mx-auto max-w-[1000px] px-4 md:px-8">
-        <DirectoryList items={items} orders={orders} showTypeFilter hideSearch feedId="trending" pageSize={25}
-          extraTab={mcpLaunches ? { label: "MCP launches", count: mcpLaunches.count, content: mcpLaunches.content } : undefined}
-        />
+      <HomeSkillRows />
+
+      <section className={`${hero.section} ${hero.guides}`} aria-labelledby="home-guides-title">
+        <div className={hero.sectionHeading}>
+          <div><p className={hero.eyebrow}>Learn to put skills to work</p><h2 id="home-guides-title">A little guidance. A lot more possible.</h2><p>Get comfortable with Claude, write clearer instructions, and learn from real workflows.</p></div>
+          <Link href="/guides">All guides <ArrowRight size={14} aria-hidden="true" /></Link>
+        </div>
+        <div className={hero.guideCards}>
+          {[
+            { slug: "getting-started-with-claude", label: "Start here", title: "Getting Started with Claude", description: "Learn the basics, set up the API, and build your first integration." },
+            { slug: "claude-prompting-masterclass-101", label: "Better instructions", title: "Claude Prompting Masterclass", description: "Give Claude clearer context and instructions for more useful results." },
+            { slug: "how-anthropic-teams-use-claude-code", label: "Real workflows", title: "How Anthropic Teams Use Claude Code", description: "Explore practical workflows across engineering, design and marketing." },
+          ].map(guide => <Link key={guide.slug} href={`/guides/${guide.slug}`} className={hero.guideCard}>
+            <span className={hero.guideLabel}><BookOpen size={15} aria-hidden="true" />{guide.label}</span>
+            <h3>{guide.title}</h3><p>{guide.description}</p>
+            <span className={hero.guideCta}>Read the guide <ArrowRight size={14} aria-hidden="true" /></span>
+          </Link>)}
+        </div>
       </section>
 
-      <div className="mt-16">{launches}</div>
-
-      {community}
-
-      <section className="mx-auto mt-10 max-w-[1000px] px-4 md:px-8">
+      <section className={`${hero.section} mt-10`}>
         <RecentlyViewed />
       </section>
 
-      <section className="mx-auto mt-20 max-w-[1000px] px-4 md:px-8">
-        <div className="grid gap-3 sm:grid-cols-3">
-          {BROWSE.map(({ type, href, title, body, Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group flex flex-col rounded-xl border border-border p-5 transition-colors hover:border-[var(--cad-line-hover)]"
-            >
-              <span className="flex items-center justify-between">
-                <Icon className="h-4 w-4 text-primary" />
-                <span className="font-mono text-[12px] text-muted-foreground">{count(type)}</span>
-              </span>
-              <span className="mt-4 text-[15px] text-foreground group-hover:text-primary">{title}</span>
-              <span className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{body}</span>
-            </Link>
-          ))}
+      <section className={hero.section}>
+        <div className={hero.browse}>
+          <div className={hero.sectionHeading}><div><p className={hero.eyebrow}>Build your toolkit</p><h2>Make Claude your own.</h2></div></div>
+          <div className={hero.browseCards}>
+            {BROWSE.map(({ type, href, title, body, Icon }) => (
+              <Link key={type} href={href} className={hero.browseCard}>
+                <span className={hero.browseTop}><Icon size={19} /><span>{directoryCounts[type]} resources</span></span>
+                <h3>{title}</h3><p>{body}</p>
+                <span className={hero.browseCta}>Explore {type === "mcp" ? "MCP servers" : `${type}s`} <ArrowRight size={14} /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className={hero.creator}>
+          <div><h2>Your next launch belongs here.</h2><p>Built a skill, MCP server or agent? Share it with people looking for their next Claude capability.</p></div>
+          <Link href="/submit">Share your creation <ArrowRight size={14} aria-hidden="true" /></Link>
         </div>
       </section>
 
-      <section className="mx-auto mt-16 max-w-[1000px] px-4 md:px-8">
-        <div className="flex flex-col items-start gap-5 rounded-xl border border-border bg-card/40 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-[15px] text-foreground">Built something for Claude?</p>
-            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Publish your Skill, MCP or Agent and make it easy to discover and install.
-            </p>
-          </div>
-          <Link
-            href="/submit"
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
-          >
-            Submit to Claude Directory
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </section>
     </>
   );
 }

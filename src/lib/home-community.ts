@@ -1,4 +1,3 @@
-import { hasDofollow } from "@/lib/launch-options";
 import type { ShowcaseProject, Thread } from "@/types";
 
 // Member submissions and admin-reviewed external makers are public; legacy demos are not.
@@ -33,7 +32,7 @@ export function rankedLaunches(projects: ShowcaseProject[], now = Date.now()): S
       (a, b) =>
         Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
         Number(b.promoted) - Number(a.promoted) ||
-        Number(hasDofollow(b)) - Number(hasDofollow(a)) ||
+        Number(Boolean(b.admin_verified || b.badge_verified)) - Number(Boolean(a.admin_verified || a.badge_verified)) ||
         (b.upvotes ?? 0) - (a.upvotes ?? 0),
     );
 }

@@ -20,7 +20,7 @@ import FavoriteButton from "@/components/shared/FavoriteButton";
 import ResourceReplies from "@/components/shared/ResourceReplies";
 import type { Prompt } from "@/types";
 
-export default function PromptDetailClient({ prompt: initialPrompt, id }: { prompt: Prompt | null; id: string }) {
+export default function PromptDetailClient({ prompt: initialPrompt, id, builderPreview }: { prompt: Prompt | null; id: string; builderPreview: boolean }) {
   const { data: fetchedPrompt } = usePrompt(initialPrompt ? "" : id);
   const prompt = initialPrompt ?? fetchedPrompt ?? null;
   const [copied, setCopied] = useState(false);
@@ -95,7 +95,7 @@ export default function PromptDetailClient({ prompt: initialPrompt, id }: { prom
   if (!prompt) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
-        <Header />
+        {!builderPreview && <Header />}
         <main className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <h1 className="text-2xl font-medium text-foreground mb-2">Prompt not found</h1>
@@ -104,14 +104,14 @@ export default function PromptDetailClient({ prompt: initialPrompt, id }: { prom
             </Link>
           </div>
         </main>
-        <Footer />
+        {!builderPreview && <Footer />}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
+    <div className={builderPreview ? undefined : "min-h-screen bg-background"}>
+      {!builderPreview && <Header />}
       <main>
         <DetailPage backHref="/prompts" backLabel="Prompts">
           <DetailHeader
@@ -135,7 +135,7 @@ export default function PromptDetailClient({ prompt: initialPrompt, id }: { prom
             <button
               type="button"
               onClick={copyPrompt}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/85"
+              className="inline-flex h-10 items-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium transition-colors"
             >
               {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
               {copied ? "Copied" : "Copy prompt"}
@@ -222,7 +222,7 @@ export default function PromptDetailClient({ prompt: initialPrompt, id }: { prom
           </div>
         </DetailPage>
       </main>
-      <Footer />
+      {!builderPreview && <Footer />}
 
       {/* Customize editor dialog */}
       <Dialog open={customizeOpen} onOpenChange={setCustomizeOpen}>

@@ -1,10 +1,14 @@
 "use client";
 
 import { Search } from "lucide-react";
+import Link from "next/link";
+import type { PublicProfile } from "@/types";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import { useCommandMenu } from "@/components/layout/CommandMenu";
 import { useAuth } from "@/lib/auth";
-import { compactNumber } from "@/lib/directory";
+import { COMMUNITY_LABEL } from "@/lib/community-count";
+import { useSignIn } from "@/components/auth/SignInDialog";
 
 /** The hero's main action: a search field that opens the site search (⌘K). */
 export function HeroSearch() {
@@ -24,17 +28,28 @@ export function HeroSearch() {
   );
 }
 
-/** Non-interactive community text below the hero. */
-export function HeroJoin({ total }: { total: number }) {
+/** Real community members below the hero actions. */
+export function HeroJoin({ members }: { members: PublicProfile[] }) {
   const { isAuthenticated } = useAuth();
+  const { openSignIn } = useSignIn();
+  const faces = [...members.filter(member => member.avatar), ...members.filter(member => !member.avatar)].slice(0, 5);
+  const className = "mx-auto mt-6 flex w-fit max-w-full flex-wrap items-center justify-center gap-3 rounded-full text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary";
 
-  // Product decision: show "1k+" until the real count passes it.
-  const builders = total >= 1000 ? `${compactNumber(total)}+` : "1k+";
-  const label = isAuthenticated ? "Meet the builders" : `Join ${builders} builders`;
+  const content = (
+    <>
+      {faces.length > 0 && <span className="flex -space-x-2" aria-hidden="true">
+        {faces.map(member => <Avatar key={member.id} className="h-8 w-8 border-2 border-background">
+          <AvatarImage src={member.avatar} alt="" className="object-cover" />
+          <AvatarFallback className="bg-muted text-[10px] text-muted-foreground">{(member.name || member.username).slice(0, 1).toUpperCase()}</AvatarFallback>
+        </Avatar>)}
+      </span>}
+      <span>{isAuthenticated ? `${COMMUNITY_LABEL} · View profiles` : `Join ${COMMUNITY_LABEL}`}</span>
+    </>
+  );
 
-  return (
-    <p className="mx-auto mt-7 w-fit max-w-full text-sm text-foreground">
-      {label}
-    </p>
+  return isAuthenticated ? (
+    <Link href="/members" className={className}>{content}</Link>
+  ) : (
+    <button type="button" onClick={() => openSignIn()} className={`${className} cursor-pointer`} aria-haspopup="dialog">{content}</button>
   );
 }

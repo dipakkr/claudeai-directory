@@ -1,25 +1,22 @@
 import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
-import { Suspense } from "react";
-import GitHubBanner from "@/components/home/GitHubBanner";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import HomeContent from "@/components/home/HomeContent";
-import { HomePulse, type Pulse } from "@/components/home/HomePulse";
-import HomeLaunches from "@/components/home/HomeLaunches";
-import HomeCommunity from "@/components/home/HomeCommunity";
-import HomeMcpLaunches from "@/components/home/HomeMcpLaunches";
-import { isMcpLaunch, rankedLaunches, selectedDiscussions } from "@/lib/home-community";
+import GitHubBanner from "@/components/home/GitHubBanner";
+import { HomeActivity, type Pulse } from "@/components/home/HomePulse";
 import { reviewedAgents } from "@/data/resource-guides";
 import { OrganizationSchema, WebSiteSchema } from "@/components/seo/JsonLd";
 import { fetchApi } from "@/lib/api-server";
-import { agentToItem, buildOrders, mcpToItem, skillToItem } from "@/lib/directory";
-import { loadOrders } from "@/lib/server/rankings";
-import type { Agent, MCPServer, PublicProfile, Skill, ShowcaseProject, Thread, Reply } from "@/types";
+import type { Agent, MCPServer, PublicProfile, Skill } from "@/types";
+import DirectoryShell, { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
+import SkillOfferDialog from "@/components/home/SkillOfferDialog";
+import DirectoryHome from "@/components/directory/DirectoryHome";
 
-const TITLE = "Claude AI Directory: MCP Servers, Skills & Agents";
-const DESCRIPTION =
-  "Find Claude MCP servers, Claude Code skills, agents and prompts. Browse install commands, setup guides and community resources for building with Claude.";
+const TITLE = directoryLayoutEnabled ? "Claude AI Directory | Skills, design systems and MCP servers" : "Claude Directory: Agent Skills & Practical Guides";
+const DESCRIPTION = directoryLayoutEnabled
+  ? "Discover skills, design systems, example projects and MCP servers for building websites, presentations, images and videos with Claude."
+  : "Discover downloadable skills that give Claude new capabilities. Preview real outputs, find skills for your next project, and learn with practical guides.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -36,68 +33,43 @@ interface ListResponse<T> {
 
 interface MembersResponse {
   members: PublicProfile[];
-  total: number;
-}
-
-async function CommunityPreview({ threads, unavailable }: { threads: Thread[]; unavailable: boolean }) {
-  const replyEntries = await Promise.all(selectedDiscussions(threads).filter(thread => thread.replies > 0).slice(0, 3).map(async thread => {
-    const replies = await fetchApi<Reply[]>(`/community/threads/${encodeURIComponent(thread.id)}/replies?limit=1`);
-    return [thread.id, replies?.[0]] as const;
-  }));
-  const replies: Record<string, Reply> = {};
-  for (const [id, reply] of replyEntries) if (reply) replies[id] = reply;
-  return <HomeCommunity threads={threads} replies={replies} unavailable={unavailable} />;
 }
 
 export default async function Home() {
-  const [skillsData, mcpData, agentsData, ranked, launchesData, threadsData, membersData, latestLaunchesData] = await Promise.all([
+  if (directoryLayoutEnabled) {
+    return <DirectoryShell>
+      <OrganizationSchema />
+      <WebSiteSchema />
+      <DirectoryHome />
+      <SkillOfferDialog />
+    </DirectoryShell>;
+  }
+
+  const [skillsData, mcpData, agentsData, membersData] = await Promise.all([
     fetchApi<ListResponse<Skill>>("/skills?limit=100"),
     fetchApi<ListResponse<MCPServer>>("/mcp-servers?limit=200"),
     fetchApi<ListResponse<Agent>>("/agents?limit=200"),
-    loadOrders(),
-    fetchApi<ShowcaseProject[]>("/showcase?limit=100"),
-    fetchApi<Thread[]>("/community/threads?sort=mix&limit=30"),
-    fetchApi<MembersResponse>("/users?per_page=1"),
-    fetchApi<ShowcaseProject[]>("/showcase?sort=latest&limit=100"),
+    fetchApi<MembersResponse>("/users?per_page=12"),
   ]);
   // Live numbers and recent activity (the API caches this for a minute).
   const pulse = await fetchApi<Pulse>("/stats/pulse", { revalidate: 60 });
 
-  const launches = rankedLaunches(launchesData ?? []);
-  const mcpLaunches = launches.filter(isMcpLaunch);
-  const threads = threadsData ?? [];
-
-  const items = [
-    // Legacy download counters do not establish successful installations.
-    ...(skillsData?.data ?? []).map(skill => ({ ...skillToItem(skill), metric: null })),
-    ...(mcpData?.data ?? []).map(mcpToItem),
-    ...[...(agentsData?.data ?? []), ...reviewedAgents.filter(reviewed => !agentsData?.data.some(agent => agent.id === reviewed.id))].map(agentToItem),
-  ];
+  const agents = agentsData?.data ?? [];
+  const directoryCounts = {
+    skill: skillsData?.data?.length ?? 0,
+    mcp: mcpData?.data?.length ?? 0,
+    agent: agents.length + reviewedAgents.filter(reviewed => !agents.some(agent => agent.id === reviewed.id)).length,
+  };
 
   return (
     <div className="min-h-screen bg-background">
       <OrganizationSchema />
       <WebSiteSchema />
-      <div className="sticky top-0 z-50">
-        <GitHubBanner />
-        <Header />
-      </div>
+      <GitHubBanner />
+      <Header />
+      {pulse && <HomeActivity pulse={pulse} />}
       <main>
-        <HomeContent items={items} orders={buildOrders(items, ranked)}
-          memberCount={membersData?.total ?? 0}
-          launches={
-            <HomeLaunches
-              projects={rankedLaunches(latestLaunchesData ?? [])}
-              unavailable={latestLaunchesData === null}
-              upvotesToday={pulse?.upvotes_today}
-            />
-          }
-          mcpLaunches={{ count: mcpLaunches.length, content: <HomeMcpLaunches projects={mcpLaunches} upvotesToday={pulse?.upvotes_today} /> }}
-          pulse={pulse ? <HomePulse pulse={pulse} /> : null}
-          community={<Suspense fallback={<HomeCommunity threads={threads} replies={{}} unavailable={threadsData === null} />}>
-            <CommunityPreview threads={threads} unavailable={threadsData === null} />
-          </Suspense>}
-        />
+        <HomeContent directoryCounts={directoryCounts} members={membersData?.members ?? []} />
       </main>
       <Footer />
     </div>

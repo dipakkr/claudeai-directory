@@ -8,12 +8,14 @@ import { toast } from "sonner";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { ClaudeBuildFields, claudeBuildPayload, claudeBuildDraft } from "@/components/launches/ClaudeBuildFields";
 import { MediaUpload } from "@/components/launches/MediaUpload";
 import { LogoPicker } from "@/components/launches/LogoPicker";
 import { AiDraftBar } from "@/components/launches/AiDraftBar";
 import { TopicSelect } from "@/components/launches/TopicSelect";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { formatLaunchDate } from "@/lib/launch-weeks";
 import { CATEGORIES, PLATFORMS, TOPICS, isLaunchLive } from "@/lib/launch-options";
 import { useMyShowcaseProjects, useUpdateLaunch, useUploadConfig, type LaunchAiDraft } from "@/hooks/use-showcase";
 import type { ShowcaseProject } from "@/types";
@@ -40,11 +42,12 @@ function isHttpsUrl(value: string) {
   }
 }
 
-type EditTab = "about" | "media" | "story" | "details";
+type EditTab = "about" | "media" | "story" | "claude" | "details";
 const EDIT_TABS: { id: EditTab; label: string }[] = [
   { id: "about", label: "About" },
   { id: "media", label: "Media" },
   { id: "story", label: "Story" },
+  { id: "claude", label: "Claude" },
   { id: "details", label: "Details" },
 ];
 
@@ -155,7 +158,7 @@ function EditForm({ app }: { app: ShowcaseProject }) {
   const [githubUrl, setGithubUrl] = useState(app.github_url ?? "");
   const [youtube, setYoutube] = useState(app.demo_video_url ?? "");
   const [feedback, setFeedback] = useState(app.feedback_prompt ?? "");
-  const [builtWith, setBuiltWith] = useState(app.built_with_claude ?? "");
+  const [claudeBuild, setClaudeBuild] = useState(() => claudeBuildDraft(app));
 
   // Media: what is already saved, plus new uploads and pasted links.
   const [logo] = useState<string[]>(app.logo_url ? [app.logo_url] : []);
@@ -217,10 +220,11 @@ function EditForm({ app }: { app: ShowcaseProject }) {
   };
 
   const live = isLaunchLive(app);
+  const queued = app.status === "queued";
   // A pitch and a real description mean the maker (or the AI draft) already wrote it.
   const alreadyFilled = Boolean(app.tagline?.trim()) && (app.description?.trim().length ?? 0) >= 120;
 
-  // Drafts: "Complete listing" saves, then opens the publication step.
+  // Only legacy drafts have a separate completion step.
   const save = (completeAfter = false) => {
     if (uploading) return toast.error("Wait for your uploads to finish");
     if (title.trim().length < 2 || description.trim().length < 10) {
@@ -241,7 +245,7 @@ function EditForm({ app }: { app: ShowcaseProject }) {
         github_url: githubUrl.trim(),
         demo_video_url: youtube.trim(),
         feedback_prompt: feedback.trim(),
-        built_with_claude: builtWith.trim(),
+        ...claudeBuildPayload(claudeBuild),
         gallery_images: gallery,
         logo_url: logoUrl,
         video_url: videoUrl,
@@ -252,7 +256,11 @@ function EditForm({ app }: { app: ShowcaseProject }) {
             router.push(`/launches/submit?finish=${encodeURIComponent(app.id)}`);
             return;
           }
-          // Drafts stay on the editor after saving; live launches go back to their page.
+          if (queued) {
+            toast.success("Scheduled launch updated");
+            router.push("/dashboard?tab=submissions");
+            return;
+          }
           if (!live) {
             toast.success("Draft saved");
             return;
@@ -301,7 +309,7 @@ function EditForm({ app }: { app: ShowcaseProject }) {
               title={title || app.title}
               subtitle={
                 <span className="flex flex-wrap items-center gap-x-2">
-                  <span>{isLaunchLive(app) ? "Live" : app.status === "rejected" ? "Not approved" : "Draft"}</span>
+                  <span>{queued ? `Queued · ${formatLaunchDate(app.scheduled_at)} at 00:00 UTC` : live ? "Live" : app.status === "rejected" ? "Not approved" : "Draft"}</span>
                   {isLaunchLive(app) && (
                     <>
                       <span aria-hidden>·</span>
@@ -428,19 +436,16 @@ function EditForm({ app }: { app: ShowcaseProject }) {
               <Label text="Use cases" htmlFor="use_cases" hint="One per line" />
               <textarea id="use_cases" rows={3} value={useCases} onChange={(e) => setUseCases(e.target.value)} className={textareaClass} />
             </div>
-            <div>
-              <Label text="How did you use Claude to build it?" htmlFor="built_with_claude" hint={`${builtWith.length}/2000`} />
-              <textarea
-                id="built_with_claude"
-                rows={4}
-                maxLength={2000}
-                value={builtWith}
-                onChange={(e) => setBuiltWith(e.target.value)}
-                placeholder="e.g. Built the backend with Claude Code, used the Claude API for summaries, and an MCP server to read our docs."
-                className={textareaClass}
-              />
-            </div>
           </>
+        )}
+
+        {tab === "claude" && (
+          <ClaudeBuildFields
+            value={claudeBuild}
+            onChange={setClaudeBuild}
+            inputClass={inputClass}
+            textareaClass={textareaClass}
+          />
         )}
 
         {tab === "details" && (
@@ -471,17 +476,17 @@ function EditForm({ app }: { app: ShowcaseProject }) {
 
       {/* Save bar stays in reach on a long form. */}
       <div className="sticky bottom-0 z-10 -mx-4 mt-12 border-t border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }}>
-        {live ? (
+        {live || queued ? (
           <div className="flex items-center gap-3">
             <span className="flex-1" />
-            <Link href={`/launches/${app.id}`} className="shrink-0 text-sm text-muted-foreground hover:text-foreground">
+            <Link href={live ? `/launches/${app.id}` : "/dashboard?tab=submissions"} className="shrink-0 text-sm text-muted-foreground hover:text-foreground">
               Cancel
             </Link>
             <button
               type="button"
               onClick={() => save()}
               disabled={update.isPending || uploading}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full cad-primary-action px-5 text-sm font-medium disabled:opacity-50"
             >
               {update.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               {uploading ? "Uploading..." : "Save changes"}
@@ -494,7 +499,7 @@ function EditForm({ app }: { app: ShowcaseProject }) {
               type="button"
               onClick={() => save(true)}
               disabled={update.isPending || uploading}
-              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-primary text-[15px] font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[10px] cad-primary-action text-[15px] font-medium disabled:opacity-60"
             >
               {update.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               {uploading ? "Uploading..." : "Complete listing"}
@@ -529,7 +534,7 @@ export default function EditLaunchClient({ slug }: { slug: string }) {
             <ArrowLeft className="h-3.5 w-3.5" />
             Your launches
           </Link>
-          {app && !isLaunchLive(app) ? (
+          {app && app.status === "pending_badge" ? (
             // A draft: this is the review step before completing the listing.
             <>
               <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-primary">Review your launch</p>

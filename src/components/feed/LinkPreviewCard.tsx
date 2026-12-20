@@ -1,18 +1,8 @@
+import { launchPath } from "@/lib/feed";
 import { ExternalLink } from "lucide-react";
 import type { LinkPreview } from "@/types";
 
 /** The link shared in a post: preview card when we have one, else the bare link. */
-/** "/launches/{slug}" when the link points at one of our launch pages, else null. */
-function launchPath(href: string): string | null {
-  try {
-    const u = new URL(href);
-    const m = u.pathname.match(/^\/launches\/([a-z0-9-]+)\/?$/i);
-    return m && /(^|\.)claudeai\.directory$|^localhost$/.test(u.hostname) && m[1] !== "submit" ? `/launches/${m[1]}` : null;
-  } catch {
-    return null;
-  }
-}
-
 export function LinkPreviewCard({ url, preview }: { url: string; preview?: LinkPreview | null }) {
   const href = preview?.url || url;
   const launch = launchPath(href);

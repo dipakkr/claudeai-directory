@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import indexStyles from "@/components/directory/directory-index.module.css";
+import styles from "../feed-preview.module.css";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, ArrowRight, Eye, Github, Globe, Link2, Linkedin, MessageSquare, PenSquare } from "lucide-react";
 import UserMarkdown from "@/components/shared/UserMarkdown";
@@ -256,12 +258,14 @@ const SITE_URL = "https://www.claudeai.directory";
 
 export default function ThreadDetail({
   id,
+  builderPreview = false,
   initialThread,
   initialReplies,
   authorProfile,
   related = [],
 }: {
   id: string;
+  builderPreview?: boolean;
   initialThread?: Thread;
   initialReplies?: Reply[];
   authorProfile?: PublicProfile | null;
@@ -299,11 +303,9 @@ export default function ThreadDetail({
   const role = roleOf(authorProfile);
   const country = countryName(authorProfile?.country);
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <Header />
-      <main className="flex-1">
-        <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-8 md:px-8 md:pt-10">
+  const detail = (
+      <main className={builderPreview ? indexStyles.index : "flex-1"}>
+        <div className={builderPreview ? undefined : "mx-auto max-w-[1120px] px-4 pb-16 pt-8 md:px-8 md:pt-10"}>
 
           {threadLoading ? (
             <div className="space-y-4">
@@ -312,7 +314,7 @@ export default function ThreadDetail({
               <Skeleton className="h-64 w-full" />
             </div>
           ) : thread ? (
-            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+            <div className={builderPreview ? styles.postLayout : "grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start"}>
               <article className="min-w-0">
                 <Link href="/feed" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
                   <ArrowLeft className="h-3.5 w-3.5" />
@@ -338,7 +340,7 @@ export default function ThreadDetail({
                 ) : (
                 <>
                 {thread.title ? (
-                  <h1 className="mt-4 text-balance font-sans text-[1.75rem] font-bold leading-tight tracking-tight text-foreground md:text-[2rem]">
+                  <h1 className={builderPreview ? `${indexStyles.title} ${styles.postTitle}` : "mt-4 text-balance font-sans text-[1.75rem] font-bold leading-tight tracking-tight text-foreground md:text-[2rem]"}>
                     {thread.title}
                   </h1>
                 ) : (
@@ -514,6 +516,14 @@ export default function ThreadDetail({
           )}
         </div>
       </main>
+  );
+
+  if (builderPreview) return detail;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header />
+      {detail}
       <Footer />
     </div>
   );

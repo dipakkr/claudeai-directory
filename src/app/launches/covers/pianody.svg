@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 500" width="1000" height="500">
+  <defs>
+    <linearGradient id="coral" x2=".7" y2="1">
+      <stop stop-color="#ffca87"/><stop offset=".4" stop-color="#ff965d"/><stop offset="1" stop-color="#ed5839"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop stop-color="#ae9284"/><stop offset=".16" stop-color="#f5e7cf"/><stop offset=".7" stop-color="#fff9ec"/><stop offset="1" stop-color="#fce8c9"/>
+    </linearGradient>
+    <linearGradient id="ebony" x2="0" y2="1">
+      <stop stop-color="#1e1a22"/><stop offset=".75" stop-color="#302930"/><stop offset="1" stop-color="#493a41"/>
+    </linearGradient>
+    <g id="white">
+      <rect x="1" width="62" height="287" rx="6" fill="#c29b7d"/>
+      <rect x="1" width="62" height="273" rx="6" fill="url(#ivory)"/>
+      <path d="M2 265q0 7 6 7h48q6 0 6-7" fill="none" stroke="#fff8da" stroke-width="3"/>
+    </g>
+    <g id="black">
+      <rect x="-14" width="44" height="180" rx="7" fill="#602e1d" opacity=".2"/>
+      <rect x="-18" width="37" height="173" rx="5" fill="#150f18"/>
+      <rect x="-18" width="36" height="154" rx="5" fill="url(#ebony)"/>
+      <path d="M-16 5v144q0 3 4 3h24" fill="none" stroke="#877168" stroke-width="2"/>
+    </g>
+    <g id="octave">
+      <use xlink:href="#white"/><use xlink:href="#white" x="64"/><use xlink:href="#white" x="128"/><use xlink:href="#white" x="192"/>
+      <use xlink:href="#white" x="256"/><use xlink:href="#white" x="320"/><use xlink:href="#white" x="384"/>
+      <use xlink:href="#black" x="58"/><use xlink:href="#black" x="134"/><use xlink:href="#black" x="247"/><use xlink:href="#black" x="320"/><use xlink:href="#black" x="393"/>
+    </g>
+    <path id="staff" d="M-50 378C294 570 395 127 685 391S1080 462 1140 188" fill="none"/>
+    <g id="note">
+      <ellipse rx="31" ry="22" transform="rotate(-24)"/><path d="M23 -5v-119h6V-5Z"/>
+    </g>
+  </defs>
+  <path fill="url(#coral)" d="M0 0H1000V500H0z"/>
+  <g stroke="#ffedaf" stroke-width="2">
+    <use xlink:href="#staff"/><use xlink:href="#staff" y="18"/><use xlink:href="#staff" y="36"/><use xlink:href="#staff" y="54"/><use xlink:href="#staff" y="72"/>
+  </g>
+  <g fill="#211627">
+    <use xlink:href="#note" transform="translate(171 462) scale(.74)"/>
+    <use xlink:href="#note" transform="translate(369 405) rotate(12) scale(.58)"/>
+    <use xlink:href="#note" transform="translate(513 139) rotate(10) scale(.78)"/>
+    <use xlink:href="#note" transform="translate(605 120) rotate(10) scale(.78)"/>
+    <path d="M548 45L640 26 637 43 545 62Z"/>
+  </g>
+  <g transform="translate(359 574) rotate(-49)">
+    <rect x="-40" y="-19" width="1060" height="342" rx="14" fill="#7a3028" opacity=".32"/>
+    <rect x="-22" y="-24" width="1000" height="331" rx="10" fill="#321e29"/>
+    <path fill="#190f1d" d="M0 0h958v291H0Z"/>
+    <use xlink:href="#octave"/><use xlink:href="#octave" x="448"/><use xlink:href="#octave" x="896"/>
+    <path fill="#bb4135" d="M0 -5h960V3H0z"/>
+  </g>
+  <g fill="#201522">
+    <path d="M58 50h8v31h-8zm14-10h8v51h-8zm14 10h8v31h-8zm14 6h8v19h-8z"/>
+    <text x="121" y="78" font-family="Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1.4">Pianody</text>
+    <text x="51" y="198" font-family="Georgia, serif" font-size="91" letter-spacing="-5">Read music.<tspan x="51" dy="89" font-style="italic">Play piano.</tspan></text>
+  </g>
+</svg>

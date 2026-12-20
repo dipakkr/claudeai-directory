@@ -6,7 +6,10 @@ import { publicLaunches } from "@/lib/home-community";
 import type { ShowcaseProject } from "@/types";
 import { MIN_INDEXABLE_BODY } from "@/lib/plugin-parts";
 import { liveGuides } from "@/data/connector-guides";
+import { topics } from "@/data/claude-for/topics";
 import { isoDate } from "@/lib/blog";
+import { evaluatedSkills } from "@/data/studio/catalog";
+import { skillPacks } from "@/data/studio/packs";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.claudeai.directory";
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -131,20 +134,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/mcp`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/skills`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE_URL}/skills/packs`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/skills/community`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${SITE_URL}/skills/for`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/skills/for/ecommerce-founders`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/agents`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/plugins`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/submit`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/prompts`, changeFrequency: "daily", priority: 0.9 },
     { url: `${SITE_URL}/jobs`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/launches`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/launches/submit`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/members`, changeFrequency: "weekly", priority: 0.5 },
+    { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${SITE_URL}/privacy`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${SITE_URL}/terms`, changeFrequency: "monthly", priority: 0.3 },
     { url: `${SITE_URL}/stats`, changeFrequency: "daily", priority: 0.4 },
     { url: `${SITE_URL}/cheatsheet`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/anthropic-claude-release-timelines`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/resources`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.7 },
+    ...topics.map(({ slug }) => ({
+      url: `${SITE_URL}/claude-for-${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     { url: `${SITE_URL}/blog`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE_URL}/learn`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/explore`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/feed`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/claude-code-commands`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/llm-api-pricing`, changeFrequency: "weekly", priority: 0.7 },
@@ -201,7 +219,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const skillPages: MetadataRoute.Sitemap = skillIds.map((id) => ({
+  const skillPages: MetadataRoute.Sitemap = [...new Set([...skillIds, ...evaluatedSkills.map(skill => skill.slug), ...skillPacks.map(pack => pack.slug)])].map((id) => ({
     url: `${SITE_URL}/skills/${id}`,
     changeFrequency: "weekly",
     priority: 0.8,

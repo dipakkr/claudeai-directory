@@ -11,6 +11,7 @@ import {
   SPONSOR_WEEKLY_PRICE,
   SPONSOR_PACKAGES,
 } from "@/lib/advertise";
+import SponsorLogo, { sponsorLogoUrl } from "./SponsorLogo";
 import { SponsorReach } from "@/components/advertise/SponsorReach";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -28,68 +29,13 @@ function normalizeUrl(value: string) {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
-function faviconFor(site: string) {
-  try {
-    const host = new URL(normalizeUrl(site)).hostname;
-    return host.includes(".") ? `https://www.google.com/s2/favicons?domain=${host}&sz=64` : null;
-  } catch {
-    return null;
-  }
-}
-
-function ProductIcon({ website, product, className }: { website: string; product: string; className: string }) {
-  const icon = faviconFor(website);
-  return (
-    <span className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded bg-[#f3e6d8] font-bold text-[#2a2118] ${className}`}>
-      {(product.trim()[0] || "?").toUpperCase()}
-      {icon && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={icon}
-          alt=""
-          className="absolute inset-0.5 h-[calc(100%-4px)] w-[calc(100%-4px)] object-contain"
-          referrerPolicy="no-referrer"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
-      )}
-    </span>
-  );
-}
-
-type CardDraft = { product: string; website: string; tagline: string };
-
-/** The buyer's own card, lit up and filled in as they type. */
-function YourCard({ card, row = false }: { card: CardDraft; row?: boolean }) {
-  const name = card.product.trim() || "Your product";
-  const line = card.tagline.trim() || "Your one line about it";
-  if (row) {
-    return (
-      <div className="flex items-center gap-2.5 rounded-lg border border-primary/70 bg-primary/[0.08] px-3 py-2.5 shadow-[0_0_0_4px_rgba(217,119,87,0.12)]">
-        <ProductIcon website={card.website} product={name} className="h-7 w-7 text-[11px]" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] font-medium text-foreground">{name}</span>
-          <span className="block truncate text-[11px] text-muted-foreground">{line}</span>
-        </span>
-        <span className="text-[9px] uppercase tracking-[0.08em] text-muted-foreground">Sponsored</span>
-      </div>
-    );
-  }
-  return (
-    <div className="flex flex-col items-center rounded-md border border-primary/70 bg-primary/[0.08] px-2 py-3 text-center shadow-[0_0_0_4px_rgba(217,119,87,0.12)]">
-      <ProductIcon website={card.website} product={name} className="h-8 w-8 text-xs" />
-      <span className="mt-1.5 w-full truncate text-[12px] font-semibold text-foreground">{name}</span>
-      <span className="line-clamp-2 w-full text-[10.5px] leading-snug text-muted-foreground">{line}</span>
-    </div>
-  );
-}
-
 export default function AdvertiseDialog() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [product, setProduct] = useState("");
   const [website, setWebsite] = useState("");
+  const [logoUrl, setLogoUrl] = useState("");
+  const [previewLogo, setPreviewLogo] = useState("");
   const [tagline, setTagline] = useState("");
   // null = untouched: show the account email. Once edited, the field is fully the user's (it can be cleared).
   const [email, setEmail] = useState<string | null>(null);
@@ -106,7 +52,7 @@ export default function AdvertiseDialog() {
   });
   const price = SPONSOR_WEEKLY_PRICE;
   const total = SPONSOR_PACKAGES.find(plan => plan.weeks === weeks)!.total;
-  const canPay = !!checkout?.enabled && checkout.amount === price * 100 && checkout.week_totals?.[String(weeks)] === total * 100 && checkout.interval === "week" && checkout.mode === "payment";
+  const canPay = !!checkout?.enabled && !checkout.preview && checkout.amount === price * 100 && checkout.week_totals?.[String(weeks)] === total * 100 && checkout.interval === "week" && checkout.mode === "payment";
 
   // Open from sidebar buttons (custom event) or from old /advertise links (?advertise=1).
   useEffect(() => {
@@ -144,7 +90,6 @@ export default function AdvertiseDialog() {
 
   const emailValue = email ?? user?.email ?? "";
 
-  const card = { product, website, tagline };
   const ready = product.trim().length > 1 && /\S+@\S+\.\S+/.test(emailValue) && !!website.trim();
 
   const submit = (event: React.FormEvent) => {
@@ -168,6 +113,7 @@ export default function AdvertiseDialog() {
           quoted_amount: total * 100,
           product: product.trim(),
           website: site,
+          logo_url: sponsorLogoUrl(logoUrl) ?? "",
           tagline: tagline.trim(),
           email: emailValue.trim(),
         })
@@ -221,6 +167,21 @@ export default function AdvertiseDialog() {
                 </label>
               </div>
               <label className="block">
+                <span className="mb-1 block text-[12px] text-muted-foreground">Logo URL (optional)</span>
+                <span className="flex items-center gap-2">
+                  <input type="url" maxLength={500} placeholder="https://example.com/logo.png" className={inputClass}
+                    value={logoUrl}
+                    onChange={event => {
+                      const value = event.currentTarget.value;
+                      event.currentTarget.setCustomValidity(value.trim() && !sponsorLogoUrl(value) ? "Enter an HTTPS link to your logo." : "");
+                      setLogoUrl(value);
+                      setPreviewLogo("");
+                    }}
+                    onBlur={() => setPreviewLogo(logoUrl)} />
+                  <SponsorLogo src={previewLogo} className="hidden sm:block" />
+                </span>
+              </label>
+              <label className="block">
                 <span className="mb-1 flex justify-between text-[12px] text-muted-foreground">
                   One line <span>{tagline.length}/{TAGLINE_MAX}</span>
                 </span>
@@ -267,8 +228,13 @@ export default function AdvertiseDialog() {
             </div>
 
             {/* Mobile has no preview column, so show the card here. */}
-            <div className="mt-4 sm:hidden">
-              <YourCard card={card} row />
+            <div className="mt-4 flex items-center gap-2.5 rounded-lg border border-primary/70 bg-primary/[0.08] px-3 py-2.5 sm:hidden">
+              <SponsorLogo src={previewLogo} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12.5px] font-medium text-foreground">{product.trim() || "Your product"}</span>
+                <span className="block truncate text-[11px] text-muted-foreground">{tagline.trim() || "Your one line about it"}</span>
+              </span>
+              <span className="text-[9px] uppercase tracking-[0.08em] text-muted-foreground">Sponsored</span>
             </div>
 
             <button
@@ -276,7 +242,7 @@ export default function AdvertiseDialog() {
               disabled={!ready || !canPay || paying}
               className="mt-6 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
             >
-              {paying ? "Opening checkout..." : checkoutLoading ? "Loading checkout..." : canPay ? `${checkout?.preview ? "Preview payment" : "Continue to payment"} · $${total} total` : "Checkout unavailable"}
+              {paying ? "Opening checkout..." : checkoutLoading ? "Loading checkout..." : canPay ? `Continue to payment · $${total} total` : "Checkout unavailable"}
               {!paying && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
             </button>
             {checkoutFailed && (

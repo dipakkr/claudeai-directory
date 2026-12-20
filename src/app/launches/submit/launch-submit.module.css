@@ -1,0 +1,151 @@
+.hero {
+  margin-top: 16px;
+  padding: clamp(18px, 3cqi, 30px);
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  background: var(--cad-raised, hsl(var(--card)));
+}
+.intro {
+  max-width: 46ch;
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.panels { display: grid; gap: 24px; }
+.leaders, .questions {
+  min-width: 0;
+  padding: clamp(16px, 2.5cqi, 24px);
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+}
+.leaders > div > div:first-child { flex-wrap: wrap; }
+.questions h2 { margin-bottom: 10px; }
+.question { border-top: 1px solid hsl(var(--border)); }
+.question summary { border-radius: 4px; }
+@container (min-width: 820px) {
+  .panels { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .questions:only-child { grid-column: 1 / -1; }
+}
+
+.hero .website:focus-visible {
+  outline: 2px solid var(--cad-muted);
+  outline-offset: 2px;
+}
+
+.review {
+  container: review / inline-size;
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+.review h1 { scroll-margin-block-start: 84px; }
+.review :is(button, input, textarea, a):focus-visible {
+  outline: 2px solid var(--cad-muted, currentColor);
+  outline-offset: 3px;
+}
+.review button { cursor: pointer; }
+.review button:disabled { opacity: .6; cursor: default; }
+.steps { margin-block: 20px 24px; }
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: -1px;
+  padding: 8px 4px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+  border-bottom: 2px solid transparent;
+}
+.steps strong { font-weight: 500; }
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--cad-control, hsl(var(--muted)));
+  font-size: 13px;
+  font-weight: 600;
+}
+.steps button:is(:hover, [aria-current]) { color: hsl(var(--foreground)); }
+.steps [aria-current] { border-color: hsl(var(--primary)); }
+.steps [aria-current] span { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.reviewLayout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+}
+.stage, .pricing {
+  min-width: 0;
+  padding: clamp(16px, 3cqi, 28px);
+  background: var(--cad-raised, hsl(var(--card)));
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+}
+.pricing { padding: 18px; }
+.pricing h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.pricing p {
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+  margin-top: 5px;
+  line-height: 1.55;
+}
+.pricing strong { white-space: nowrap; font-weight: 650; }
+.pricing h3 + p + h3, .finalPreview section + section {
+  padding-top: 14px;
+  margin-top: 16px;
+  border-top: 1px solid hsl(var(--border));
+}
+.reviewActions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid hsl(var(--border));
+}
+.reviewActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 550;
+  border-radius: 8px;
+}
+.reviewActions button[type="submit"] { margin-left: auto; padding: 10px 18px; }
+.finalPreview { font-size: 14px; line-height: 1.6; }
+.finalPreview section { display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; }
+.finalPreview :is(img, pre, table) { max-width: 100%; }
+.finalPreview pre, .finalPreview table { overflow-x: auto; }
+@container review (width < 800px) {
+  .reviewLayout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .steps button { flex-direction: column; gap: 4px; font-size: 12px; }
+}
+@container review (width < 510px) {
+  .steps { margin-block: 10px 16px; }
+  .steps button { justify-content: flex-start; height: 100%; font-size: 11px; line-height: 1.25; }
+  .steps strong { text-wrap: balance; }
+  .reviewActions { gap: 6px; }
+  .reviewActions button[type="submit"] { padding-inline: 12px; }
+}

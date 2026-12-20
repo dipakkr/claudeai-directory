@@ -7,6 +7,7 @@ import rehypeSlug from "rehype-slug";
 import { repoUrlTransform } from "@/lib/markdown-links";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { useDirectoryFrame } from "@/components/directory/DirectoryFrame";
 import ResourceReplies from "@/components/shared/ResourceReplies";
 import { DetailSection, ResourceDetail, scrollToInstall } from "@/components/directory/ResourceDetail";
 import { compactNumber } from "@/lib/directory";
@@ -30,12 +31,13 @@ export default function SkillDetail({
   /** Our page for a plugin with the same slug, when there is one. */
   pluginHref?: string | null;
 }) {
+  const framed = useDirectoryFrame();
   const { data: fetchedSkill } = useSkill(initialSkill ? "" : id);
   const skill = initialSkill ?? fetchedSkill ?? null;
 
   return (
     <div className="min-h-screen bg-background">
-      <Header />
+      {!framed && <Header />}
       <main>
         {skill ? (
           <SkillBody skill={skill} resolution={resolution} pluginHref={pluginHref} />
@@ -43,7 +45,7 @@ export default function SkillDetail({
           <p className="mx-auto max-w-[1000px] px-4 pt-14 text-sm text-muted-foreground md:px-8">Skill not found.</p>
         )}
       </main>
-      <Footer />
+      {!framed && <Footer />}
     </div>
   );
 }
@@ -93,7 +95,7 @@ function SkillBody({ skill, resolution, pluginHref }: { skill: Skill; resolution
         <DetailSection title="SKILL.md">
           <div className="rounded-[11px] border border-border p-5 sm:p-6">
             <article className="guide-prose guide-prose-compact">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={{ h1: "h2" }} urlTransform={repoUrlTransform(resolution.sourceUrl || skill.github_url)}>
+              <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSlug]} components={{ h1: "h2", a: ({ href, children }) => <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">{children}</a> }} urlTransform={repoUrlTransform(resolution.sourceUrl || skill.github_url)}>
                 {skill.content}
               </ReactMarkdown>
             </article>

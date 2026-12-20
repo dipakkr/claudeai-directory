@@ -17,8 +17,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import NotificationBell from "@/components/layout/NotificationBell";
+import ReleaseMenu from "@/components/layout/ReleaseMenu";
 import { Logo } from "@/components/layout/Logo";
-import { OnlineChip } from "@/components/layout/OnlineChip";
 import { SignInButton, useSignIn } from "@/components/auth/SignInDialog";
 
 // Keep the main row compact. Agents stays discoverable under More.
@@ -26,7 +26,6 @@ const navLinks = [
   { href: "/launches", label: "Launches" },
   { href: "/skills", label: "Skills" },
   { href: "/mcp", label: "MCP" },
-  { href: "/plugins", label: "Plugins" },
   { href: "/feed", label: "Feed" },
   { href: "/members", label: "Members" },
 ];
@@ -35,7 +34,7 @@ const navLinks = [
 const moreGroups = [
   {
     label: "Discover",
-    links: [{ href: "/agents", label: "Agents" }, { href: "/studio", label: "Skills marketplace" }],
+    links: [{ href: "/agents", label: "Agents" }, { href: "/skills/community", label: "Community skills" }],
   },
   {
     label: "Learn",
@@ -82,12 +81,10 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-[var(--cad-nav-bg)] backdrop-blur-md">
       <div className="relative mx-auto flex h-16 max-w-[1180px] items-center gap-2 px-4 sm:gap-4 md:px-8">
-        <div className="flex shrink-0 items-center gap-2">
-          <Logo compactOnMobile />
-          <OnlineChip />
-        </div>
+        <Logo compactOnMobile />
+        <ReleaseMenu />
 
-        {/* Flow layout keeps the logo, activity chip and navigation from overlapping. */}
+        {/* Flow layout keeps the logo and navigation from overlapping. */}
         <nav className="ml-auto hidden items-center min-[1440px]:flex">
           {navLinks.map((link) => (
             <Link
@@ -130,7 +127,7 @@ const Header = () => {
         </nav>
 
         <div className="hidden shrink-0 items-center min-[1440px]:flex">
-          <Link href="/launches/submit" className={`${pill} bg-foreground text-background hover:bg-foreground/85`}>
+          <Link href="/launches/submit" className={`${pill} cad-primary-action`}>
             Submit app
           </Link>
 
@@ -149,7 +146,7 @@ const Header = () => {
         {/* Mobile / tablet */}
         <div className="ml-auto flex items-center gap-2 min-[1440px]:hidden">
           <div className="hidden sm:block">
-            <Link href="/launches/submit" className={`${pill} bg-foreground text-background`}>
+            <Link href="/launches/submit" className={`${pill} cad-primary-action`}>
               Submit app
             </Link>
           </div>
@@ -208,7 +205,7 @@ const Header = () => {
               Switch theme
             </button>
             <div className="mt-5 flex flex-col gap-2">
-              <Link href="/launches/submit" onClick={closeMenu} className={`${pill} h-10 bg-foreground text-background`}>
+              <Link href="/launches/submit" onClick={closeMenu} className={`${pill} h-10 cad-primary-action`}>
                 Submit app
               </Link>
               {showUserMenu ? (
@@ -246,7 +243,7 @@ const Header = () => {
   );
 };
 
-function UserMenu({
+export function UserMenu({
   user,
   logout,
 }: {

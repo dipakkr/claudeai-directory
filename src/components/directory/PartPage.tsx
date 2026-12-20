@@ -31,10 +31,20 @@ export function partMetadata(part: PluginPartDoc, plugin: Plugin, kind: PluginPa
 }
 
 /** /skills/{slug} or /agents/{slug} for a skill or agent that ships inside a plugin. */
-export default function PartPage({ part, plugin, kind }: { part: PluginPartDoc; plugin: Plugin; kind: PluginPartKind }) {
+export default function PartPage({
+  part,
+  plugin,
+  kind,
+  builderPreview = false,
+}: {
+  part: PluginPartDoc;
+  plugin: Plugin;
+  kind: PluginPartKind;
+  builderPreview?: boolean;
+}) {
   const url = `${SITE_URL}/${kind}/${part.slug}`;
   return (
-    <div className="min-h-screen bg-background">
+    <div className={builderPreview ? undefined : "min-h-screen bg-background"}>
       <SoftwareApplicationSchema name={part.name} description={part.description} url={url} author={plugin.author?.name} category="DeveloperApplication" />
       <BreadcrumbSchema
         items={[
@@ -43,11 +53,11 @@ export default function PartPage({ part, plugin, kind }: { part: PluginPartDoc; 
           { name: part.name, url },
         ]}
       />
-      <Header />
-      <main>
+      {!builderPreview && <Header />}
+      <main className={builderPreview ? "min-w-0 [overflow-wrap:anywhere]" : undefined}>
         <PartDetail part={part} kind={kind} plugin={plugin} resolution={pluginResolution(plugin)} />
       </main>
-      <Footer />
+      {!builderPreview && <Footer />}
     </div>
   );
 }

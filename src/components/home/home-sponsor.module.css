@@ -7,23 +7,27 @@
 .sponsorFooter button{display:inline-flex;align-items:center;gap:4px;color:hsl(var(--foreground));text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .sponsorFooter button:hover{color:hsl(var(--primary))}
 .sponsorFooter button:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:4px}
-.partnerGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid hsl(var(--border));border-radius:9px;background:hsl(var(--border))}
+.partnerGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid hsl(var(--border));border-radius:9px;background:hsl(var(--border))}
 .partner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:78px;padding:12px 8px;background:hsl(var(--background));text-align:center;transition:background .15s}
 .partner:hover{background:hsl(var(--card))}
-.brandRow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:32px;width:100%;min-width:0}
-.sponsorIcon{display:block;width:32px;height:32px;flex-shrink:0;object-fit:contain}
-.contactzillaLogo{display:block;width:145px;max-width:90%;height:32px;object-fit:contain}
-:global(.dark) .contactzillaLogo{filter:invert(1)}
 .product{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:500;color:hsl(var(--foreground))}
-.brandLogo{display:block;width:145px;max-width:90%;height:auto;object-fit:contain}
 .tagline{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:220px;font-size:10px;line-height:1.5;font-weight:400;color:hsl(var(--muted-foreground))}
 .openSpot{cursor:pointer;color:hsl(var(--muted-foreground)/.65);font-size:10px}
 .openSpot svg{color:hsl(var(--muted-foreground)/.4)}
 .openSpot:hover{background:hsl(var(--primary)/.05);color:hsl(var(--primary))}
 .openSpot:hover svg{color:hsl(var(--primary))}
 .partner:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:-3px}
-.heading button:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:3px}
+.heading button:focus-visible,.contact:focus-visible{outline:2px solid hsl(var(--primary));outline-offset:3px}
+.enquiry{display:grid;grid-template-columns:280px minmax(0,1fr)}
+.enquiry>aside{padding:26px;background:hsl(var(--foreground)/.025);border-right:1px solid hsl(var(--border))}
+.enquiryBody{padding:36px 28px 28px}
+.eyebrow{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--primary));margin-bottom:12px}
+.enquiryBody ul{font-size:13px;line-height:1.8;list-style:disc;padding-left:17px;margin:22px 0;color:hsl(var(--muted-foreground))}
+.enquiryBody li+li{margin-top:6px}
+.note{font-size:12px;line-height:1.8;color:hsl(var(--muted-foreground))}
+.contact{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:25px;padding:12px;border-radius:7px;background:var(--cad-brand-fill);color:var(--cad-on-brand);font-size:12px;font-weight:500}
+.email{margin-top:12px;text-align:center;font-size:11px;overflow-wrap:anywhere;color:hsl(var(--muted-foreground))}
 
-@media(max-width:1000px){.partner{min-height:90px}}
-@media(max-width:767px){.partnerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.partner{min-height:80px;gap:7px}}
+@media(max-width:1000px){.partnerGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.partner{min-height:70px}}
+@media(max-width:600px){.partnerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.partner{min-height:80px;gap:7px}.enquiry{grid-template-columns:1fr}.enquiry>aside{order:2;border-right:0;border-top:1px solid hsl(var(--border))}.enquiryBody{padding:32px 24px 24px}}
 @media(prefers-reduced-motion:reduce){.partner{transition:none}}

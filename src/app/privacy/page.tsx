@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-sm text-muted-foreground mb-10">
-            Last updated: October 2026
+            Last updated: October 31, 2026
           </p>
 
           <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8 text-muted-foreground">
@@ -125,14 +125,20 @@ export default function PrivacyPage() {
                 <li>Withdraw consent for data processing</li>
               </ul>
               <p>
-                To exercise these rights, contact us through our{" "}
+                To exercise these rights, use our{" "}
                 <Link
-                  href="/feed"
+                  href="/contact#privacy"
                   className="text-primary hover:underline"
                 >
-                  community page
+                  private contact options
                 </Link>
                 .
+              </p>
+              <p>
+                For a data deletion request, include your account email and any
+                relevant profile or content URLs. Hiding a profile or removing
+                a public listing is different from deleting stored personal
+                data. Please state which action you are requesting.
               </p>
             </section>
 
@@ -165,10 +171,10 @@ export default function PrivacyPage() {
                 If you have questions about this Privacy Policy, please reach
                 out via our{" "}
                 <Link
-                  href="/feed"
+                  href="/contact"
                   className="text-primary hover:underline"
                 >
-                  community page
+                  contact page
                 </Link>
                 .
               </p>
