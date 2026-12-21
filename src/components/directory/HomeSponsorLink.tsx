@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ArrowUpRight, Info, Plus, X } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -89,41 +89,7 @@ const dismissedKey = "cad:hide-home-sponsor";
 
 export function SponsorWall({ campaigns }: { campaigns: SponsorCampaign[] }) {
   const wall = useRef<HTMLUListElement>(null);
-  const card = useRef<HTMLDivElement>(null);
-  const rotation = useRef<ReturnType<typeof createSponsorRotation> | null>(null);
   const view = useSponsorView();
-  const [floatingId, setFloatingId] = useState<string>();
-  const floating = campaigns.find(campaign => campaign.campaign_id === floatingId);
-  const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    const element = wall.current;
-    if (!element || !campaigns.length || dismissed || typeof IntersectionObserver === "undefined") return;
-    try { if (sessionStorage.getItem(dismissedKey)) return; } catch { /* Private browsing */ }
-    const cycle = createSponsorRotation(campaigns);
-    rotation.current = cycle;
-    const observer = new IntersectionObserver(([entry]) => {
-      const pastWall = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
-      setFloatingId(pastWall ? cycle.current() : undefined);
-    // Include the area below the viewport so a jump over the grid also crosses the threshold.
-    }, { rootMargin: `0px 0px ${document.documentElement.scrollHeight}px 0px` });
-    observer.observe(element);
-    return () => {
-      observer.disconnect();
-      rotation.current = null;
-    };
-  }, [campaigns, dismissed]);
-
-  const showing = Boolean(floating && !dismissed);
-  useEffect(() => {
-    if (showing && card.current) return rotation.current?.watch(card.current, setFloatingId);
-  }, [showing, campaigns]);
-
-  function dismiss() {
-    setDismissed(true);
-    try { sessionStorage.setItem(dismissedKey, "1"); } catch { /* Keep the in-page dismissal. */ }
-  }
-
   return <>
     <ul className={styles.wall} ref={wall}>
       {Array.from({ length: 10 }, (_, position) => {
@@ -138,14 +104,65 @@ export function SponsorWall({ campaigns }: { campaigns: SponsorCampaign[] }) {
         </li>;
       })}
     </ul>
-    {floating && !dismissed && (
-      <div ref={card} className={styles.floating} data-floating-sponsor>
-        <span className={styles.adTag} aria-hidden>Ad</span>
-        <HomeSponsorLink campaign={floating} view={view} placement="floating" />
-        <button type="button" className={styles.close} aria-label="Dismiss sponsor" onClick={dismiss}>
-          <X size={15} aria-hidden />
-        </button>
-      </div>
-    )}
+    <FloatingSponsor campaigns={campaigns} view={view} wall={wall} />
   </>;
+}
+
+export function FloatingSponsor({ campaigns, view, wall }: {
+  campaigns: SponsorCampaign[];
+  view: ReturnType<typeof useSponsorView>;
+  wall?: RefObject<HTMLUListElement | null>;
+}) {
+  const card = useRef<HTMLDivElement>(null);
+  const rotation = useRef<ReturnType<typeof createSponsorRotation> | null>(null);
+  const [floatingId, setFloatingId] = useState<string>();
+  const floating = campaigns.find(campaign => campaign.campaign_id === floatingId);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (!campaigns.length || dismissed || typeof IntersectionObserver === "undefined") return;
+    try { if (sessionStorage.getItem(dismissedKey)) return; } catch { /* Private browsing */ }
+    const cycle = createSponsorRotation(campaigns);
+    rotation.current = cycle;
+    if (!wall) {
+      const frame = requestAnimationFrame(() => setFloatingId(cycle.current()));
+      return () => {
+        cancelAnimationFrame(frame);
+        rotation.current = null;
+      };
+    }
+    const element = wall.current;
+    if (!element) return;
+    // Include the area below the viewport so a jump over the grid also crosses the threshold.
+    const observer = new IntersectionObserver(([entry]) => {
+      const pastWall = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+      setFloatingId(pastWall ? cycle.current() : undefined);
+    }, { rootMargin: `0px 0px ${document.documentElement.scrollHeight}px 0px` });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      rotation.current = null;
+    };
+  }, [campaigns, dismissed, wall]);
+
+  const showing = Boolean(floating && !dismissed);
+  useEffect(() => {
+    if (showing && card.current) return rotation.current?.watch(card.current, setFloatingId);
+  }, [showing, campaigns]);
+
+  function dismiss() {
+    setDismissed(true);
+    try { sessionStorage.setItem(dismissedKey, "1"); } catch { /* Keep the in-page dismissal. */ }
+  }
+
+  if (!floating || dismissed) return null;
+  return (
+    <div ref={card} className={styles.floating} data-floating-sponsor>
+      <span className={styles.adTag} aria-hidden>Ad</span>
+      <HomeSponsorLink campaign={floating} view={view} placement="floating" />
+      <button type="button" className={styles.close} aria-label="Dismiss sponsor" onClick={dismiss}>
+        <X size={15} aria-hidden />
+      </button>
+    </div>
+  );
 }

@@ -1,17 +1,10 @@
-import type { SponsorCampaign } from "./sponsors";
+import { sponsorActive, type SponsorCampaign } from "./sponsors";
+
 
 const lastShownKey = "cad:last-floating-sponsor";
 const turnMs = 10_000;
 
-// The API can return UTC timestamps without a zone suffix.
-function active(campaign: SponsorCampaign) {
-  const end = campaign.ends_at;
-  if (!end) return true;
-  const utc = /(?:Z|[+-]\d\d:\d\d)$/i.test(end) ? end : end + "Z";
-  return Date.parse(utc) > Date.now();
-}
-
-// One rotation per homepage view. Scrolling away pauses the current turn.
+// One rotation per page view. Scrolling away pauses the current turn.
 // Only the last displayed campaign ID survives a reload in this tab.
 export function createSponsorRotation(campaigns: SponsorCampaign[]) {
   let last: string | null = null;
@@ -24,7 +17,7 @@ export function createSponsorRotation(campaigns: SponsorCampaign[]) {
     remaining = turnMs;
     for (let i = 0; i < campaigns.length; i++) {
       index = (index + 1) % campaigns.length;
-      if (active(campaigns[index])) return campaigns[index].campaign_id;
+      if (sponsorActive(campaigns[index])) return campaigns[index].campaign_id;
     }
     return undefined;
   }
@@ -32,7 +25,7 @@ export function createSponsorRotation(campaigns: SponsorCampaign[]) {
   let current = next();
   return {
     current() {
-      if (current && !active(campaigns[index])) current = next();
+      if (current && !sponsorActive(campaigns[index])) current = next();
       return current;
     },
     watch(card: HTMLElement, show: (id: string | undefined) => void) {
@@ -50,7 +43,7 @@ export function createSponsorRotation(campaigns: SponsorCampaign[]) {
         if (disposed || !current || !visible || document.hidden || !document.hasFocus()) return;
         const interacting = card.matches(":focus-within") ||
           (window.matchMedia("(hover: hover)").matches && card.matches(":hover"));
-        if (!active(campaigns[index]) || (remaining <= 0 && !interacting)) {
+        if (!sponsorActive(campaigns[index]) || (remaining <= 0 && !interacting)) {
           current = next();
           show(current);
           if (!current) return;

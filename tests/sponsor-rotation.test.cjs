@@ -9,6 +9,11 @@ const { outputText } = ts.transpileModule(fs.readFileSync('src/lib/sponsor-rotat
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 });
 
+const sponsors = {};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/lib/sponsors.ts', 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS },
+}).outputText, { exports: sponsors, URL });
+
 function fixture({ storage = new Map(), random = 0, ids = ['a', 'b', 'c'] } = {}) {
   let now = 0, timer, intersect;
   const card = new EventTarget(), document = new EventTarget(), window = new EventTarget();
@@ -18,7 +23,7 @@ function fixture({ storage = new Map(), random = 0, ids = ['a', 'b', 'c'] } = {}
   card.matches = selector => selector === ':hover' && card.hover;
   const exports = {};
   vm.runInNewContext(outputText, {
-    exports, document, window, performance: { now: () => now },
+    exports, document, window, require: () => sponsors, performance: { now: () => now },
     Math: Object.assign(Object.create(Math), { random: () => random }),
     sessionStorage: { getItem: k => storage.get(k), setItem: (k, v) => storage.set(k, v) },
     IntersectionObserver: class {

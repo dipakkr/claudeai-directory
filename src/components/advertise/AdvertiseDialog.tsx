@@ -143,11 +143,11 @@ export default function AdvertiseDialog() {
               Advertise with us
             </DialogTitle>
             <DialogDescription className="mt-1.5 text-[13px] leading-relaxed text-[var(--cad-desc)]">
-              Feature your product in the homepage sponsor grid and rotating sponsor sidebars. Reach builders, founders and marketers using Claude.
+              Feature your product in the homepage grid and the rotating bottom-right card across Claude Directory.
             </DialogDescription>
             <div className="mt-5 flex items-baseline gap-1.5">
               <span className="text-[28px] font-light leading-none text-foreground">${price}</span>
-              <span className="text-[13px] text-muted-foreground">/ week · homepage + sidebars</span>
+              <span className="text-[13px] text-muted-foreground">/ week · homepage grid + sitewide card</span>
             </div>
 
             <button type="button" onClick={() => setWeeks(4)} className="mt-3 rounded-md border border-primary/25 bg-primary/5 px-3 py-2 text-left text-[12px] text-foreground hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">

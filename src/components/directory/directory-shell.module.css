@@ -93,7 +93,7 @@
   text-wrap: balance;
 }
 /* Leave room to read the notice without dismissing the fixed campaign. */
-.content:has([data-floating-sponsor]) > .footer {
+:global(body:has([data-floating-sponsor])) .content > .footer {
   padding-bottom: calc(112px + env(safe-area-inset-bottom));
 }
 

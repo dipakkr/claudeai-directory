@@ -324,6 +324,12 @@
   padding-inline: 5px;
   background: var(--cad-surface);
 }
+/* A covered card must not rotate or earn an impression. */
+:global(body:has(dialog[open], [role="dialog"][data-state="open"], [aria-modal="true"])) .floating,
+:global(body:has(input:focus, textarea:focus, [contenteditable="true"]:focus)) .floating {
+  display: none;
+}
+:global(body:has([data-lesson-access])) .floating { bottom: calc(94px + env(safe-area-inset-bottom)); }
 .floating .row { width: 100%; }
 .floating :is(.row, .close):focus-visible { outline: 2px solid var(--cad-brand); outline-offset: 2px; }
 .close {

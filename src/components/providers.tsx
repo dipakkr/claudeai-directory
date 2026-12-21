@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { SignInProvider } from "@/components/auth/SignInDialog";
 import VisitorInvitation from "@/components/engagement/VisitorInvitation";
+import SiteSponsor from "@/components/advertise/SiteSponsor";
 import AdvertiseDialog from "@/components/advertise/AdvertiseDialog";
 import { CommandMenuProvider } from "@/components/layout/CommandMenu";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -45,6 +46,7 @@ export default function Providers({ children, initialReach, initialSponsors }: {
                                 {children}
                             </CommandMenuProvider>
                             <AccountOnboarding />
+                            <SiteSponsor />
                             <AdvertiseDialog />
                             <VisitorInvitation />
                             <Toaster />
