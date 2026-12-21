@@ -7,6 +7,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import SponsorLogo from "@/components/advertise/SponsorLogo";
 import { useSponsorTracking, useSponsorView } from "@/hooks/useSponsorTracking";
 import { openAdvertiseDialog } from "@/lib/advertise";
+import { createSponsorRotation } from "@/lib/sponsor-rotation";
 import type { SponsorCampaign } from "@/lib/sponsors";
 import styles from "./home-sponsor-slot.module.css";
 
@@ -88,6 +89,8 @@ const dismissedKey = "cad:hide-home-sponsor";
 
 export function SponsorWall({ campaigns }: { campaigns: SponsorCampaign[] }) {
   const wall = useRef<HTMLUListElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const rotation = useRef<ReturnType<typeof createSponsorRotation> | null>(null);
   const view = useSponsorView();
   const [floatingId, setFloatingId] = useState<string>();
   const floating = campaigns.find(campaign => campaign.campaign_id === floatingId);
@@ -97,16 +100,24 @@ export function SponsorWall({ campaigns }: { campaigns: SponsorCampaign[] }) {
     const element = wall.current;
     if (!element || !campaigns.length || dismissed || typeof IntersectionObserver === "undefined") return;
     try { if (sessionStorage.getItem(dismissedKey)) return; } catch { /* Private browsing */ }
-    const index = Math.floor(Math.random() * campaigns.length);
+    const cycle = createSponsorRotation(campaigns);
+    rotation.current = cycle;
     const observer = new IntersectionObserver(([entry]) => {
       const pastWall = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
-      const campaign = campaigns[index];
-      const active = !campaign.ends_at || Date.parse(campaign.ends_at) > Date.now();
-      setFloatingId(pastWall && active ? campaign.campaign_id : undefined);
-    });
+      setFloatingId(pastWall ? cycle.current() : undefined);
+    // Include the area below the viewport so a jump over the grid also crosses the threshold.
+    }, { rootMargin: `0px 0px ${document.documentElement.scrollHeight}px 0px` });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      rotation.current = null;
+    };
   }, [campaigns, dismissed]);
+
+  const showing = Boolean(floating && !dismissed);
+  useEffect(() => {
+    if (showing && card.current) return rotation.current?.watch(card.current, setFloatingId);
+  }, [showing, campaigns]);
 
   function dismiss() {
     setDismissed(true);
@@ -128,7 +139,7 @@ export function SponsorWall({ campaigns }: { campaigns: SponsorCampaign[] }) {
       })}
     </ul>
     {floating && !dismissed && (
-      <div className={styles.floating} data-floating-sponsor>
+      <div ref={card} className={styles.floating} data-floating-sponsor>
         <span className={styles.adTag} aria-hidden>Ad</span>
         <HomeSponsorLink campaign={floating} view={view} placement="floating" />
         <button type="button" className={styles.close} aria-label="Dismiss sponsor" onClick={dismiss}>

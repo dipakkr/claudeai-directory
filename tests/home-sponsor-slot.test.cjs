@@ -24,6 +24,7 @@ const { AudienceCounts } = load('src/components/directory/SponsorAudience.tsx', 
 const openAdvertiseDialog = mock.fn();
 const logo = load('src/components/advertise/SponsorLogo.tsx');
 const link = load('src/components/directory/HomeSponsorLink.tsx', {
+  '@/lib/sponsor-rotation': load('src/lib/sponsor-rotation.ts'),
   '@/components/advertise/SponsorLogo': logo,
   '@/lib/advertise': { openAdvertiseDialog },
   '@/hooks/useSponsorTracking': {
