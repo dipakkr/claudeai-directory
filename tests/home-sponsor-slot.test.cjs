@@ -28,7 +28,10 @@ const link = load('src/components/directory/HomeSponsorLink.tsx', {
   '@/lib/advertise': { openAdvertiseDialog },
   '@/hooks/useSponsorTracking': {
     useSponsorView: () => ({}),
-    useSponsorTracking: (id, position, surface) => ({ 'data-tracking': [id, position, surface].join('/') }),
+    useSponsorTracking: (id, position, device, view, placement) => ({
+      'data-tracking': [id, position, typeof device === 'function' ? 'desktop' : device].join('/'),
+      'data-placement': placement,
+    }),
   },
 });
 const active = { campaign_id: 'active', position: 4, product: 'Sample', website: 'https://sample.example/', tagline: 'Build a dashboard.' };
@@ -104,6 +107,7 @@ test('one bordered, responsive panel contains a stationary grid with wrapping ta
 test('guide panels show eligible sponsors and never fill empty space with catalog examples', async () => {
   const live = await render({ items: [...excluded, active] }, true);
   checkPlacement(live, 1, true);
+  assert.doesNotMatch(live, /data-placement/);
   assert.match(live, /data-tracking="active\/4\/desktop"/);
   const empty = await render({ items: excluded }, true);
   checkPlacement(empty, 0, true);
@@ -116,6 +120,7 @@ test('a full wall preserves all ten positions and leaves the floating ad off unt
   }));
   const html = await render({ items: [...items, active] });
   checkPlacement(html, 10);
+  assert.equal(html.match(/data-placement="wall"/g)?.length, 10);
   assert.equal(html.match(/data-tracking/g).length, 10);
   assert.doesNotMatch(html, /Your brand here|Dismiss sponsor|Local preview example/);
 });
@@ -179,6 +184,7 @@ test('the floating placement renders the campaign details and prioritizes suppli
     campaign: { ...campaign, ...overrides }, placement: 'floating',
   }));
   const html = floating({ logo_url: ' ' });
+  assert.match(html, /data-placement="floating"/);
   assert.match(html, /src="\/brands\/focus-ai\.png"/);
   assert.ok(html.includes('href="' + campaign.website + '"'));
   assert.ok(html.includes('data-tracking="' + campaign.campaign_id + '/4/desktop"'));

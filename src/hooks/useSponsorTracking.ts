@@ -8,23 +8,30 @@ const sections = new Set(["skills", "mcp", "agents", "plugins", "launches"]);
 
 type SponsorView = { pathname: string; id: string; seen: Set<string> };
 
-// The logo wall and the floating card are two views of the same placement.
+// Keep the same identity when the floating card unmounts and reappears.
 export function useSponsorView(shared?: SponsorView) {
   const pathname = usePathname();
   return useMemo(() => shared ?? { pathname, id: crypto.randomUUID(), seen: new Set<string>() }, [pathname, shared]);
 }
 
 /** Private first-party measurement. Do not send sponsor delivery to public analytics. */
-export function useSponsorTracking(campaignId: string, position: number, surface: "desktop" | "mobile", shared?: SponsorView) {
+export function useSponsorTracking(
+  campaignId: string, position: number, surface: "desktop" | "mobile" | (() => "desktop" | "mobile"),
+  shared?: SponsorView, placement?: "wall" | "floating",
+) {
   const view = useSponsorView(shared);
+  const homePlacement = view.pathname === "/" ? placement : undefined;
   const ref = useRef<HTMLAnchorElement>(null);
   const send = useCallback((event: "impressions" | "clicks") => {
     if (process.env.NODE_ENV === "development") return;
-    const key = `${campaignId}:${position}:${surface}:${event}`;
+    const device = typeof surface === "function" ? surface() : surface;
+    // A resize is not a new delivery. Keep clicks shared across both homepage placements.
+    const scope = homePlacement ? (event === "impressions" ? homePlacement : "home") : device;
+    const key = `${campaignId}:${position}:${scope}:${event}`;
     if (view.seen.has(key)) return;
     view.seen.add(key);
     const section = view.pathname.split("/")[1];
-    const payload = { event, campaign_id: campaignId, position, surface, view_id: view.id,
+    const payload = { event, campaign_id: campaignId, position, surface: device, placement: homePlacement, view_id: view.id,
       page: view.pathname === "/" ? "home" : sections.has(section) ? section : "other" };
     try {
       void fetch(`${API_BASE}/sponsors/events`, {
@@ -32,21 +39,27 @@ export function useSponsorTracking(campaignId: string, position: number, surface
         body: JSON.stringify(payload), keepalive: true,
       }).catch(() => {});
     } catch { /* Measurement must never interrupt navigation. */ }
-  }, [campaignId, position, surface, view]);
+  }, [campaignId, position, surface, view, homePlacement]);
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || typeof IntersectionObserver === "undefined") return;
+    if (!element) return;
+    if (homePlacement === "wall") {
+      send("impressions");
+      return;
+    }
+    if (typeof IntersectionObserver === "undefined") return;
     let visible = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const update = () => {
       clearTimeout(timer);
       if (visible && document.visibilityState === "visible") {
-        timer = setTimeout(() => send("impressions"), 1000);
+        if (homePlacement === "floating") send("impressions");
+        else timer = setTimeout(() => send("impressions"), 1000);
       }
     };
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+      visible = entry.isIntersecting && (homePlacement === "floating" ? entry.intersectionRatio > 0 : entry.intersectionRatio >= 0.5);
       update();
     }, { threshold: [0, 0.5] });
     observer.observe(element);
@@ -56,7 +69,7 @@ export function useSponsorTracking(campaignId: string, position: number, surface
       observer.disconnect();
       document.removeEventListener("visibilitychange", update);
     };
-  }, [send]);
+  }, [send, homePlacement]);
 
   return { ref, onClick: () => send("clicks"), onAuxClick: (event: { button: number }) => {
     if (event.button === 1) send("clicks");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Info, Plus, X } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -10,12 +10,9 @@ import { openAdvertiseDialog } from "@/lib/advertise";
 import type { SponsorCampaign } from "@/lib/sponsors";
 import styles from "./home-sponsor-slot.module.css";
 
-const desktopQuery = "(min-width: 1024px)";
-
-function subscribeViewport(notify: () => void) {
-  const query = window.matchMedia(desktopQuery);
-  query.addEventListener("change", notify);
-  return () => query.removeEventListener("change", notify);
+// Read at delivery time so the first mobile impression doesn't inherit the SSR desktop default.
+function sponsorDevice() {
+  return window.matchMedia("(min-width: 1024px)").matches ? "desktop" : "mobile";
 }
 
 export function SponsorButton({ className, children }: { className: string; children: ReactNode }) {
@@ -40,8 +37,8 @@ export default function HomeSponsorLink({ campaign, view, placement = "guide" }:
     window.addEventListener("blur", dismiss);
     return () => window.removeEventListener("blur", dismiss);
   }, [descriptionOpen]);
-  const desktop = useSyncExternalStore(subscribeViewport, () => window.matchMedia(desktopQuery).matches, () => true);
-  const tracking = useSponsorTracking(campaign.campaign_id, campaign.position, desktop ? "desktop" : "mobile", view);
+  const tracking = useSponsorTracking(campaign.campaign_id, campaign.position, sponsorDevice, view,
+    placement === "guide" ? undefined : placement);
   const hostname = new URL(campaign.website).hostname;
   const tagline = campaign.tagline?.trim() || hostname;
   // The advertiser's linked homepage publishes this square Focus AI brand mark.

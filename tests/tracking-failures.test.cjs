@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const ts = require('typescript');
 
-function load(file, fetch, imports = {}) {
+function load(file, fetch, imports = {}, globals = {}) {
   const exports = {};
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
@@ -14,9 +14,51 @@ function load(file, fetch, imports = {}) {
     window: { op: () => { throw new Error('Extension unavailable'); } },
     crypto: { randomUUID: () => 'local-test-id' }, localStorage: { getItem: () => 'local-test-id' },
     require: name => imports[name] ?? require(name),
+    ...globals,
   });
   return exports;
 }
+
+test('one homepage delivery per campaign plus one visible floating card, sharing clicks', () => {
+  const sent = [];
+  const view = { pathname: '/', id: 'one-homepage-visit', seen: new Set() };
+  const doc = { visibilityState: 'hidden', addEventListener: (_, fn) => { doc.changed = fn; } };
+  let intersect;
+  const { useSponsorTracking } = load('src/hooks/useSponsorTracking.ts', (_, options) => {
+    sent.push(JSON.parse(options.body));
+    return Promise.resolve();
+  }, {
+    react: { useMemo: fn => fn(), useCallback: fn => fn, useRef: () => ({ current: {} }), useEffect: fn => fn() },
+    'next/navigation': { usePathname: () => '/' },
+  }, {
+    document: doc, clearTimeout,
+    IntersectionObserver: class {
+      constructor(fn) { intersect = ratio => fn([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]); }
+      observe() {}
+    },
+  });
+  const wall = useSponsorTracking('a', 5, () => 'mobile', view, 'wall');
+  useSponsorTracking('b', 4, 'mobile', view, 'wall');
+  useSponsorTracking('a', 5, 'desktop', view, 'wall');
+  assert.equal(intersect, undefined);
+  const floating = useSponsorTracking('a', 5, 'desktop', view, 'floating');
+  intersect(1);
+  intersect(0);
+  doc.visibilityState = 'visible';
+  doc.changed();
+  assert.equal(sent.length, 2);
+  intersect(1);
+  intersect(0);
+  intersect(1);
+  floating.onClick();
+  wall.onClick();
+  assert.deepEqual(sent.map(e => [e.campaign_id, e.event, e.placement, e.surface]), [
+    ['a', 'impressions', 'wall', 'mobile'],
+    ['b', 'impressions', 'wall', 'mobile'],
+    ['a', 'impressions', 'floating', 'desktop'],
+    ['a', 'clicks', 'floating', 'desktop'],
+  ]);
+});
 
 for (const mode of ['reject', 'throw']) {
   test('analytics and sponsor navigation tolerate ' + mode + ' from a fetch handler', async () => {
