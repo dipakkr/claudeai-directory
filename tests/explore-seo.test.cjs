@@ -14,7 +14,7 @@ function load(file, env = published, dependencies = {}, fetch = async () => ({ o
   });
   const exports = {};
   vm.runInNewContext(outputText, {
-    exports, process: { env }, require: id => dependencies[id] || {},
+    exports, URL, process: { env }, require: id => dependencies[id] || {},
     fetch,
   });
   return exports;
@@ -100,4 +100,27 @@ test('sitemap pages through existing public threads without repeats or short pos
   assert.equal(posts.length, 51);
   assert.ok(posts.includes(origin + '/feed/older'));
   assert.ok(!posts.includes(origin + '/feed/short'));
+});
+
+test('IndexNow observes dated public launches and excludes queued drafts', async () => {
+  const rows = [
+    { _id: 'future', title: 'Future', app_url: 'https://future.test', author_id: 'a', status: 'queued' },
+    { _id: 'pending', title: 'Pending', app_url: 'https://pending.test', author_id: 'a', status: 'pending_badge' },
+    { _id: 'published', title: 'Public', app_url: 'https://published.test', author_id: 'a', status: 'listed',
+      listed_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-05T08:00:00' },
+  ];
+  const sitemap = load('app/sitemap.ts', published, {
+    '@/data/resource-guides': { reviewedAgents: [] },
+    '@/lib/home-community': load('lib/home-community.ts'),
+    '@/lib/blog': load('lib/blog.ts'),
+    '@/data/connector-guides': { liveGuides: () => [] },
+    '@/data/claude-for/topics': { topics: [] },
+    '@/data/studio/catalog': { evaluatedSkills: [] },
+    '@/data/studio/packs': { skillPacks: [] },
+  }, async url => ({ ok: url.includes('/showcase?'), json: async () => rows })).default;
+  const launches = Array.from(await sitemap()).filter(entry => entry.url.includes('/launches/') && !entry.url.endsWith('/submit'));
+  assert.equal(launches.length, 1);
+  assert.equal(launches[0].url, origin + '/launches/published');
+  assert.equal(launches[0].lastModified, '2026-12-05T08:00:00.000Z');
+  assert.match(fs.readFileSync('public/indexnow.txt', 'utf8'), /^[a-zA-Z0-9-]{8,128}$/);
 });

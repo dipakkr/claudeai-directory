@@ -132,13 +132,22 @@ async function fetchGuideLessonPaths(guideSlugs: string[]): Promise<string[]> {
   return perGuide.flat();
 }
 
-async function fetchPublicLaunchSlugs(): Promise<string[]> {
+async function fetchPublicLaunchPages(): Promise<MetadataRoute.Sitemap> {
   try {
     const res = await fetch(`${API_BASE}/showcase?limit=500`, { next: { revalidate: 3600 } });
     if (!res.ok) return [];
     const json = await res.json();
     const rows = (Array.isArray(json) ? json : (json.data ?? [])) as (ShowcaseProject & { _id?: string })[];
-    return publicLaunches(rows.map((row) => ({ ...row, id: row.id || String(row._id || "") }))).map((p) => p.id).filter(Boolean);
+    const launches = publicLaunches(rows.map((row) => ({ ...row, id: row.id || String(row._id || "") })));
+    return launches.filter(launch => launch.id).map(launch => {
+      const lastModified = isoDate(launch.updated_at) ?? isoDate(launch.listed_at);
+      return {
+        url: `${SITE_URL}/launches/${launch.id}`,
+        ...(lastModified && { lastModified }),
+        changeFrequency: "weekly",
+        priority: 0.6,
+      };
+    });
   } catch {
     return [];
   }
@@ -205,7 +214,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Resource pages are mirrors whose canonical is the author's original, so they are not listed here.
   // Launches: the same public, de-duplicated set the launches page shows.
-  const launchSlugs = await fetchPublicLaunchSlugs();
+  const launchPages = await fetchPublicLaunchPages();
   const agentSlugs = await fetchSlugs("/agents", "_id");
   const pluginSlugs = await fetchSlugs("/plugins", "_id");
   const pluginPartPaths = await fetchPluginPartPaths();
@@ -254,13 +263,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Guide index URLs redirect to their first lesson; the lessons are listed below.
-  const launchPages: MetadataRoute.Sitemap = launchSlugs.map((slug) => ({
-    url: `${SITE_URL}/launches/${slug}`,
-    changeFrequency: "weekly",
-    priority: 0.6,
-  }));
-
-
   // Lesson pages carry the searchable content ("what is claude", "build an
   // mcp server"); without these only the guide index was discoverable.
   const lessonPages: MetadataRoute.Sitemap = lessonPaths.map((path) => ({
