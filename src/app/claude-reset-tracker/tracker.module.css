@@ -259,11 +259,11 @@
 .remind:hover { background: hsl(var(--muted)); }
 .emailReminder { font-size: 13px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .usageLink {
-  display: inline-flex; gap: 4px; align-items: center; margin-left: auto; white-space: nowrap;
-  padding: 6px 10px; border: 1px solid hsl(var(--border)); border-radius: 7px;
-  background: hsl(var(--card)); font-size: 12px; font-weight: 550; line-height: 16px;
+  display: inline-flex; gap: 3px; align-items: center; margin-left: auto; white-space: nowrap;
+  min-height: 32px; font-size: 11px; font-weight: 500; color: hsl(var(--muted-foreground));
 }
-.usageLink:hover { background: hsl(var(--muted)); }
+.usageLink svg { width: 11px; height: 11px; }
+.usageLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .remind:hover, .emailReminder:hover, .usageLink:hover { color: hsl(var(--primary)); }
 .usageLink:focus-visible, .emailReminder:focus-visible { outline: 1px solid hsl(var(--primary)); outline-offset: 3px; }
 .conditions { grid-column: 1/-1; }
@@ -288,8 +288,7 @@
 }
 @container (max-width: 340px) {
   .offerActions { gap: 0; }
-  .disclosure, .usageLink { font-size: 12px; gap: 2px; }
-  .usageLink { padding-inline: 7px; }
+  .disclosure { font-size: 12px; gap: 2px; }
 }
 .archive { margin: 18px 0; scroll-margin-top: 110px; padding-bottom: 0; }
 .chartHeader, .usage div, .selection { display: flex; justify-content: space-between; gap: 10px; }
