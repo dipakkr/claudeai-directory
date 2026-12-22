@@ -1258,5 +1258,11 @@
     "filename": "hyperframes-mark-launch.zip",
     "bytes": 5616,
     "sha256": "7bd7dcf407addcef1164f6eb30882de331602a56394882ce5a180063218f3238"
+  },
+  {
+    "slug": "logo-launch-reel",
+    "filename": "logo-launch-reel.zip",
+    "bytes": 1101305,
+    "sha256": "6528ce91602db9a60134e689334c41988cb1e4e712945a460fc38e8bd6f53729"
   }
 ]

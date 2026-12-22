@@ -37909,6 +37909,150 @@
           "height": 720
         }
       ]
+    },
+    {
+      "skill": "cad-logo-launch-reel",
+      "runId": "2026-12-22-logo-launch-reel-01",
+      "width": 1920,
+      "height": 1080,
+      "alt": "ClaudeAI.directory · Tools and skills",
+      "id": "logo-launch-reel-01",
+      "kind": "image",
+      "sourceSha256": "dbf174b3b134e0f53a76f9b402d0f2f0443b49a1c8c9ead124a79a29d6fd0e4b",
+      "files": [
+        {
+          "url": "/studio/media/8c3dabf8a410871eb7a9/480.webp",
+          "bytes": 12074,
+          "sha256": "8c3dabf8a410871eb7a931ea9c0c514eac91fd4a5fd001bc2dc2a5ed4f0dd38c",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/759ed5ce449b3a94cfb0/960.webp",
+          "bytes": 30522,
+          "sha256": "759ed5ce449b3a94cfb03fe1a5a7283a0bab2e45de02fc374c7ff3076b9298bb",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/dbf174b3b134e0f53a76/1920.webp",
+          "bytes": 71794,
+          "sha256": "dbf174b3b134e0f53a76f9b402d0f2f0443b49a1c8c9ead124a79a29d6fd0e4b",
+          "mime": "image/webp",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "skill": "cad-logo-launch-reel",
+      "runId": "2026-12-22-logo-launch-reel-01",
+      "width": 1920,
+      "height": 1080,
+      "alt": "ClaudeAI.directory · Tools and skills",
+      "id": "logo-launch-reel-01-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "936cee00811a4715b0c3e67f744538da9a5c341a2ce878e05550a121024fe280",
+      "files": [
+        {
+          "url": "/studio/media/c559853833de8d5f8fa7/loop.mp4",
+          "bytes": 233987,
+          "sha256": "c559853833de8d5f8fa75429d3938ae5f22897dad3a8fd592e04531d26287476",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/936cee00811a4715b0c3/film.mp4",
+          "bytes": 10201968,
+          "sha256": "936cee00811a4715b0c3e67f744538da9a5c341a2ce878e05550a121024fe280",
+          "mime": "video/mp4",
+          "duration": 12.066667,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/dbf174b3b134e0f53a76/1920.webp",
+          "bytes": 71794,
+          "sha256": "dbf174b3b134e0f53a76f9b402d0f2f0443b49a1c8c9ead124a79a29d6fd0e4b",
+          "mime": "image/webp",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "skill": "cad-logo-launch-reel",
+      "runId": "2026-12-22-logo-launch-reel-02",
+      "width": 1920,
+      "height": 1080,
+      "alt": "Forma · Shape library",
+      "id": "logo-launch-reel-02",
+      "kind": "image",
+      "sourceSha256": "2556925d72413e6b6eda46e4ee78c336607146acbae239271192627f5c169763",
+      "files": [
+        {
+          "url": "/studio/media/21c698973e2dc2ec4328/480.webp",
+          "bytes": 15482,
+          "sha256": "21c698973e2dc2ec43281397f3f3a80a219686832b2d8021b997bf618353606f",
+          "mime": "image/webp",
+          "width": 480,
+          "height": 270
+        },
+        {
+          "url": "/studio/media/b3253775a5af8674022b/960.webp",
+          "bytes": 42202,
+          "sha256": "b3253775a5af8674022b081f8fa2b24f34b1b361131c1d3bb7cec41a5109a9d8",
+          "mime": "image/webp",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "url": "/studio/media/2556925d72413e6b6eda/1920.webp",
+          "bytes": 105942,
+          "sha256": "2556925d72413e6b6eda46e4ee78c336607146acbae239271192627f5c169763",
+          "mime": "image/webp",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    {
+      "skill": "cad-logo-launch-reel",
+      "runId": "2026-12-22-logo-launch-reel-02",
+      "width": 1920,
+      "height": 1080,
+      "alt": "Forma · Shape library",
+      "id": "logo-launch-reel-02-motion",
+      "kind": "video",
+      "duration": 5,
+      "sourceSha256": "03cef60520fc7a71af2c7818d55b329479f17741553be6fabd6f62f1f369352e",
+      "files": [
+        {
+          "url": "/studio/media/15e16bd7dbe9556cf444/loop.mp4",
+          "bytes": 187521,
+          "sha256": "15e16bd7dbe9556cf444de2de91fbf01e72c42a2e73ede02e3bfa974cca7d69b",
+          "mime": "video/mp4",
+          "duration": 5
+        },
+        {
+          "url": "/studio/media/03cef60520fc7a71af2c/film.mp4",
+          "bytes": 9008344,
+          "sha256": "03cef60520fc7a71af2c7818d55b329479f17741553be6fabd6f62f1f369352e",
+          "mime": "video/mp4",
+          "duration": 12.066667,
+          "role": "full"
+        },
+        {
+          "url": "/studio/media/2556925d72413e6b6eda/1920.webp",
+          "bytes": 105942,
+          "sha256": "2556925d72413e6b6eda46e4ee78c336607146acbae239271192627f5c169763",
+          "mime": "image/webp",
+          "width": 1920,
+          "height": 1080
+        }
+      ]
     }
   ]
 }

@@ -23450,6 +23450,98 @@
           "answer": "Compare the first and final silhouettes. Inspect the spoke tips at maximum expansion and check that the wordmark remains separate from the rotating symbol."
         }
       ]
+    },
+    {
+      "slug": "logo-launch-reel",
+      "name": "Logo Launch Reel",
+      "package": "cad-logo-launch-reel",
+      "type": "Video",
+      "original": true,
+      "description": "Turn a logo, a collection of tools and a few examples into a 12-second launch video with a custom soundtrack.",
+      "story": "Watch the logos settle into a grid, then see what people can make. The music makes room for the examples before the final domain reveal.",
+      "audience": [
+        "Product designers",
+        "Founders",
+        "Content teams"
+      ],
+      "tags": [
+        "Product launch",
+        "Video",
+        "Motion design",
+        "Brand motion"
+      ],
+      "assets": [
+        "logo-launch-reel-01",
+        "logo-launch-reel-02"
+      ],
+      "motion": "logo-launch-reel-01-motion",
+      "examples": [
+        {
+          "title": "ClaudeAI.directory · Tools and skills",
+          "brief": "Show ten MCP server logos, six skill examples and three mobile views. End on claudeai.directory.",
+          "usage": "Use your own logo files and approved product images in place of the directory assets.",
+          "assetId": "logo-launch-reel-01",
+          "motionId": "logo-launch-reel-01-motion",
+          "invocation": "Use $cad-logo-launch-reel. Show ten MCP server logos, six skill examples and three mobile views. End on claudeai.directory. Use your own logo files and approved product images in place of the directory assets."
+        },
+        {
+          "title": "Forma · Shape library",
+          "brief": "Introduce eight shape tools and six posters for Forma, a fictional design studio. Use a violet accent.",
+          "usage": "Render the included Forma brief first, then swap in your own artwork and domain.",
+          "assetId": "logo-launch-reel-02",
+          "motionId": "logo-launch-reel-02-motion",
+          "invocation": "Use $cad-logo-launch-reel. Introduce eight shape tools and six posters for Forma, a fictional design studio. Use a violet accent. Render the included Forma brief first, then swap in your own artwork and domain."
+        }
+      ],
+      "sourceLabel": "Claude Directory original",
+      "reviewedAt": "2026-12-22",
+      "documents": [],
+      "relatedSlugs": [
+        "launch-video",
+        "hyperframes-mark-launch",
+        "keynote-product-film"
+      ],
+      "usage": "Bring a square logo, 4–10 named icons, 2–6 example images and the destination you want viewers to remember.",
+      "prompt": "Use $cad-logo-launch-reel to make a 12-second launch film for my product. Use my logo, real tool names and example images. Show the proof frames first, then export a 1080p MP4 with the original stereo score.",
+      "output": "MP4, stereo WAV, offline preview and editable brief",
+      "resolution": "1920 × 1080 · 60 fps · 12.07 s",
+      "dependencies": "Node.js 22+, Playwright, Google Chrome, FFmpeg with libx264 and ffprobe.",
+      "costs": "Rendering runs locally. Your agent and any licensed assets are separate.",
+      "deliverables": [
+        "Editable launch film renderer and brief",
+        "Original 96 bpm stereo score generator",
+        "Forma example with eight icons and six poster designs"
+      ],
+      "steps": [
+        "Choose a short name and a destination.",
+        "Pair each label with its image and choose a brand color.",
+        "Check the seven proof frames for cropping and readability.",
+        "Render the film and review the music and final reveal."
+      ],
+      "checks": [
+        "Rendered the included Forma brief from the packaged ZIP.",
+        "Checked both videos for 724 frames and stereo audio."
+      ],
+      "boundaries": [
+        "Contains rapid flashes. Review before sharing.",
+        "Supply approved logos and imagery. Third-party directory assets are excluded."
+      ],
+      "limits": "Fixed landscape cut with rapid flashes. Use a local coding agent with the listed tools.",
+      "goodFor": [
+        "Product launches",
+        "Integration showcases",
+        "Design portfolios"
+      ],
+      "faq": [
+        {
+          "question": "Do I need a music subscription?",
+          "answer": "The included generator creates the stereo soundtrack locally without external samples."
+        },
+        {
+          "question": "Can I use my own screenshots?",
+          "answer": "Yes. Add three mobile images to the brief or let the phone scenes reuse your example cards."
+        }
+      ]
     }
   ],
   "outputs": [
@@ -34797,6 +34889,46 @@
       "href": "/skills/hyperframes-mark-launch?example=hyperframes-mark-launch-02",
       "assetId": "hyperframes-mark-launch-02",
       "motionId": "hyperframes-mark-launch-02-motion"
+    },
+    {
+      "id": "logo-launch-reel-01",
+      "skillSlug": "logo-launch-reel",
+      "name": "ClaudeAI.directory · Tools and skills",
+      "category": "Product launch",
+      "palette": "Mixed",
+      "role": "Product designers",
+      "output": "Video",
+      "skill": "Logo Launch Reel",
+      "tags": [
+        "Product launch",
+        "Video",
+        "Motion design",
+        "Brand motion"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/logo-launch-reel?example=logo-launch-reel-01",
+      "assetId": "logo-launch-reel-01",
+      "motionId": "logo-launch-reel-01-motion"
+    },
+    {
+      "id": "logo-launch-reel-02",
+      "skillSlug": "logo-launch-reel",
+      "name": "Forma · Shape library",
+      "category": "Product launch",
+      "palette": "Mixed",
+      "role": "Product designers",
+      "output": "Video",
+      "skill": "Logo Launch Reel",
+      "tags": [
+        "Product launch",
+        "Video",
+        "Motion design",
+        "Brand motion"
+      ],
+      "publisher": "Claude Directory",
+      "href": "/skills/logo-launch-reel?example=logo-launch-reel-02",
+      "assetId": "logo-launch-reel-02",
+      "motionId": "logo-launch-reel-02-motion"
     }
   ]
 }
