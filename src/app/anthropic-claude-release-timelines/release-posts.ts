@@ -9,6 +9,8 @@ export interface ReleasePost {
 // Curated announcement permalinks. No inferred IDs or general profile feeds.
 // Add a row only after finding the corresponding announcement URL.
 export const RELEASE_POSTS: Partial<Record<string, ReleasePost>> = {
+  "claude-opus-5-6": { id: "2135097185549070631", account: "claudeai", caption: "Opus 5.6 and Sonnet 5.6 announcement" },
+  "claude-sonnet-5-6": { id: "2135097185549070631", account: "claudeai", caption: "Opus 5.6 and Sonnet 5.6 announcement" },
   "claude-status-request-uptime": { id: "2131425756920304017", account: "ClaudeDevs", caption: "Claude status reports request success rates" },
   "claude-duet": { id: "2131090969177334183", account: "claudeai", caption: "Claude Duet leaves research preview" },
   "claude-explore": { id: "2130738235211129256", account: "claudeai", caption: "Claude Explore beta announcement" },

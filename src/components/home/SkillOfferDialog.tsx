@@ -55,11 +55,13 @@ function Offer({ end, all, signedIn, manual }: { manual: boolean; end: number; a
           document.querySelector('[role="dialog"],[role="alertdialog"],dialog[open]')) return;
       const seconds = Math.ceil((end - Date.now()) / 1000);
       if (seconds <= 0) return;
+      try { if (sessionStorage.getItem("cad_invitation_seen")) return; } catch { /* Storage unavailable. */ }
       try {
         if (localStorage.getItem(key)) return;
         localStorage.setItem(key, "seen");
       } catch { /* Fall back to once per page session. */ }
       seen.add(key);
+      try { sessionStorage.setItem("cad_invitation_seen", "1"); } catch { /* Storage unavailable. */ }
       setRemaining(seconds);
       if (!signedIn) flow.current = offerEvent("view");
       track("skill_offer_viewed", { offer_end: end });

@@ -3,7 +3,7 @@
 // publication dates. Keep this file free of "use client" so both server
 // components and the OG image can import it.
 
-export const LAST_UPDATED = "2026-12-20";
+export const LAST_UPDATED = "2026-12-21";
 export const PAGE_PATH = "/anthropic-claude-release-timelines";
 export const CORRECTIONS_EMAIL = "hello@claudeai.directory";
 
@@ -23,7 +23,7 @@ export interface TimelineEntry {
   family?: Family;
   channel?: "api" | "code";
   /** A more specific product icon for the compact release menu. */
-  menuIcon?: "desktop" | "design";
+  menuIcon?: "desktop" | "design" | "cube";
   description: string;
   sourceUrl: string;
   sourceLabel: string;
@@ -506,7 +506,6 @@ export const ENTRIES: TimelineEntry[] = [
     sourceLabel: "Introducing Claude Opus 5.5",
     modelId: "claude-opus-5-5",
     context: "1M",
-    current: true,
   },
   {
     id: "claude-marketplace",
@@ -529,7 +528,6 @@ export const ENTRIES: TimelineEntry[] = [
     sourceLabel: "Introducing Claude Sonnet 5.5",
     modelId: "claude-sonnet-5-5",
     context: "1M",
-    current: true,
   },
   // October-November 2026: reviewed against official release feeds on November 12.
   {
@@ -1909,10 +1907,67 @@ export const ENTRIES: TimelineEntry[] = [
     title: "MCP servers can provide skills",
     date: "2026-12-18",
     kind: "product",
-    description: "Pro, Max and Ultra users can now discover skills alongside tools from connected MCP servers by default.",
+    description: "Connected MCP servers can provide instructions alongside tools. Skills are on by default for Pro, Max and Ultra. On Team and Enterprise, admins can enable them now or opt out before the January 21, 2027 rollout to eligible members.",
     related: { href: "/skills", label: "Find a skill" },
     sourceUrl: "https://claude.com/changelog/skills-from-mcp-servers-are-generally-available",
     sourceLabel: "Claude changelog · MCP servers can provide skills",
+  },
+  {
+    id: "claude-holiday-usage-2026",
+    title: "Claude holiday usage boost",
+    date: "2026-12-21",
+    kind: "product",
+    description: "Eligible paid plans get up to twice the usual Claude usage from December 21 through January 3. Check the tracker for deadlines and separate reset offers.",
+    sourceUrl: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    sourceLabel: "Anthropic · Holiday usage limits",
+    related: { href: "/claude-reset-tracker", label: "Check offers and eligibility" },
+  },
+  {
+    id: "claude-duet-model-and-effort",
+    title: "Claude Duet adds model and effort controls",
+    date: "2026-12-21",
+    kind: "product",
+    description: "Pro, Max and Ultra users can choose which model Duet uses and how much effort it spends. Team members can do the same if their organization allows it.",
+    sourceUrl: "https://claude.com/changelog/choose-claude-duet-model-on-more-plans",
+    sourceLabel: "Claude changelog · Duet controls",
+  },
+  {
+    id: "claude-3d-builds-beta",
+    title: "Claude 3D Builds enters beta",
+    menuIcon: "cube",
+    date: "2026-12-21",
+    kind: "product",
+    description: "Pro, Max and Ultra users can turn a sketch or description into an editable 3D design, simulate it and export STL, 3MF or STEP files.",
+    sourceUrl: "https://claude.com/changelog/design-3d-parts-in-claude",
+    sourceLabel: "Claude changelog · 3D Builds",
+  },
+  {
+    id: "claude-sonnet-5-6",
+    title: "Claude Sonnet 5.6",
+    date: "2026-12-21",
+    kind: "model",
+    family: "sonnet",
+    description: "Sonnet 5.6 is available in Claude apps on the Free plan and in Claude Code on paid plans. API input costs $2 and output $10 per million tokens.",
+    sourceUrl: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    sourceLabel: "Anthropic · Opus 5.6 and Sonnet 5.6",
+    modelId: "claude-sonnet-5-6",
+    context: "1M",
+    current: true,
+    related: { href: "/claude-reset-tracker", label: "Check usage offers" },
+  },
+  {
+    id: "claude-opus-5-6",
+    title: "Claude Opus 5.6",
+    date: "2026-12-21",
+    kind: "model",
+    family: "opus",
+    description: "Anthropic reports better spatial reasoning and source checking on tasks such as building interfaces and reading charts. API pricing stays at $4 per million input tokens and $20 per million output tokens.",
+    sourceUrl: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    sourceLabel: "Anthropic · Opus 5.6 and Sonnet 5.6",
+    modelId: "claude-opus-5-6",
+    context: "1M",
+    current: true,
+    related: { href: "/claude-reset-tracker", label: "Check usage offers" },
   },
 ];
 
@@ -1985,8 +2040,9 @@ export const RELEASE_SUMMARY = {
     range: activityDate.formatRange(activityStart, activityEnd),
     days: dailyCounts.map((count, i) => ({ date: activityDate.format(activityStart + i * DAY), count })),
   },
-  latest: CHRONO.slice(-3).reverse().map(({ id, date, title, shortTitle, kind, channel, menuIcon }) => ({
+  latest: CHRONO.slice(-3).reverse().map(({ id, date, title, shortTitle, kind, channel, menuIcon, family }) => ({
     id, date, title: shortTitle ?? title,
+    family,
     icon: menuIcon ?? channel ?? kind,
     dateLabel: formatDate(date, { month: "short", day: "numeric" }),
   })),

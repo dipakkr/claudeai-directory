@@ -49,6 +49,7 @@ const moreGroups = [
   {
     label: "Tools",
     links: [
+      { href: "/claude-reset-tracker", label: "Claude reset tracker" },
       { href: "/claude-md-generator", label: "CLAUDE.md generator" },
       { href: "/llm-api-pricing", label: "LLM API pricing" },
       { href: "/prompts", label: "Prompts" },

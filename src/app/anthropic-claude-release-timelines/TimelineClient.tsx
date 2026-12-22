@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { track } from "@/lib/analytics";
 import { useEffect, useState, type ReactNode } from "react";
-import { CalendarDays, ChartNoAxesColumn, Check, ChevronDown, Link2, Search, Share2, X } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, Check, ChevronDown, ChevronLeft, ChevronRight, Link2, Search, Share2, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import shell from "@/components/directory/directory-shell.module.css";
+import { calendarMonth, recordDay, type ReleaseDays } from "./release-calendar";
 import styles from "./timeline.module.css";
 
 export function ReleaseLink({ entryId, href, children }: { entryId: string; href: string; children: ReactNode }) {
@@ -56,7 +57,38 @@ export function TimelineActions({ stats, sharing }: { stats: ReactNode; sharing:
   </>;
 }
 
-export function ResourceToggle() {
+function ReleaseCalendar({ days }: { days: ReleaseDays }) {
+  const [selected, setSelected] = useState("");
+  const month = calendarMonth(days, selected);
+  if (!month) return <p className={styles.noDates}>No dates match these filters.</p>;
+
+  return <section className={styles.calendar} aria-label="Release calendar">
+    <div className={styles.month}>
+      <h2 aria-live="polite">{month.label}</h2>
+      <button type="button" disabled={!month.previous} aria-label="Previous month with releases"
+        onClick={() => setSelected(month.previous)}><ChevronLeft size={16} aria-hidden /></button>
+      <button type="button" disabled={!month.next} aria-label="Next month with releases"
+        onClick={() => setSelected(month.next)}><ChevronRight size={16} aria-hidden /></button>
+    </div>
+    <div className={styles.days}>
+      {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => <span key={d} aria-hidden>{d}</span>)}
+      {month.dates.map(({ date, number, release }) => {
+        const style = number === 1 ? { gridColumnStart: month.offset + 1 } : undefined;
+        if (!release) return <span key={date} style={style} aria-hidden>{number}</span>;
+        const label = new Date(date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })
+          + " · " + release.count + (release.count === 1 ? " release" : " releases");
+        return <a key={date} style={style} href={`#${release.first}`} title={label}
+          aria-label={label} data-level={Math.min(5, 1 + Math.floor(release.count / 2))}>{number}</a>;
+      })}
+    </div>
+    <div className={styles.key}>
+      <span>{month.count} {month.count === 1 ? "release" : "releases"}</span>
+      <span aria-hidden>1 {[1, 2, 3, 4, 5].map(level => <i key={level} data-level={level} />)} 8+</span>
+    </div>
+  </section>;
+}
+
+function ResourceToggle() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -64,21 +96,23 @@ export function ResourceToggle() {
     window.addEventListener("hashchange", close);
     return () => window.removeEventListener("hashchange", close);
   }, [open]);
-  return <button className={styles.resourceToggle} aria-expanded={open} aria-controls="current-models release-sources"
+  return <button className={styles.resourceToggle} aria-expanded={open} aria-controls="release-navigator"
     type="button" onClick={() => setOpen(!open)}>
-    Current models and sources <ChevronDown size={15} aria-hidden />
+    Release calendar & resources <ChevronDown size={15} aria-hidden />
   </button>;
 }
 
 type Filters = { category: string; family: string; year: string; search: string };
 const defaults: Filters = { category: "all", family: "", year: "", search: "" };
 type Option = { value: string; label: string };
-type FilterProps = { targetId: string; options: (Option & { count: number })[]; families: Option[]; years: number[] };
+type FilterProps = { targetId: string; options: (Option & { count: number })[]; families: Option[]; years: number[];
+  initialDays: ReleaseDays; resources: ReactNode; children: ReactNode; };
 
-// Leave the archive and its source links in server HTML. Only the toolbar needs to hydrate for filtering.
+// Update the calendar in the same pass as the server-rendered archive.
 function filterEntries(timeline: HTMLElement, filters: Filters) {
   const category = filters.family || filters.category;
   const terms = filters.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const days: ReleaseDays = {};
   let matches = 0;
   timeline.dataset.filter = category;
   for (const section of timeline.querySelectorAll<HTMLElement>("[data-year]")) {
@@ -92,16 +126,21 @@ function filterEntries(timeline: HTMLElement, filters: Filters) {
         show = terms.every(term => text.includes(term));
       }
       row.hidden = !show;
-      if (show) { found = true; matches++; }
+      if (show) {
+        found = true;
+        matches++;
+        const date = row.querySelector("time")?.dateTime;
+        if (date) recordDay(days, date, row.id);
+      }
     }
     section.hidden = !found;
   }
-  return matches;
+  return { matches, days };
 }
 
-export function FilterBar({ targetId, options, families, years }: FilterProps) {
+export function TimelineExplorer({ targetId, options, families, years, initialDays, resources, children }: FilterProps) {
   const [filters, setFilters] = useState(defaults);
-  const [matches, setMatches] = useState(options[0].count);
+  const [{ matches, days }, setResults] = useState({ matches: options[0].count, days: initialDays });
 
   useEffect(() => {
     const timeline = document.getElementById(targetId);
@@ -114,7 +153,7 @@ export function FilterBar({ targetId, options, families, years }: FilterProps) {
       if (hash && hash !== "#x-posts" && hash !== "#timeline-filters" && !inArchive) return;
       const next = hash === "#x-posts" ? { ...defaults, category: "x" } : defaults;
       setFilters(next);
-      setMatches(filterEntries(timeline, next));
+      setResults(filterEntries(timeline, next));
       if (inArchive) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
       if (hash === "#x-posts") document.getElementById("timeline-filters")?.scrollIntoView({ block: "start" });
     };
@@ -130,7 +169,7 @@ export function FilterBar({ targetId, options, families, years }: FilterProps) {
     const bar = document.getElementById("timeline-filters");
     const wasSticky = bar && bar.getBoundingClientRect().top < 70;
     setFilters(next);
-    setMatches(filterEntries(timeline, next));
+    setResults(filterEntries(timeline, next));
     const hash = next.category === "x" ? "#x-posts" : "";
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search + hash);
@@ -187,6 +226,16 @@ export function FilterBar({ targetId, options, families, years }: FilterProps) {
           <button type="button" onClick={() => update(defaults)}><X size={13} aria-hidden /> Clear filters</button>
         </div>
       )}
+    </div>
+    <div className={styles.layout}>
+      {children}
+      <aside className={styles.side} aria-label="Release resources">
+        <ResourceToggle />
+        <div id="release-navigator" className={styles.navigator}>
+          <ReleaseCalendar days={days} key={JSON.stringify(filters)} />
+          {resources}
+        </div>
+      </aside>
     </div>
   </>);
 }

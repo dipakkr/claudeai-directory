@@ -8,6 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useOfferAlerts } from "@/hooks/use-offer-alerts";
 import { useNotifications, useMarkNotificationsRead } from "@/hooks/use-notifications";
 
 function timeAgo(dateStr: string): string {
@@ -28,12 +29,18 @@ function toPath(link?: string): string {
 export default function NotificationBell() {
   const { data } = useNotifications(true);
   const markRead = useMarkNotificationsRead();
-  const items = data?.notifications ?? [];
-  const unread = data?.unread ?? 0;
+  const offers = useOfferAlerts();
+  const items = [...offers.items, ...(data?.notifications ?? [])]
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  const unread = (data?.unread ?? 0) + offers.unread;
+  const markAll = () => {
+    if (offers.unread) offers.markRead();
+    if (data?.unread) markRead.mutate(undefined);
+  };
 
   const handleOpenChange = (open: boolean) => {
     if (open && unread > 0) {
-      markRead.mutate(undefined);
+      markAll();
     }
   };
 
@@ -59,7 +66,7 @@ export default function NotificationBell() {
           <span className="text-sm font-semibold text-foreground">Notifications</span>
           {unread > 0 && (
             <button
-              onClick={() => markRead.mutate(undefined)}
+              onClick={markAll}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
               Mark all read

@@ -246,10 +246,14 @@ function Feed() {
     <div className={indexStyles.index}>
       <div className={feedStyles.feedLayout}>
         <div className={feedStyles.feedContent}>
-          <div className={indexStyles.filters}>
-            {[61, 79, 60].map((width) => <Block key={width} width={width} height={33} />)}
+          <div className={feedStyles.feedHeader}>
+            <Block width={182} height={28} />
+            <div className={feedStyles.feedTabs}>
+              {[43, 62, 47].map((width) => <Block key={width} width={width} height={44} />)}
+            </div>
           </div>
           <div className={feedStyles.posts}>
+            <Block width="100%" height={68} />
             {Array.from({ length: 4 }, (_, index) => (
               <div key={index} className={styles.feedPost}>
                 <div className={styles.profileLine}>
@@ -349,7 +353,7 @@ const variants = {
   rows: { Body: Rows, label: "Loading results…" },
   cards: { Body: Cards, label: "Loading the collection…" },
   article: { Body: Article, label: "Loading the page…" },
-  feed: { Body: () => <><Hero section="feed" /><Feed /></>, label: "Loading posts…" },
+  feed: { Body: Feed, label: "Loading posts…" },
   members: { Body: Members, label: "Loading members…" },
   tool: { Body: Tool, label: "Loading the tool…" },
 };

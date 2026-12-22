@@ -4,18 +4,19 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ArrowRight, Braces, CalendarDays, ChevronDown, ChevronRight, Flag,
+  ArrowRight, Box, Braces, CalendarDays, ChevronDown, ChevronRight, Flag,
   Monitor, Orbit, PanelsTopLeft, PenTool, SquareTerminal, X,
 } from "lucide-react";
 import type { RELEASE_SUMMARY } from "@/app/anthropic-claude-release-timelines/timeline-data";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import shell from "@/components/directory/directory-shell.module.css";
+import ModelMark from "./ModelMark";
 import styles from "./release-menu.module.css";
 
 type Summary = typeof RELEASE_SUMMARY;
 const ReleaseSummary = createContext<Summary | null>(null);
 const icons = {
-  api: Braces, code: SquareTerminal, design: PenTool, desktop: Monitor,
+  api: Braces, code: SquareTerminal, cube: Box, design: PenTool, desktop: Monitor,
   model: Orbit, milestone: Flag, product: PanelsTopLeft,
 };
 
@@ -56,6 +57,8 @@ export default function ReleaseMenu() {
   const [open, setOpen] = useState(false);
   if (!summary?.latest.length) return null;
   const close = () => setOpen(false);
+  const latestDate = summary.latest[0];
+  const sharedDate = summary.latest.every(item => item.date === latestDate.date);
   // Native fragment navigation lets the timeline reveal entries hidden by a filter.
   const onTimeline = pathname === summary.href;
   const ReleaseLink = onTimeline ? "a" : Link;
@@ -76,20 +79,21 @@ export default function ReleaseMenu() {
           <ReleaseActivity {...summary.activity} />
           <button type="button" onClick={close} aria-label="Close release summary"><X size={16} aria-hidden /></button>
         </div>
+        <div className={styles.section}>
+          Latest
+          {sharedDate && <time dateTime={latestDate.date}>{latestDate.dateLabel}</time>}
+        </div>
         <ol className={styles.timeline}>
-          {summary.latest.map(({ id, title, date, dateLabel, icon }, index) => {
+          {summary.latest.map(({ id, title, date, dateLabel, icon, family }) => {
             const Icon = icons[icon];
             return (
               <li key={id}>
-                <ReleaseLink className={styles.update} href={`${summary.href}#${id}`} {...linkProps}>
-                  <span className={styles.marker} data-icon={icon} aria-hidden><Icon size={17} strokeWidth={1.8} /></span>
-                  <span>
-                    <span className={styles.meta}>
-                      <time dateTime={date}>{dateLabel}</time>
-                      {index === 0 && <span>Latest</span>}
-                    </span>
-                    <strong>{title}</strong>
+                <ReleaseLink className={styles.update} aria-current={open && onTimeline && window.location.hash === `#${id}` ? "location" : undefined} href={`${summary.href}#${id}`} {...linkProps}>
+                  <span className={styles.marker} data-icon={icon} aria-hidden>
+                    {icon === "model" && family ? <ModelMark family={family} /> : <Icon size={21} strokeWidth={1.7} />}
                   </span>
+                  <strong>{title}</strong>
+                  {!sharedDate && <time dateTime={date}>{dateLabel}</time>}
                   <ChevronRight className={styles.chevron} size={15} aria-hidden />
                 </ReleaseLink>
               </li>
@@ -97,7 +101,8 @@ export default function ReleaseMenu() {
           })}
         </ol>
         <ReleaseLink href={onTimeline ? "#timeline-filters" : summary.href} className={styles.all} {...linkProps}>
-          View full timeline <ArrowRight size={15} aria-hidden /><span>{summary.total} updates</span>
+          View full timeline <span>{summary.total} {summary.total === 1 ? "update" : "updates"}</span>
+          <ArrowRight size={16} aria-hidden />
         </ReleaseLink>
       </PopoverContent>
     </Popover>

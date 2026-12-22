@@ -17,6 +17,7 @@ export function FeedClient({ initialPosts, sort }: { initialPosts: Thread[]; sor
   const [posts, setPosts] = useState(initialPosts);
   const [hasMore, setHasMore] = useState(initialPosts.length >= FEED_PAGE_SIZE);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
   const { data: myVotes } = useMyPostVotes(
     posts.map((p) => p.id),
     isAuthenticated,
@@ -25,23 +26,27 @@ export function FeedClient({ initialPosts, sort }: { initialPosts: Thread[]; sor
 
   const loadMore = async () => {
     setLoading(true);
+    setFailed(false);
     try {
       const next = await api.get<Thread[]>("/community/threads", { sort, skip: posts.length, limit: FEED_PAGE_SIZE });
       const seen = new Set(posts.map((p) => p.id));
       setPosts([...posts, ...next.filter((p) => !seen.has(p.id))]);
       setHasMore(next.length >= FEED_PAGE_SIZE);
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div>
       <Composer onPosted={(post) => setPosts((current) => [post, ...current.filter((p) => p.id !== post.id)])} />
 
       {posts.length > 0 ? (
         posts.map((post) => (
           <PostCard
+            stream
             key={post.id}
             post={post}
             voted={voted.has(post.id)}
@@ -58,6 +63,7 @@ export function FeedClient({ initialPosts, sort }: { initialPosts: Thread[]; sor
         </div>
       )}
 
+      {failed && <p role="alert" className="pt-4 text-center text-sm">Couldn’t load more posts. Please try again.</p>}
       {hasMore && (
         <div className="flex justify-center pt-2">
           <button
@@ -66,7 +72,7 @@ export function FeedClient({ initialPosts, sort }: { initialPosts: Thread[]; sor
             disabled={loading}
             className="h-9 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground hover:border-[var(--cad-line-hover)] disabled:opacity-60"
           >
-            {loading ? "Loading..." : "Load more"}
+            {loading ? "Loading…" : failed ? "Retry" : "Load more"}
           </button>
         </div>
       )}

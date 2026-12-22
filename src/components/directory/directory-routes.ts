@@ -1,7 +1,7 @@
 /** Routes which participate in the redesigned public directory. Keep standalone
  * account, billing, editorial workspaces, embeds and legacy skill packs out. */
 const exact = new Set(["/", "/contact", "/members", "/stats", "/anthropic-claude-release-timelines",
-  "/cheatsheet", "/claude-code-commands", "/claude-md-generator", "/claude-for-seo",
+  "/cheatsheet", "/claude-code-commands", "/claude-md-generator", "/claude-reset-tracker", "/claude-for-seo",
   "/claude-for-sales", "/claude-for-marketing", "/llm-api-pricing", "/llm-api-pricing/cost-calculator", "/submit"]);
 const sections = new Set(["explore", "mcp", "launches", "feed", "agents", "blog", "plugins",
   "prompts", "guides", "connectors", "web-design", "web-design-systems", "apps", "u"]);

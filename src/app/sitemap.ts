@@ -191,6 +191,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/feed`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/claude-code-commands`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/llm-api-pricing`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/claude-reset-tracker`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/claude-md-generator`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/connectors`, changeFrequency: "weekly", priority: 0.7 },
     ...liveGuides().map((g) => ({

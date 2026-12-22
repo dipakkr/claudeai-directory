@@ -36,11 +36,17 @@ export function LinkPreviewCard({ url, preview }: { url: string; preview?: LinkP
       href={href}
       target="_blank"
       rel={rel}
-      className="group flex overflow-hidden rounded-[4px] border border-border bg-card transition-colors hover:border-[var(--cad-line-hover)]"
+      className="group flex overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-[var(--cad-line-hover)]"
     >
       {preview.image && (
         // eslint-disable-next-line @next/next/no-img-element -- remote og:image from the linked site
-        <img src={preview.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="hidden h-auto w-40 shrink-0 object-cover sm:block" />
+        <img src={preview.image} alt="" loading="lazy" referrerPolicy="no-referrer"
+          className="h-24 w-20 shrink-0 self-center object-cover sm:w-40"
+          onError={event => { event.currentTarget.hidden = true; }}
+          ref={image => {
+            // An external image may already have failed before hydration.
+            if (image?.complete && !image.naturalWidth) image.hidden = true;
+          }} />
       )}
       <span className="min-w-0 flex-1 px-4 py-3">
         <span className="block text-xs text-muted-foreground">{host}</span>

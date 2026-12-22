@@ -27,7 +27,7 @@ const LONG_POST = 420; // characters before "See more"
 const action =
   "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-[var(--cad-control)] hover:text-foreground";
 
-function Upvote({ post, voted: initialVoted }: { post: Thread; voted: boolean }) {
+function Upvote({ post, voted: initialVoted, stream }: { post: Thread; voted: boolean; stream: boolean }) {
   const { requireAuth } = useSignIn();
   const queryClient = useQueryClient();
   const [state, setState] = useState<{ voted: boolean; count: number } | null>(null);
@@ -67,23 +67,23 @@ function Upvote({ post, voted: initialVoted }: { post: Thread; voted: boolean })
     });
 
   return (
-    // Same split pill as launch upvotes: "▲ Upvote | 4", coral once voted.
     <button
       type="button"
       onClick={() => void click()}
       aria-pressed={voted}
       aria-label={`${voted ? "Remove upvote" : "Upvote"}, ${count} ${count === 1 ? "upvote" : "upvotes"}`}
-      className={`mr-1 inline-flex h-8 items-stretch overflow-hidden rounded-[8px] border text-[13px] font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-95 ${
+      title={voted ? "Remove upvote" : "Upvote"}
+      className={stream ? `${action} ${voted ? "text-primary" : ""}` : `mr-1 inline-flex h-8 items-stretch overflow-hidden rounded-[8px] border text-[13px] font-medium transition-[color,background-color,border-color,transform] duration-150 active:scale-95 ${
         voted
           ? "border-primary/60 bg-primary/10 text-primary"
           : "border-border text-foreground hover:border-[var(--cad-line-hover)] hover:bg-[var(--cad-control)]"
       }`}
     >
-      <span className="inline-flex items-center gap-1.5 px-2.5">
+      <span className={stream ? "inline-flex items-center" : "inline-flex items-center gap-1.5 px-2.5"}>
         <UpvoteIcon voted={voted} bump={bump} className={`h-4 w-4 ${voted ? "" : "text-muted-foreground"}`} />
-        {voted ? "Upvoted" : "Upvote"}
+        {!stream && (voted ? "Upvoted" : "Upvote")}
       </span>
-      <span className={`inline-flex min-w-[2.25rem] items-center justify-center border-l px-2 font-mono text-[12.5px] ${voted ? "border-primary/40" : "border-border"}`}>
+      <span className={stream ? "inline-flex" : `inline-flex min-w-[2.25rem] items-center justify-center border-l px-2 font-mono text-[12.5px] ${voted ? "border-primary/40" : "border-border"}`}>
         <UpvoteCount count={count} bump={bump} up={wentUp} />
       </span>
     </button>
@@ -177,7 +177,7 @@ function InlineComments({ post, onCount }: { post: Thread; onCount: (n: number) 
   );
 }
 
-export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: boolean; onDeleted?: (id: string) => void }) {
+export function PostCard({ post, voted, onDeleted, stream = false }: { stream?: boolean; post: Thread; voted: boolean; onDeleted?: (id: string) => void }) {
   const impressionRef = useThreadImpression(post.id);
   const launch = isLaunchPost(post);
   const topics = post.tags?.filter(tag => !launch || tag !== "launch");
@@ -185,8 +185,9 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [replyCount, setReplyCount] = useState<number | null>(null);
   const replies = replyCount ?? post.replies ?? 0;
-  const long = post.body.length > LONG_POST;
-  const body = long && !expanded ? `${post.body.slice(0, LONG_POST).replace(/\s+\S*$/, "")}...` : post.body;
+  const limit = stream ? 250 : LONG_POST;
+  const long = post.body.length > limit;
+  const body = long && !expanded ? `${post.body.slice(0, limit).replace(/\s+\S*$/, "").replace(/[.]+$/, "")}…` : post.body;
   const url = `${SITE_URL}/feed/${post.id}`;
 
   const copyLink = async () => {
@@ -199,9 +200,9 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
   };
 
   return (
-    <article ref={impressionRef} className="overflow-hidden rounded-[6px] border border-border bg-card">
-      <div className="px-4 pt-4 sm:px-5">
-        <header className="flex items-start gap-3">
+    <article ref={impressionRef} className={stream ? "min-w-0 border-b border-border py-5 last:border-0 sm:pl-12" : "overflow-hidden rounded-[6px] border border-border bg-card"}>
+      <div className={stream ? "min-w-0 [overflow-wrap:anywhere]" : "px-4 pt-4 sm:px-5"}>
+        <header className={`flex items-start gap-3 ${stream ? "sm:-ml-12" : ""}`}>
           <DiscussionAvatar src={post.author_avatar} name={post.author} />
           <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             {post.author_username ? (
@@ -218,11 +219,11 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
               </Link>
             </p>
           </div>
-          <span className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${launch
+          {(!stream || launch) && <span className={`mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium ${launch
             ? "border-primary/25 bg-primary/10 text-foreground"
             : "border-border text-muted-foreground"}`}>
             {launch ? <><Rocket size={13} aria-hidden className="text-primary" />Launch</> : "General"}
-          </span>
+          </span>}
           <PostMenu postId={post.id} authorUsername={post.author_username} onDeleted={() => onDeleted?.(post.id)} />
         </header>
 
@@ -235,9 +236,9 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
         )}
         <div className="mt-2 text-[14.5px] leading-[1.6] text-foreground/90 [&_.prose]:text-[14.5px] [&_.prose]:leading-[1.6]">
           <UserMarkdown compact>{formatPlainPost(body)}</UserMarkdown>
-          {long && !expanded && (
-            <button type="button" onClick={() => setExpanded(true)} className="mt-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-              See more
+          {long && (stream || !expanded) && (
+            <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="mt-1 text-[13px] font-medium text-primary hover:underline">
+              {expanded ? "Show less" : "See more"}
             </button>
           )}
         </div>
@@ -259,16 +260,16 @@ export function PostCard({ post, voted, onDeleted }: { post: Thread; voted: bool
         )}
       </div>
 
-      <footer className="mt-2 flex items-center gap-0.5 px-2 pb-2 sm:px-3">
-        <Upvote post={post} voted={voted} />
+      <footer className={stream ? "mt-2 -ml-3 flex flex-wrap items-center gap-x-2 sm:gap-x-4" : "mt-2 flex items-center gap-0.5 px-2 pb-2 sm:px-3"}>
+        <Upvote post={post} voted={voted} stream={stream} />
         <button type="button" onClick={() => setCommentsOpen((open) => !open)} aria-expanded={commentsOpen} className={action}>
           <MessageSquare className="h-4 w-4" />
-          Comment
-          {replies > 0 && <span className="tabular-nums">{replies}</span>}
+          <span className={stream ? "sr-only sm:not-sr-only" : undefined}>Comment</span>
+          {(stream || replies > 0) && <span className="tabular-nums">{replies}</span>}
         </button>
         <button type="button" onClick={() => void copyLink()} className={action}>
           <Link2 className="h-4 w-4" />
-          Share
+          <span className={stream ? "sr-only sm:not-sr-only" : undefined}>Share</span>
         </button>
         {(post.views ?? 0) > 0 && (
           <span className="ml-auto inline-flex items-center gap-1 pr-2 text-xs text-muted-foreground" title="Views from the feed or post page, counted once per visitor per day">

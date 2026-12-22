@@ -129,3 +129,41 @@ test('latest shortcuts pick a public model, a numbered Code release and current 
   assert.equal(apps.id, newest.find(e => e.kind === 'product' && !e.channel).id);
   assert.equal(api.id, newest.find(e => e.channel === 'api').id);
 });
+
+test('calendar groups matching dates in archive order and skips months without releases', () => {
+  const { calendarMonth, recordDay } = load('release-calendar.ts');
+  const days = {};
+  assert.equal(calendarMonth(days, ''), null);
+  recordDay(days, '2024-02-29', 'first');
+  recordDay(days, '2024-02-29', 'second');
+  recordDay(days, '2023-12-31', 'older');
+  const feb = calendarMonth(days, '');
+  assert.equal(feb.label, 'February 2024');
+  assert.equal(feb.dates.length, 29);
+  assert.equal(feb.offset, 3);
+  assert.equal(feb.count, 2);
+  assert.equal(feb.dates[28].release.first, 'first');
+  assert.equal(feb.dates[28].release.count, 2);
+  assert.equal(feb.dates[27].release, undefined);
+  assert.equal(feb.previous, '2023-12');
+  assert.equal(feb.next, undefined);
+  const dec = calendarMonth(days, feb.previous);
+  assert.equal(dec.next, '2024-02');
+  assert.equal(dec.previous, undefined);
+  assert.equal(dec.count, 1);
+});
+
+test('Opus and Sonnet 5.6 have separate records and share one announcement', () => {
+  for (const family of ['opus', 'sonnet']) {
+    const id = `claude-${family}-5-6`;
+    const entry = byId.get(id);
+    assert.equal(entry.date, '2026-12-21');
+    assert.equal(groupOf(entry), family);
+    assert.equal(entry.modelId, id);
+    assert.equal(entry.context, '1M');
+    assert.equal(posts.releaseXLink(entry).href, 'https://x.com/claudeai/status/2135097185549070631');
+    assert.equal(entry.related.href, '/claude-reset-tracker');
+    assert.equal(byId.get(`claude-${family}-5-5`).current, undefined);
+    assert.equal(ENTRIES.filter(e => e.family === family && e.current).length, 1);
+  }
+});

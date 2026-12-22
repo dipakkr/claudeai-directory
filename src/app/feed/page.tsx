@@ -11,9 +11,8 @@ import { FEED_PAGE_SIZE } from "@/lib/feed";
 import { fetchApi } from "@/lib/api-server";
 import type { PublicProfile, ShowcaseProject, Thread } from "@/types";
 import { FeedSidebar } from "@/components/feed/FeedSidebar";
-import { rankedLaunches } from "@/lib/home-community";
+import { publicLaunches } from "@/lib/home-community";
 import { FromX, type FromXParams } from "./FromX";
-import FeedHero from "./FeedHero";
 import { shareMetadata } from "@/lib/seo";
 import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import indexStyles from "@/components/directory/directory-index.module.css";
@@ -112,14 +111,14 @@ function FeedTabs({ tab, compact = false }: { tab: Tab; compact?: boolean }) {
   return (
     <nav
       aria-label="Feed"
-      className={compact ? `${indexStyles.filters} ${styles.tabs}` : "mt-5 flex items-center gap-6 border-b border-border lg:hidden"}
+      className={compact ? styles.feedTabs : "mt-5 flex items-center gap-6 border-b border-border lg:hidden"}
     >
       {TABS.map((item) => (
         <Link
           key={item.id}
           href={item.href}
           aria-current={tab === item.id ? "page" : undefined}
-          className={compact ? indexStyles.filter : `-mb-px border-b-2 pb-3 text-sm transition-colors ${
+          className={compact ? undefined : `-mb-px border-b-2 pb-3 text-sm transition-colors ${
             tab === item.id ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -137,7 +136,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   // Posts change often; the API caches in redis and clears on every write.
   const [postsData, showcase, membersData] = await Promise.all([
     tab === "x" ? Promise.resolve([]) : fetchApi<Thread[]>(`/community/threads?sort=${sort}&limit=${FEED_PAGE_SIZE}`, { revalidate: 0 }),
-    fetchApi<ShowcaseProject[]>("/showcase?limit=100"),
+    fetchApi<ShowcaseProject[]>("/showcase?limit=100", { revalidate: 60 }),
     fetchApi<{ members: PublicProfile[] }>("/users?per_page=8"),
   ]);
   const posts = postsData ?? [];
@@ -150,7 +149,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
   );
   const sidebar = (
     <FeedSidebar
-      launches={rankedLaunches(showcase ?? []).slice(0, 6)}
+      launches={publicLaunches(showcase ?? []).sort((a, b) => (b.upvotes ?? 0) - (a.upvotes ?? 0)).slice(0, 4)}
       members={membersData?.members ?? []}
     />
   );
@@ -160,21 +159,17 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
     return (
       <main>
         {schema}
-        {tab !== "x" && <FeedHero posts={posts} />}
         <div className={indexStyles.index}>
-          {tab === "x" && <header className={indexStyles.heading}>
-            <div>
-              <h1 className={indexStyles.title}>Community Feed</h1>
-              <p className={indexStyles.description}>{description}</p>
-            </div>
-            <Link href="/feed#compose" className={indexStyles.action}>
-              <PenSquare size={14} aria-hidden="true" />
-              Write a post
-            </Link>
-          </header>}
           <div className={styles.feedLayout}>
             <div className={styles.feedContent}>
-              <FeedTabs tab={tab} compact />
+              <header className={styles.feedHeader}>
+                <h1>Community feed</h1>
+                <Link href="/members" className={styles.members}><Users size={15} aria-hidden/> Members</Link>
+                <FeedTabs tab={tab} compact />
+              </header>
+              {tab === "x" && <Link href="/feed#compose" className={styles.write}>
+                <PenSquare size={15} aria-hidden /> Write a post
+              </Link>}
               <div className={styles.posts}>{list}</div>
             </div>
             {sidebar}

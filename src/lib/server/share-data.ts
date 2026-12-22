@@ -55,6 +55,7 @@ const sections = new Map<string, [string, string, string?]>([
   ["api", ["Claude API", "Developer resources"]],
   ["cheatsheet", ["Claude cheat sheet", "Tools"]],
   ["claude-code-commands", ["Claude Code commands", "Tools"]],
+  ["claude-reset-tracker", ["Claude reset tracker", "Tools"]],
   ["claude-md-generator", ["CLAUDE.md generator", "Tools"]],
   ["llm-api-pricing", ["LLM API pricing", "Tools"]],
   ["llm-api-pricing/cost-calculator", ["API cost calculator", "Tools"]],

@@ -42,6 +42,7 @@ const footerLinks = [
       { label: "Blog", href: "/blog" },
       { label: "Claude Code Cheatsheet", href: "/cheatsheet" },
       { label: "Claude Code Commands", href: "/claude-code-commands" },
+      { label: "Claude reset tracker", href: "/claude-reset-tracker" },
       { label: "CLAUDE.md Generator", href: "/claude-md-generator" },
       { label: "LLM API Pricing", href: "/llm-api-pricing" },
       { label: "Anthropic Timeline", href: "/anthropic-claude-release-timelines" },

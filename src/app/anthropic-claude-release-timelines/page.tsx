@@ -1,14 +1,16 @@
+import ModelMark from "@/components/layout/ModelMark";
 import ResourceFrame from "@/components/directory/ResourceFrame";
 import { directoryLayoutEnabled } from "@/components/directory/DirectoryShell";
 import styles from "./timeline.module.css";
+import { recordDay, type ReleaseDays } from "./release-calendar";
 import ReleaseChart from "./ReleaseChart";
 import { ldJson } from "@/lib/jsonld";
 import type { Metadata } from "next";
 
-import { ArrowDownRight, ArrowUpRight, Braces, Flag, Newspaper, Orbit, PanelsTopLeft, Share2, SquareTerminal } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Braces, ChevronDown, Flag, Newspaper, Orbit, PanelsTopLeft, Share2, SquareTerminal } from "lucide-react";
 
 import PageBreadcrumb from "@/components/layout/PageBreadcrumb";
-import { ReleaseLink, CopyLinkButton, FilterBar, ResourceToggle, TimelineActions } from "./TimelineClient";
+import { ReleaseLink, CopyLinkButton, TimelineExplorer, TimelineActions } from "./TimelineClient";
 import XPostPreview from "./XPostPreview";
 import { RELEASE_POSTS, releaseXLink } from "./release-posts";
 import {
@@ -49,6 +51,8 @@ export const metadata: Metadata = {
 
 // Newest first, grouped by year.
 const NEWEST = [...CHRONO].reverse();
+const DAYS: ReleaseDays = {};
+for (const entry of NEWEST) recordDay(DAYS, entry.date, entry.id);
 const YEARS = [...new Set(NEWEST.map((e) => yearOf(e.date)))];
 
 const enc = encodeURIComponent;
@@ -127,29 +131,10 @@ const feeds = [
   ["Claude Code", "https://code.claude.com/docs/en/changelog", SquareTerminal],
 ] as const;
 
-const marks = {
-  fable: { petals: 8, rx: 5, ry: 11, offset: 3 },
-  opus: { petals: 12, rx: 2.2, ry: 6.5, offset: 7.2 },
-  sonnet: { petals: 5, rx: 6.8, ry: 9.5, offset: 4.3 },
-  haiku: { petals: 4, rx: 5.6, ry: 6.2, offset: 7.3 },
-};
-
-function ModelMark({ family }: { family: string }) {
-  const { petals, rx, ry, offset } = marks[family as keyof typeof marks] ?? marks.fable;
-  return (
-    <svg width="28" height="28" viewBox="-16 -16 32 32" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.45" data-family={family}>
-      {Array.from({ length: petals }, (_, i) => (
-        <ellipse key={i} cy={-offset} rx={rx} ry={ry} transform={`rotate(${360 * i / petals})`} />
-      ))}
-    </svg>
-  );
-}
-
-function Sidebar() {
-  return <aside className={styles.side} aria-label="Release resources">
-    <ResourceToggle />
-    <section id="current-models" className={styles.models}>
-      <h2>Current models</h2>
+function Resources() {
+  return <div className={styles.resources}>
+    <details id="current-models" name="release-resources" className={styles.models}>
+      <summary>Current models <ChevronDown size={15} aria-hidden /></summary>
       {CURRENT_MODELS.map((m) => (
         <a key={m.id} href={`#${m.id}`} title={`Released ${formatDate(m.date)}${m.context ? ' · ' + m.context + ' context' : ''}`}>
           <ModelMark family={m.family!} />
@@ -158,16 +143,16 @@ function Sidebar() {
           <ArrowDownRight size={14} aria-hidden />
         </a>
       ))}
-    </section>
-    <section className={styles.feeds} id="release-sources">
-      <h2 id="official-feeds">Official sources</h2>
+    </details>
+    <details name="release-resources" className={styles.feeds} id="release-sources">
+      <summary id="official-feeds">Official sources <ChevronDown size={15} aria-hidden /></summary>
       {feeds.map(([label, href, Icon]) => (
         <a key={href} href={href} target="_blank" rel="noopener noreferrer">
           <Icon size={15} aria-hidden /> {label}<ArrowUpRight size={14} aria-hidden />
         </a>
       ))}
-    </section>
-  </aside>;
+    </details>
+  </div>;
 }
 
 function Entry({ e }: { e: TimelineEntry }) {
@@ -308,8 +293,8 @@ export default function TimelinePage() {
           </nav>
         </header>
 
-        <FilterBar targetId="timeline" options={options} families={familyOptions} years={YEARS} />
-        <div className={styles.layout}>
+        <TimelineExplorer targetId="timeline" options={options} families={familyOptions} years={YEARS}
+          initialDays={DAYS} resources={<Resources />}>
           <div className={styles.timeline} id="timeline" data-filter="all">
             {YEARS.map((year) => (
               <section key={year} data-year={year} aria-labelledby={`y${year}`}>
@@ -320,8 +305,7 @@ export default function TimelinePage() {
               </section>
             ))}
           </div>
-          <Sidebar />
-        </div>
+        </TimelineExplorer>
         <footer className={styles.footer}>
           <section id="release-history" aria-label="Model release history" className={styles.chart}><ReleaseChart /></section>
           <h2>About this timeline</h2>

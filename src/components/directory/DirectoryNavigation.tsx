@@ -7,7 +7,7 @@ import { useTheme } from "next-themes";
 import {
   BookOpen, Bot, Box, Boxes, Calculator, CalendarDays, ChartColumn, Compass, Film, House,
   FileCode2, FileText, Image as ImageIcon, Layers, Menu, MessagesSquare, Moon, Newspaper, PanelLeft, PanelsTopLeft, Plug,
-  Plus, Presentation, Rocket, Smartphone, SquareTerminal, Sun, TextQuote, Users, Wallpaper, X,
+  Plus, Presentation, Rocket, Timer, Smartphone, SquareTerminal, Sun, TextQuote, Users, Wallpaper, X,
   Search, Handshake, Megaphone, ChartNoAxesCombined,
 } from "lucide-react";
 import { SignInButton } from "@/components/auth/SignInDialog";
@@ -51,6 +51,7 @@ const resources = [
 ];
 
 const tools = [
+  { label: "Claude reset tracker", href: "/claude-reset-tracker", icon: Timer },
   { label: "CLAUDE.md generator", href: "/claude-md-generator", icon: FileCode2 },
   { label: "LLM API pricing", href: "/llm-api-pricing", icon: ChartColumn },
   { label: "Cost calculator", href: "/llm-api-pricing/cost-calculator", icon: Calculator },

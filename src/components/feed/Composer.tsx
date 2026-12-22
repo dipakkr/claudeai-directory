@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowUp, Link2, Plus, Type, UserRound, X } from "lucide-react";
+import { ArrowUp, PenLine, Link2, Plus, Type, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { DiscussionAvatar } from "@/components/discussion/Discussion";
@@ -90,10 +90,18 @@ export function Composer({ onPosted }: { onPosted: (post: Thread) => void }) {
           <button
             type="button"
             onClick={() => { focus(); requestAnimationFrame(() => textarea.current?.focus()); }}
-            className="min-w-0 flex-1 rounded-md py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="block truncate text-sm text-muted-foreground">{hasDraft ? body || title || link : "What are you building with Claude?"}</span>
-            {hasDraft && <span className="mt-1 block text-xs text-primary">Continue your draft</span>}
+            <span className="min-w-0 text-sm text-muted-foreground">
+              {hasDraft ? <><span className="block truncate">{body || title || link}</span>
+                <span className="block text-xs text-primary">Continue your draft</span></> : <>
+                <span className="hidden sm:inline">What are you building with Claude?</span>
+                <span className="sm:hidden">Share an update…</span>
+              </>}
+            </span>
+            <span className="cad-primary-action inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-medium">
+              <PenLine size={14} aria-hidden/> Post
+            </span>
           </button>
         )}
         {open && (

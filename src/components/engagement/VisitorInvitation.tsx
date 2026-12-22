@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Mail, X } from "lucide-react";
 import { api } from "@/lib/api";
@@ -10,11 +10,14 @@ import directory from "@/components/directory/directory-shell.module.css";
 import styles from "./visitor-invitation.module.css";
 
 type Mode = "newsletter" | "preferences" | "done" | null;
+const trackerPages = new Set(["/", "/anthropic-claude-release-timelines", "/cheatsheet", "/claude-code-commands", "/llm-api-pricing"]);
 const excluded = /^\/(dashboard|login|signup|setup-profile|submit|privacy|terms|advertise)(\/|$)|^\/launches\/.*(submit|edit|analytics)/;
 
 export default function VisitorInvitation() {
   const pathname = usePathname();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading, viewOnly, viewExpired } = useAuth();
+  const [tracker, setTracker] = useState<{ page: string; popup: ReactElement } | null>(null);
+  if (tracker && tracker.page !== pathname) setTracker(null);
   const [mode, setMode] = useState<Mode>(null);
   const [expanded, setExpanded] = useState(false);
   const emailInput = useRef<HTMLInputElement>(null);
@@ -30,15 +33,26 @@ export default function VisitorInvitation() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (excluded.test(pathname)) return;
-    const onAd = () => { setMode(null); try { sessionStorage.setItem("cad_invitation_seen", "1"); } catch {} };
+    if (excluded.test(pathname) || isLoading || viewOnly || viewExpired) return;
+    const onAd = () => { setTracker(null); setMode(null); try { sessionStorage.setItem("cad_invitation_seen", "1"); } catch {} };
     window.addEventListener(OPEN_ADVERTISE_EVENT, onAd);
+    let cancelled = false;
     let seconds = 0;
-    const timer = window.setInterval(() => {
-      if (document.hidden || document.querySelector('[role="dialog"]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+    // Share one invitation slot with the digest.
+    const tick = () => {
+      if (document.hidden || document.querySelector('[role="dialog"],[role="alertdialog"],dialog[open]') ||
+          document.activeElement?.closest('[contenteditable=true]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
       seconds++;
       try {
-        if (sessionStorage.getItem("cad_invitation_seen")) return;
+        if (sessionStorage.getItem("cad_invitation_seen")) { window.clearInterval(timer); return; }
+        if (seconds === 8 && trackerPages.has(pathname) && document.activeElement === document.body) {
+          // Keep offer history out of the initial bundle. Recheck eligibility after loading.
+          void import("./TrackerInvite").then(({ trackerInvitation }) => {
+            if (cancelled) return;
+            const popup = trackerInvitation();
+            if (popup) setTracker({ page: pathname, popup });
+          }).catch(() => { /* Skip if the chunk or browser storage is unavailable. */ });
+        }
         if (!isAuthenticated && !localStorage.getItem("cad_digest_subscribed") && Date.now() > Number(localStorage.getItem("cad_digest_invite_after") || 0) && seconds >= 45) {
           setMode("newsletter");
           localStorage.setItem("cad_digest_invite_after", String(Date.now() + 7 * 86400000));
@@ -46,9 +60,14 @@ export default function VisitorInvitation() {
         sessionStorage.setItem("cad_invitation_seen", "1");
         window.clearInterval(timer);
       } catch { window.clearInterval(timer); }
-    }, 1000);
-    return () => { window.clearInterval(timer); window.removeEventListener(OPEN_ADVERTISE_EVENT, onAd); };
-  }, [pathname, isAuthenticated]);
+    };
+    const timer = window.setInterval(tick, 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener(OPEN_ADVERTISE_EVENT, onAd);
+    };
+  }, [pathname, isAuthenticated, isLoading, viewOnly, viewExpired]);
 
   useEffect(() => {
     // The timed invitation never moves focus. Only follow a visitor's own action.
@@ -77,6 +96,7 @@ export default function VisitorInvitation() {
       setMode(current => current && "done");
     } catch { setError("Could not save your preferences. Please try again."); } finally { setBusy(false); }
   }
+  if (tracker?.page === pathname && !viewOnly && !viewExpired && !isLoading) return tracker.popup;
   if (!mode || excluded.test(pathname)) return null;
   return (
     <section
