@@ -132,13 +132,15 @@ function EmailForm({ item, now, minutes, setMinutes, signIn }: {
 }
 
 function Reminder({ item, now }: { item: ActiveOffer; now: number }) {
+  const reset = item.category === "Claimable reset";
   const { user } = useAuth();
   const { requireAuth } = useSignIn();
   const [open, setOpen] = useState(false);
   const [minutes, setMinutes] = useState(1440);
   return <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger className={styles.remind} aria-label={"Set reminder for " + item.name} title="Remind me by email">
-      <Mail size={17} aria-hidden="true"/>
+    <DialogTrigger className={reset ? styles.remind : styles.emailReminder}
+      aria-label={reset ? "Set reminder for " + item.name : undefined} title="Remind me by email">
+      {reset ? <Mail size={17} aria-hidden="true"/> : "Set reminder by email"}
     </DialogTrigger>
     <DialogContent className={modal}>
       <DialogTitle>Email reminder</DialogTitle>
@@ -168,10 +170,13 @@ export function OfferTiming({ item, now, children }: { item: ActiveOffer; now: n
         aria-controls={termsId} onClick={() => setExpanded(value => !value)}>
         {reset ? "How to claim" : "Who qualifies?"}<ChevronDown size={14} aria-hidden="true"/>
       </button>
-      <Reminder item={item} now={now}/>
+      {reset && <Reminder item={item} now={now}/>}
       <a className={styles.usageLink} href="https://claude.ai/settings/usage"
-        target="_blank" rel="noopener noreferrer">{reset ? "Claim in Claude" : "Check usage"}<ArrowUpRight size={15}/></a>
+        target="_blank" rel="noopener noreferrer">{reset ? "Claim in Claude" : "Check usage"}<ArrowUpRight size={13} aria-hidden="true"/></a>
     </div>
-    <div className={styles.conditions} id={termsId} hidden={!expanded}>{children}</div>
+    <div className={styles.conditions} id={termsId} hidden={!expanded}>
+      {children}
+      {!reset && <Reminder item={item} now={now}/>}
+    </div>
   </>;
 }

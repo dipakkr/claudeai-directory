@@ -248,7 +248,7 @@
 .deadline small { font-size: 11px; color: hsl(var(--muted-foreground)); }
 .deadline strong { display: block; font-size: 15px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .offerActions { gap: 8px; flex-wrap: wrap; }
-.disclosure, .remind, .usageLink { font-size: 13px; min-height: 38px; }
+.disclosure, .remind { font-size: 13px; min-height: 38px; }
 .disclosure {
   display: inline-flex; align-items: center; gap: 5px; font-weight: 550;
   background: transparent; border: 0; padding: 0; cursor: pointer;
@@ -257,8 +257,15 @@
 .disclosure[aria-expanded=true] svg { transform: rotate(180deg); }
 .remind { display: grid; place-items: center; width: 38px; border-radius: 9px; cursor: pointer; }
 .remind:hover { background: hsl(var(--muted)); }
-.usageLink { display: inline-flex; gap: 4px; align-items: center; margin-left: auto; font-weight: 550; }
-.remind:hover, .usageLink:hover { color: hsl(var(--primary)); }
+.emailReminder { font-size: 13px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.usageLink {
+  display: inline-flex; gap: 4px; align-items: center; margin-left: auto; white-space: nowrap;
+  padding: 6px 10px; border: 1px solid hsl(var(--border)); border-radius: 7px;
+  background: hsl(var(--card)); font-size: 12px; font-weight: 550; line-height: 16px;
+}
+.usageLink:hover { background: hsl(var(--muted)); }
+.remind:hover, .emailReminder:hover, .usageLink:hover { color: hsl(var(--primary)); }
+.usageLink:focus-visible, .emailReminder:focus-visible { outline: 1px solid hsl(var(--primary)); outline-offset: 3px; }
 .conditions { grid-column: 1/-1; }
 .terms { margin: 14px 0 0 50px; max-width: 72ch; font-size: 14px; }
 .terms p { margin: 6px 0; }
@@ -282,6 +289,7 @@
 @container (max-width: 340px) {
   .offerActions { gap: 0; }
   .disclosure, .usageLink { font-size: 12px; gap: 2px; }
+  .usageLink { padding-inline: 7px; }
 }
 .archive { margin: 18px 0; scroll-margin-top: 110px; padding-bottom: 0; }
 .chartHeader, .usage div, .selection { display: flex; justify-content: space-between; gap: 10px; }
